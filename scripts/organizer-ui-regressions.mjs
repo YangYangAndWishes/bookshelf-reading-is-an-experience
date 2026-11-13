@@ -1,0 +1,116 @@
+import {mkdir,writeFile,access,readFile} from 'node:fs/promises';
+import {app} from 'electron';
+import {join} from 'node:path';
+
+export async function runOrganizerUiRegressions(win) {
+  const js=code=>win.webContents.executeJavaScript(code);
+  const setup=await js(`(${async function(){
+    const api=window.bookshelf,dev=window.__bookshelfDev,$=id=>document.getElementById(id);
+    const assert=(ok,message)=>{if(!ok)throw Error('Organizer: '+message);};
+    const wait=async check=>{for(let i=0;i<200;i++){if(await check())return;await new Promise(r=>setTimeout(r,20));}throw Error('Organizer wait timed out');};
+    const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    await dev.startupReady;
+    const chosen=dev.getBooks().filter(b=>!b.decoration).slice(0,6);assert(chosen.length===6,'needs six real files');
+    const [a,b,c,d,e,f]=chosen.map(book=>book.id);
+    dev.applyShelf(await api.setSpineStyle(a,{mode:'color',pages:600,height:300,styleId:'B08',volumes:{enabled:true,count:3}}));
+    const canvas=document.createElement('canvas');canvas.width=60;canvas.height=300;canvas.getContext('2d').fillRect(0,0,60,300);
+    dev.applyShelf(await api.setSpineStyle(b,{mode:'image',imageDataUrl:canvas.toDataURL(),imageExt:'.png',pages:200,height:280}));
+    dev.applyShelf(await api.createLayer('整理目标'));
+    const destination=dev.getLayers().findLast(layer=>layer.name==='整理目标').id;
+    dev.applyShelf(await api.moveSpines([c],destination,{atLayerEnd:true}));
+    const original=await api.restore();
+    const source=id=>[...document.querySelectorAll('#shelves .spine')].find(el=>el.dataset.spineId===id);
+    const slot=id=>[...document.querySelectorAll('.organizer-slot')].find(el=>el.dataset.organizeId===id);
+    const drag=(from,to,x,y)=>{
+      assert(from&&to,'missing drag endpoint');const transfer=new DataTransfer();
+      from.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:transfer}));
+      const box=to.getBoundingClientRect(),init={bubbles:true,cancelable:true,dataTransfer:transfer,clientX:x??box.left+box.width/2,clientY:y??box.top+box.height/2};
+      to.dispatchEvent(new DragEvent('dragover',init));to.dispatchEvent(new DragEvent('drop',init));
+      from.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:transfer}));
+    };
+    const unchanged=(book,prior)=>{for(const key of ['spineRealWidth','spineHeight','spineMode','spineDataUrl','spinePages','styleId','volumes'])assert(JSON.stringify(book[key])===JSON.stringify(prior[key]),'appearance changed: '+key);};
+    assert($('btn-organize-shelf').parentElement.firstElementChild.id==='btn-organize-shelf','entry not first Edit action');
+    assert($('btn-exit-organize').previousElementSibling.querySelector('summary').textContent==='设置','exit not after Settings');
+    const aBox=source(a).getBoundingClientRect(),beforeCount=document.querySelectorAll('#shelves .spine').length,peerBefore=source(b).getBoundingClientRect().left;
+    const initialJump=$('shelf-jump-toggle').checked;
+    $('btn-organize-shelf').click();const bar=$('shelf-organizer'),barBox=bar.getBoundingClientRect(),shelf=$('shelves').querySelector('.shelf').getBoundingClientRect();
+    await wait(()=>bar.getAttribute('aria-busy')!=='true');
+    const emptyLayerCount=dev.getLayers().length;assert(!bar.querySelector('.organizer-slot'),'no unfinished group should open empty');
+    $('btn-exit-organize').click();await wait(()=>bar.hidden);assert(dev.getLayers().length===emptyLayerCount,'empty initial exit created a shelf');
+    $('btn-organize-shelf').click();await wait(()=>bar.getAttribute('aria-busy')!=='true');
+    assert(!bar.hidden&&!$('btn-exit-organize').hidden,'entry did not show tray and exit');
+    assert($('shelf-jump-toggle').checked===initialJump,'organizing changed jump setting automatically');
+    for(const summary of document.querySelectorAll('.app-menus summary')){summary.click();assert(!summary.parentElement.open&&$('toast').textContent==='请先退出整理。','menu did not stay closed with correct notice');}
+    for(const button of document.querySelectorAll('.topbar button:not(#btn-exit-organize)'))button.click();
+    assert(!bar.hidden&&$('toast').textContent==='请先退出整理。','blocked entry closed organizer or gave wrong notice');
+    for(const id of ['remove-pick-overlay','file-list-overlay','theme-overlay','hide-side-overlay'])assert(!$(id)||$(id).classList.contains('hidden'),'blocked navigation opened '+id);
+    const slider=$('zoom-slider'),pointer=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}),key=new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true});
+    slider.dispatchEvent(pointer);slider.dispatchEvent(key);assert(pointer.defaultPrevented&&key.defaultPrevented,'locked slider still accepts pointer or keyboard');
+    $('shelf-jump-toggle').click();await wait(()=>!$('shelf-jump-toggle').disabled);assert($('shelf-jump-toggle').checked!==initialJump,'jump toggle blocked');
+    $('shelf-jump-toggle').click();await wait(()=>!$('shelf-jump-toggle').disabled);assert($('shelf-jump-toggle').checked===initialJump,'jump setting did not return to original value');
+    const quick=$('shelf-quick-jump');quick.value=destination;quick.dispatchEvent(new Event('change'));assert($('bookshelf').scrollTop>0,'quick jump blocked');
+    quick.value=dev.getLayers()[0].id;quick.dispatchEvent(new Event('change'));$('bookshelf').scrollTop=0;
+    assert(Math.abs(barBox.width-shelf.width)<.1&&Math.abs(barBox.height-shelf.height/2)<.1,'tray geometry differs from shelf');
+    assert(Math.abs(barBox.bottom-innerHeight)<.1&&getComputedStyle(bar).backgroundColor==='rgba(55, 55, 55, 0.5)','tray not pinned or half-transparent');
+    drag(source(a),bar);await wait(()=>slot(a)&&!source(a));await frame();
+    assert(document.querySelectorAll('#shelves .spine').length===beforeCount-1,'real shelf retained a placeholder');
+    assert(Math.abs(source(b).getBoundingClientRect().left-peerBefore)>1,'real shelf did not close the gap');
+    const held=(await api.restore()).books.find(book=>book.id===a);assert(held.organizerOrder>0&&!held.layer,'held book still occupies a real shelf');unchanged(held,original.books.find(book=>book.id===a));
+    assert((await api.libraryLists()).books.find(book=>book.id===a).layer.name==='整理栏','file list mislabeled pending book position');
+    const half=slot(a).querySelector('.spine').getBoundingClientRect();assert(Math.abs(half.width/aBox.width-.5)<.001&&Math.abs(half.height/aBox.height-.5)<.001,'tray not exact uniform half');
+    assert(slot(a).querySelectorAll('.sub-spine').length===3,'volumes missing from tray');slot(a).querySelector('.spine').click();source(c).click();assert($('cover-overlay').classList.contains('hidden'),'organizing opened a book');
+    await dev.refreshShelf();assert(slot(a)&&!source(a),'refresh lost pending book');
+    const bottom=bar.getBoundingClientRect().bottom;$('bookshelf').scrollTop=90;await frame();assert(Math.abs(bar.getBoundingClientRect().bottom-bottom)<.1,'tray scrolled with content');
+    $('bookshelf').scrollTop=0;bar.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:80}));assert($('bookshelf').scrollTop>0,'tray wheel did not scroll shelves');
+    drag(source(b),bar);await wait(()=>slot(b)&&!source(b));
+    const imageURL=dev.getBooks().find(book=>book.id===b).spineDataUrl;
+    const imageBytes=async url=>Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer())).join(',');
+    assert(slot(b).querySelector('.spine').style.backgroundImage.includes(imageURL)&&await imageBytes(imageURL)===await imageBytes(canvas.toDataURL()),'personal image missing');
+    const target=source(c),rect=target.getBoundingClientRect();drag(slot(b),target,rect.left+1,rect.top+20);await wait(()=>!slot(b)&&source(b));
+    const moved=(await api.restore()).books.find(book=>book.id===b);assert(moved.layer===destination&&!moved.organizerOrder,'drop did not release pending state');unchanged(moved,original.books.find(book=>book.id===b));
+    const order=dev.getBooks().filter(book=>book.layer===destination).map(book=>book.id);assert(order.indexOf(b)+1===order.indexOf(c),'target insertion ignored');assert(slot(a)&&!source(a),'moving one released another pending book');
+    drag(source(c),bar);await wait(()=>slot(c)&&!source(c));drag(slot(c),document.body,1,1);assert(!$('confirm-overlay').classList.contains('hidden'),'outside drop did not ask to take off');$('btn-confirm-cancel').click();await frame();assert(slot(c)&&!source(c),'cancel lost pending book');
+    const transfer=new DataTransfer();slot(c).dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:transfer}));slot(c).dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:transfer}));assert(slot(c),'cancelled drag lost book');
+    window.__organizerTest={a,b,c,d,e,f,destination,original,source,slot,drag,assert,wait,frame,unchanged};return {a};
+  }.toString()})()`);
+  const persisted=JSON.parse(await readFile(join(app.getPath('userData'),'.smoke-store','bookshelf-shelf.json'),'utf8'));
+  if(!persisted.spines.find(book=>book.path===setup.a)?.organizerOrder)throw Error('Pending tray book not saved to disk');
+  await mkdir(new URL('../.smoke-artifacts/',import.meta.url),{recursive:true});
+  await writeFile(new URL('../.smoke-artifacts/shelf-organizer.png',import.meta.url),(await win.webContents.capturePage()).toPNG());
+  const result=await js(`(async()=>{
+    const t=window.__organizerTest,api=window.bookshelf,dev=window.__bookshelfDev,$=id=>document.getElementById(id),bar=$('shelf-organizer');
+    const path=dev.getBooks().find(book=>book.id===t.c).path;
+    t.drag(t.slot(t.c),document.body,1,1);$('btn-confirm-ok').click();await t.wait(()=>!dev.getBooks().some(book=>book.id===t.c));t.assert(!t.slot(t.c),'take-off retained tray copy');
+    dev.setShelfScale(73);await t.frame();const half=t.slot(t.a).querySelector('.spine').getBoundingClientRect(),old=t.original.books.find(book=>book.id===t.a),scale=Number($('shelf-frame').dataset.displayScale);
+    t.assert(Math.abs(half.width/(old.spineRealWidth*scale)-.5)<.001&&Math.abs(half.height/(old.spineHeight*scale)-.5)<.001,'scale distorted held spine');
+    const before=dev.getLayers().length;$('btn-exit-organize').click();await t.wait(()=>bar.hidden);
+    let after=await api.restore(),a=after.books.find(book=>book.id===t.a),rows=after.layers.filter(layer=>layer.name==='未完成整理');
+    t.assert(rows.length===1&&after.layers.length===before+1&&a.group===rows[0].group&&!a.organizerOrder,'exit did not create unfinished group');t.unchanged(a,old);
+    t.assert(after.books.find(book=>book.id===t.b).layer===t.destination&&!after.books.some(book=>book.id===t.c),'exit rolled back completed move or take-off');
+    const group=rows[0].group,priorOrder=after.books.filter(book=>book.group===group).map(book=>book.id);
+    for(const id of [t.d,t.e,t.f])dev.applyShelf(await api.setSpineStyle(id,{mode:'color',pages:6200,height:310}));
+    $('btn-organize-shelf').click();await t.wait(()=>bar.getAttribute('aria-busy')!=='true');
+    t.assert(t.slot(t.a)&&!t.source(t.a),'opening did not collect existing unfinished books');
+    t.assert(JSON.stringify([...document.querySelectorAll('.organizer-slot')].map(el=>el.dataset.organizeId))===JSON.stringify(priorOrder),'automatic collection changed unfinished order');
+    for(const id of [t.d,t.e,t.f]){t.drag(t.source(id),bar);await t.wait(()=>t.slot(id)&&!t.source(id));}
+    $('btn-exit-organize').click();await t.wait(()=>bar.hidden);after=await api.restore();rows=after.layers.filter(layer=>layer.name==='未完成整理');
+    t.assert(rows.length>=3&&rows.every(layer=>layer.group===group),'exit created another group instead of reusing and overflowing');
+    const appended=after.books.filter(book=>book.group===group).map(book=>book.id);t.assert(JSON.stringify(appended)===JSON.stringify([...priorOrder,t.d,t.e,t.f]),'reuse changed old order or tray order');
+    t.assert(after.books.every(book=>!book.organizerOrder),'exit left pending markers');
+    const layerCount=after.layers.length;$('btn-organize-shelf').click();await t.wait(()=>bar.getAttribute('aria-busy')!=='true');
+    t.assert(appended.every(id=>t.slot(id)&&!t.source(id)),'opening did not empty every unfinished row');
+    t.assert(document.querySelectorAll('.organizer-slot').length===appended.length,'automatic collection duplicated or omitted books');
+    $('btn-exit-organize').click();await t.wait(()=>bar.hidden);t.assert(dev.getLayers().length===layerCount,'reopen duplicated unfinished shelves');
+    const settings=[...document.querySelectorAll('.app-menus summary')].find(el=>el.textContent==='设置');settings.click();t.assert(settings.parentElement.open,'menu did not unlock after exit');settings.click();
+    $('btn-file-list').click();await t.wait(()=>!$('file-list-overlay').classList.contains('hidden'));$('file-list-cancel').click();
+    // Closing immediately after a drop waits for the stage save before finishing.
+    $('btn-organize-shelf').click();await t.wait(()=>bar.getAttribute('aria-busy')!=='true');t.drag(t.source(t.b),bar);$('btn-exit-organize').click();await t.wait(()=>bar.hidden);
+    after=await api.restore();t.assert(after.books.find(book=>book.id===t.d).group===group&&after.books.every(book=>!book.organizerOrder),'rapid exit lost pending stage');
+    t.assert(!document.querySelector('.organizer-placeholder')&&document.querySelectorAll('.organizer-slot').length===0,'temporary UI leaked');
+    // Leave a durable pending record for the main-process recovery check.
+    $('btn-organize-shelf').click();await t.wait(()=>bar.getAttribute('aria-busy')!=='true'&&t.slot(t.e)&&!t.source(t.e));
+    return {path,recoveryBook:t.e,group};
+  })()`);
+  await access(result.path);
+  return {...result,collectOnOpen:true,collectEveryUnfinishedRow:true,collectionOrder:true,noDuplicateOnReopen:true,navigationLock:true,blockedNotice:true,sliderLocked:true,jumpUsable:true,jumpSettingUnchanged:true,quickJumpUsable:true,unlocksAfterExit:true,entryFirst:true,exitAfterSettings:true,fixedTray:true,uniformHalfScale:true,noPlaceholder:true,liveReflow:true,durablePending:true,volumeAndImageRendering:true,clickDisabled:true,targetInsertion:true,appearancePreserved:true,offShelfConfirmation:true,cancelSafe:true,originalFilePreserved:true,unfinishedGroup:true,reuseGroup:true,overflow:true,emptyClose:true,rapidExit:true};
+}

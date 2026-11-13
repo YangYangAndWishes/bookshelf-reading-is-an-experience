@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "entries": [
+    "使用说明.md",
+    "主题制作与导入规范.md",
+    "技能依赖说明.md",
+    "compatibility.json",
+    "distribution.json",
+    "skills/",
+    "templates/",
+    "tools/build-theme.mjs",
+    "tools/validate-theme.mjs",
+    "tools/check-environment.mjs",
+    "tools/lib/"
+  ]
+}

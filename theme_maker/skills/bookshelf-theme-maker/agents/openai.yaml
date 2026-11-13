@@ -1,0 +1,4 @@
+interface:
+  display_name: "书架主题制作"
+  short_description: "从参考图与预览确认到独立素材、景片校准、原生主题包和实际界面验收"
+  default_prompt: "使用 $bookshelf-theme-maker，定位我提供的 theme_maker 工具目录并读取最新规范，根据参考图制作主题，先生成预览供我确认。"

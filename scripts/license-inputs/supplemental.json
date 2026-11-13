@@ -1,0 +1,55 @@
+[
+  {
+    "file": "pdf-codecs/uclouvain__openjpeg/LICENSE",
+    "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+    "source": "https://raw.githubusercontent.com/uclouvain/openjpeg/v2.5.3/LICENSE",
+    "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+    "extraction": "whole upstream license file"
+  },
+  {
+    "file": "pdf-codecs/bellard__quickjs/LICENSE",
+    "sha256": "f41baf09eef895d468d18c23055d74f711e4b8b2641cef279b5d71285c07bfe8",
+    "source": "https://raw.githubusercontent.com/bellard/quickjs/3f81070e573e3592728dbbbd04c84c498b20d6dc/LICENSE",
+    "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+    "extraction": "whole upstream license file"
+  },
+  {
+    "file": "pdf-codecs/mozilla__pdf.js.quickjs/LICENSE",
+    "sha256": "b6c2da61b9b1109053e18b64e4c6fd7773aace31472dc87a21e8faba1ff86042",
+    "source": "https://raw.githubusercontent.com/mozilla/pdf.js.quickjs/3ca8f480cd32240378d5e53b759c5e14b76a3549/src/exports.c",
+    "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+    "extraction": "original leading comment"
+  },
+  {
+    "file": "pdf-codecs/mozilla__pdf.js.openjpeg/LICENSE",
+    "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425",
+    "source": "https://raw.githubusercontent.com/mozilla/pdf.js.openjpeg/154e3b397c5b4f22d4f93e3cd8bacde090d6e453/LICENSE",
+    "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+    "extraction": "whole upstream license file"
+  },
+  {
+    "component": "Electron FFmpeg corresponding source",
+    "file": "ffmpeg/COPYING.LGPLv2.1",
+    "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+  },
+  {
+    "component": "Electron FFmpeg corresponding source",
+    "file": "ffmpeg/CREDITS.chromium",
+    "sha256": "903a6faa336b60d419bc6eb2bcffe4ca8bd9446735e5de4fcc901c80e9f22327"
+  },
+  {
+    "component": "Electron FFmpeg corresponding source",
+    "file": "ffmpeg/README.md",
+    "sha256": "fc2de7278ed238c43f6e45545e87808f3cb5b90ec7be3b56dabcb323c60069b7"
+  },
+  {
+    "component": "Electron FFmpeg corresponding source",
+    "file": "ffmpeg/ffmpeg-electron-45.3.1-source.tar.xz",
+    "sha256": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756"
+  },
+  {
+    "component": "Electron FFmpeg corresponding source",
+    "file": "ffmpeg/source.json",
+    "sha256": "fb7928a82e61d1021239520c1b08c7402b8fb786442371557ab94ad1860e8457"
+  }
+]

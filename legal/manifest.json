@@ -1,0 +1,1717 @@
+{
+  "schemaVersion": 2,
+  "source": "Complete original materials grouped by component family; byte-identical texts share a section. Production archives and official runtime notices retain their original checksums and source mappings.",
+  "targets": [
+    {
+      "platform": "win32",
+      "arch": "x64"
+    },
+    {
+      "platform": "darwin",
+      "arch": "x64"
+    },
+    {
+      "platform": "darwin",
+      "arch": "arm64"
+    }
+  ],
+  "packages": {
+    "@napi-rs/canvas@1.0.8": {
+      "name": "@napi-rs/canvas",
+      "version": "1.0.8",
+      "license": "MIT",
+      "integrity": "sha512-/SaLcvlqGWdm0HSCWMgHu7cjJiQXfP8/mOY+6dUyV9flQz7sPBBZ+ed2zYtoukojPmxOaL7bm+d/G4GeWWoN7g==",
+      "resolved": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-1.0.8.tgz",
+      "licenseFiles": [
+        "npm/@napi-rs__canvas@1.0.8/LICENSE"
+      ]
+    },
+    "@napi-rs/canvas-win32-x64-msvc@1.0.8": {
+      "name": "@napi-rs/canvas-win32-x64-msvc",
+      "version": "1.0.8",
+      "license": "MIT",
+      "integrity": "sha512-XkrVqKb+pxyba7kjy2LJvABFVBTE0DNpEl7MrG4OYUmaWarrXH+t54z/Czj2YxCKtizYTV4mg6phNm3x24qjhQ==",
+      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-1.0.8.tgz",
+      "licenseFiles": [
+        "npm/@napi-rs__canvas@1.0.8/LICENSE"
+      ],
+      "note": "Native package declares MIT; wrapper license retained. This does not establish complete coverage of statically linked dependencies. See native-review.json."
+    },
+    "adm-zip@0.6.1": {
+      "name": "adm-zip",
+      "version": "0.6.1",
+      "license": "MIT",
+      "integrity": "sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==",
+      "resolved": "https://registry.npmjs.org/adm-zip/-/adm-zip-0.6.1.tgz",
+      "licenseFiles": [
+        "npm/adm-zip@0.6.1/LICENSE"
+      ]
+    },
+    "fast-xml-parser@5.12.0": {
+      "name": "fast-xml-parser",
+      "version": "5.12.0",
+      "license": "MIT",
+      "integrity": "sha512-/pXxRBtwxY9w8z7YbgsvIPPcPvFDsTbIkWwTQJhzNJPokj+TbN6ftmcv4j/pEQDvOCNnKGDzuk5Bo2oogIOiFg==",
+      "resolved": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.0.tgz",
+      "licenseFiles": [
+        "npm/fast-xml-parser@5.12.0/LICENSE"
+      ]
+    },
+    "@nodable/entities@3.1.0": {
+      "name": "@nodable/entities",
+      "version": "3.1.0",
+      "license": "MIT",
+      "integrity": "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==",
+      "resolved": "https://registry.npmjs.org/@nodable/entities/-/entities-3.1.0.tgz",
+      "licenseFiles": [
+        "npm/@nodable__entities@3.1.0/LICENSE"
+      ],
+      "note": "Published npm archive omits the monorepo LICENSE. All 8 source/type/README files match Entity/ at the npm gitHead. Package metadata matches except its version (upstream 3.0.0, npm 3.1.0); code and applicable root MIT text are unchanged. Original license retained verbatim."
+    },
+    "fast-xml-builder@1.3.1": {
+      "name": "fast-xml-builder",
+      "version": "1.3.1",
+      "license": "MIT",
+      "integrity": "sha512-pIM/1n3ntFXKYrUZwW7QCK0gAW7XY+wzj1YMIV3tLDvPj/V+zTGJK5e3/4WJfwj0qWw2ElNXiTixda/R+3YSug==",
+      "resolved": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.1.tgz",
+      "licenseFiles": [
+        "npm/fast-xml-builder@1.3.1/LICENSE"
+      ]
+    },
+    "path-expression-matcher@1.6.2": {
+      "name": "path-expression-matcher",
+      "version": "1.6.2",
+      "license": "MIT",
+      "integrity": "sha512-enSlaiat05iasnzmgNxRj8reFdj3puY2QpNgP1aPIaVfT6nn9ICuPoFlKHk8EN22HcwewshO+mN2DGbkCEOtqQ==",
+      "resolved": "https://registry.npmjs.org/path-expression-matcher/-/path-expression-matcher-1.6.2.tgz",
+      "licenseFiles": [
+        "npm/path-expression-matcher@1.6.2/LICENSE"
+      ]
+    },
+    "xml-naming@0.3.0": {
+      "name": "xml-naming",
+      "version": "0.3.0",
+      "license": "MIT",
+      "integrity": "sha512-ghig2TBE/H11aOVgmahA3MhimvkBr6JIYknH/Dhdk10nXwdbIqBJsbfMxpvFPG8bAw77gN29aQWvKpmVoPlvPQ==",
+      "resolved": "https://registry.npmjs.org/xml-naming/-/xml-naming-0.3.0.tgz",
+      "licenseFiles": [
+        "npm/xml-naming@0.3.0/LICENSE"
+      ]
+    },
+    "is-unsafe@2.0.3": {
+      "name": "is-unsafe",
+      "version": "2.0.3",
+      "license": "MIT",
+      "integrity": "sha512-ZBllczCCO267vgdFb6Tq3pv+LhHaCiGMdr+ZsuL+OopruAg7S+3ZDs1vD0RPC0uSrkjzbraxaGjtX1YBxjPeFQ==",
+      "resolved": "https://registry.npmjs.org/is-unsafe/-/is-unsafe-2.0.3.tgz",
+      "licenseFiles": [
+        "npm/is-unsafe@2.0.3/LICENSE"
+      ]
+    },
+    "strnum@2.5.1": {
+      "name": "strnum",
+      "version": "2.5.1",
+      "license": "MIT",
+      "integrity": "sha512-UM4nTLWzQiDBseVxUGxN0wJzIk0UU89Qi7pKXz9qISo+lhviJikTuikBsK/oFRlpvYHvSdz0TVoLyQ+sEpYwxA==",
+      "resolved": "https://registry.npmjs.org/strnum/-/strnum-2.5.1.tgz",
+      "licenseFiles": [
+        "npm/strnum@2.5.1/LICENSE"
+      ]
+    },
+    "anynum@1.0.1": {
+      "name": "anynum",
+      "version": "1.0.1",
+      "license": "MIT",
+      "integrity": "sha512-N6//FLET/tXYNM/F6ABca1oH6fWB+KlTt909Le28WMDBk8oaT4vY17DCrwg2MvmuqUKt3Ni4N5dGJ/EoBgcO6A==",
+      "resolved": "https://registry.npmjs.org/anynum/-/anynum-1.0.1.tgz",
+      "licenseFiles": [
+        "npm/anynum@1.0.1/LICENSE"
+      ]
+    },
+    "pdfjs-dist@4.10.38-bookshelf.1": {
+      "name": "pdfjs-dist",
+      "version": "4.10.38-bookshelf.1",
+      "license": "Apache-2.0",
+      "integrity": "sha512-O8cQdsliFeHMLoPLlvQaaMi2dHxTKYx+ivn1f2CdZHTrIkgAsCiskG92MwuJ7vl8FeAuiIj3Ly1xSFnRc1TCVw==",
+      "resolved": "file:third_party/pdfjs-dist/4.10.38-bookshelf.1.tgz",
+      "licenseFiles": [
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/AUTHORS",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/LICENSE",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/compiler-rt/LICENSE.TXT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libc/musl/COPYRIGHT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libcxx/LICENSE.TXT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libcxxabi/LICENSE.TXT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libunwind/LICENSE.TXT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/cmaps/LICENSE",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/LICENSE",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/standard_fonts/LICENSE_FOXIT",
+        "npm/pdfjs-dist@4.10.38-bookshelf.1/standard_fonts/LICENSE_LIBERATION"
+      ]
+    },
+    "@napi-rs/canvas-darwin-x64@1.0.8": {
+      "name": "@napi-rs/canvas-darwin-x64",
+      "version": "1.0.8",
+      "license": "MIT",
+      "integrity": "sha512-rRjDMZs9pIRKGxgijwezplKc1RnJsqUokrA9h88bbTkqQ+7ePj0ZN4ZnZDy8Vu0tXs7KRlI2tQLaK4mx9QlxHg==",
+      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-1.0.8.tgz",
+      "licenseFiles": [
+        "npm/@napi-rs__canvas@1.0.8/LICENSE"
+      ],
+      "note": "Native package declares MIT; wrapper license retained. This does not establish complete coverage of statically linked dependencies. See native-review.json."
+    },
+    "@napi-rs/canvas-darwin-arm64@1.0.8": {
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "version": "1.0.8",
+      "license": "MIT",
+      "integrity": "sha512-7jQ47gi+fZ7KJmfc/5rNyy1CYw/cu4kZ0KPIYbo9UUgSdW0bKQJpt+WihEor6s4Lyp7+xc3a+3HeyXmAEbbnPg==",
+      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-1.0.8.tgz",
+      "licenseFiles": [
+        "npm/@napi-rs__canvas@1.0.8/LICENSE"
+      ],
+      "note": "Native package declares MIT; wrapper license retained. This does not establish complete coverage of statically linked dependencies. See native-review.json."
+    }
+  },
+  "embedded": [
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+      "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+      "licenseFiles": [
+        "embedded/react-18.3.1/LICENSE"
+      ],
+      "bundleHashes": {
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+      },
+      "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+      "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+      "licenseFiles": [
+        "embedded/react-dom-18.3.1/LICENSE"
+      ],
+      "bundleHashes": {
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+      },
+      "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
+    },
+    {
+      "name": "scheduler",
+      "version": "0.23.2",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz",
+      "integrity": "sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==",
+      "licenseFiles": [
+        "embedded/scheduler-0.23.2/LICENSE"
+      ],
+      "bundleHashes": {
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+      },
+      "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
+    }
+  ],
+  "supplemental": [
+    {
+      "file": "pdf-codecs/uclouvain__openjpeg/LICENSE",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "source": "https://raw.githubusercontent.com/uclouvain/openjpeg/v2.5.3/LICENSE",
+      "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+      "extraction": "whole upstream license file"
+    },
+    {
+      "file": "pdf-codecs/bellard__quickjs/LICENSE",
+      "sha256": "f41baf09eef895d468d18c23055d74f711e4b8b2641cef279b5d71285c07bfe8",
+      "source": "https://raw.githubusercontent.com/bellard/quickjs/3f81070e573e3592728dbbbd04c84c498b20d6dc/LICENSE",
+      "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+      "extraction": "whole upstream license file"
+    },
+    {
+      "file": "pdf-codecs/mozilla__pdf.js.quickjs/LICENSE",
+      "sha256": "b6c2da61b9b1109053e18b64e4c6fd7773aace31472dc87a21e8faba1ff86042",
+      "source": "https://raw.githubusercontent.com/mozilla/pdf.js.quickjs/3ca8f480cd32240378d5e53b759c5e14b76a3549/src/exports.c",
+      "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+      "extraction": "original leading comment"
+    },
+    {
+      "file": "pdf-codecs/mozilla__pdf.js.openjpeg/LICENSE",
+      "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425",
+      "source": "https://raw.githubusercontent.com/mozilla/pdf.js.openjpeg/154e3b397c5b4f22d4f93e3cd8bacde090d6e453/LICENSE",
+      "basis": "Pinned PDF codec source used by the local rebuild; original wrapper license header retained where no standalone LICENSE existed.",
+      "extraction": "whole upstream license file"
+    },
+    {
+      "component": "Electron FFmpeg corresponding source",
+      "file": "ffmpeg/COPYING.LGPLv2.1",
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "component": "Electron FFmpeg corresponding source",
+      "file": "ffmpeg/CREDITS.chromium",
+      "sha256": "903a6faa336b60d419bc6eb2bcffe4ca8bd9446735e5de4fcc901c80e9f22327"
+    },
+    {
+      "component": "Electron FFmpeg corresponding source",
+      "file": "ffmpeg/README.md",
+      "sha256": "fc2de7278ed238c43f6e45545e87808f3cb5b90ec7be3b56dabcb323c60069b7"
+    },
+    {
+      "component": "Electron FFmpeg corresponding source",
+      "file": "ffmpeg/ffmpeg-electron-45.3.1-source.tar.xz",
+      "sha256": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756"
+    },
+    {
+      "component": "Electron FFmpeg corresponding source",
+      "file": "ffmpeg/source.json",
+      "sha256": "fb7928a82e61d1021239520c1b08c7402b8fb786442371557ab94ad1860e8457"
+    },
+    {
+      "package": "@nodable/entities@3.1.0",
+      "license": "MIT",
+      "archiveIntegrity": "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==",
+      "file": "npm/@nodable__entities@3.1.0/LICENSE",
+      "sha256": "750cb3fb6362804957ef52caaf9b5c824015be44d494637330d7cd8834d31d40",
+      "source": "https://raw.githubusercontent.com/nodable/val-parsers/ac48e7ea591da372be023a481875c747535812b3/LICENSE",
+      "gitHead": "ac48e7ea591da372be023a481875c747535812b3",
+      "basis": "Published npm archive omits the monorepo LICENSE. All 8 source/type/README files match Entity/ at the npm gitHead. Package metadata matches except its version (upstream 3.0.0, npm 3.1.0); code and applicable root MIT text are unchanged. Original license retained verbatim.",
+      "packageMetadataVersions": {
+        "upstream": "3.0.0",
+        "published": "3.1.0"
+      },
+      "sourceFiles": [
+        {
+          "file": "src/all-entities.js",
+          "upstreamBlob": "2000c46e04f81e3e81e545d65087f2b1c68e62a7"
+        },
+        {
+          "file": "src/entities.js",
+          "upstreamBlob": "8c5723d2a77ae09d8b3f53032e1c33ad946f2251"
+        },
+        {
+          "file": "src/EntityDecoder.js",
+          "upstreamBlob": "71f9180d1c9ad2d106ca376b5d734ce30e50b16a"
+        },
+        {
+          "file": "src/EntityEncoder.js",
+          "upstreamBlob": "a9f596f1178e1a5cb297b5c4a4e67e926e4c65fd"
+        },
+        {
+          "file": "src/entityTries.js",
+          "upstreamBlob": "c8aaeff7dcfddf5908eaef4c447a3e8ab3ec1ccb"
+        },
+        {
+          "file": "src/index.d.ts",
+          "upstreamBlob": "668415b69ed3f0e12c214d65d3ddb32ed2681d51"
+        },
+        {
+          "file": "src/index.js",
+          "upstreamBlob": "e2b214514adac5a446d6422ca582d143e1cfd583"
+        },
+        {
+          "file": "README.md",
+          "upstreamBlob": "73717d6ea7d910b9b070ba89ede7cec0655c477f"
+        }
+      ]
+    }
+  ],
+  "electronVersion": "45.3.1",
+  "materials": {
+    "electron/LICENSE": {
+      "file": "electron/LICENSE",
+      "offset": 0,
+      "bytes": 1096,
+      "sha256": "5154e165bd6c2cc0cfbcd8916498c7abab0497923bafcd5cb07673fe8480087d"
+    },
+    "electron/LICENSES.chromium.html": {
+      "file": "electron/LICENSES.chromium.html",
+      "offset": 0,
+      "bytes": 5705935,
+      "sha256": "7dac8267ac6da8d959cfe88f5f055b18a397f10230380b5329125e167bf5639b"
+    },
+    "ffmpeg/COPYING.LGPLv2.1": {
+      "file": "ffmpeg/COPYING.LGPLv2.1",
+      "offset": 0,
+      "bytes": 26517,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    "ffmpeg/CREDITS.chromium": {
+      "file": "ffmpeg/CREDITS.chromium",
+      "offset": 0,
+      "bytes": 47960,
+      "sha256": "903a6faa336b60d419bc6eb2bcffe4ca8bd9446735e5de4fcc901c80e9f22327"
+    },
+    "ffmpeg/ffmpeg-electron-45.3.1-source.tar.xz": {
+      "file": "ffmpeg/ffmpeg-electron-45.3.1-source.tar.xz",
+      "offset": 0,
+      "bytes": 41882556,
+      "sha256": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756"
+    },
+    "ffmpeg/README.md": {
+      "file": "ffmpeg/README.md",
+      "offset": 0,
+      "bytes": 3264,
+      "sha256": "fc2de7278ed238c43f6e45545e87808f3cb5b90ec7be3b56dabcb323c60069b7"
+    },
+    "ffmpeg/source.json": {
+      "file": "ffmpeg/source.json",
+      "offset": 0,
+      "bytes": 5030,
+      "sha256": "fb7928a82e61d1021239520c1b08c7402b8fb786442371557ab94ad1860e8457"
+    },
+    "LICENSE": {
+      "file": "LICENSE",
+      "offset": 0,
+      "bytes": 1079,
+      "sha256": "ce11b5c854be5394e152958fb3fda6ea599b4b5627f891c739938e36b479859b"
+    },
+    "native-components.json": {
+      "file": "reference/native-components.json",
+      "offset": 0,
+      "bytes": 100688,
+      "sha256": "4a4d594dcb4d3e263bc53766f529e98c3df8acfee51fdf16748c2efc0dd6c707"
+    },
+    "native-components/rust-runtime/1.98.0/COPYRIGHT-library.html": {
+      "file": "notices/original-html/native-components/rust-runtime/1.98.0/COPYRIGHT-library.html",
+      "offset": 0,
+      "bytes": 1512520,
+      "sha256": "68129500b616d5838629e68f55ff3aed5e096dacf60ce9eb41bbe599a563afa6"
+    },
+    "native-components/rust-runtime/1.98.0/COPYRIGHT.html": {
+      "file": "notices/original-html/native-components/rust-runtime/1.98.0/COPYRIGHT.html",
+      "offset": 0,
+      "bytes": 15380909,
+      "sha256": "5b0c93fc4e6d4b072eaa521b1762d1e746f4c368f65e81a0e5308e2772dac85e"
+    },
+    "native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/license.html": {
+      "file": "notices/original-html/native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/license.html",
+      "offset": 0,
+      "bytes": 622,
+      "sha256": "c62d7697c03979f5056d28b338fafc7a1152820f7b379adf4a9d88cd37160f96"
+    },
+    "native-evidence.json": {
+      "file": "reference/native-evidence.json",
+      "offset": 0,
+      "bytes": 1416,
+      "sha256": "b96aa8526e7b972cce7fefdf9ac851972f9114c1b6f77db11f1df3b112ba253e"
+    },
+    "native-extra.json": {
+      "file": "reference/native-extra.json",
+      "offset": 0,
+      "bytes": 17093,
+      "sha256": "3b03d3e21971d7dfdd86fd5accff6e24783a3b3715c0bd613692d21e73741c99"
+    },
+    "native-review.json": {
+      "file": "reference/native-review.json",
+      "offset": 0,
+      "bytes": 2800,
+      "sha256": "5fdc5a98db3ac9eb40003690f7d105c861d3ceb58cd66f19cae943b6a3f716e8"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "file": "THIRD_PARTY_NOTICES.md",
+      "offset": 0,
+      "bytes": 4593,
+      "sha256": "170510df03dfbe97293db8fa78f3649076c70892a4d5579bfb585e252a032536"
+    },
+    "embedded/react-18.3.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 793,
+      "bytes": 1086,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+    },
+    "embedded/react-dom-18.3.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 793,
+      "bytes": 1086,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+    },
+    "embedded/scheduler-0.23.2/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 793,
+      "bytes": 1086,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+    },
+    "npm/@napi-rs__canvas@1.0.8/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 2172,
+      "bytes": 1075,
+      "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6"
+    },
+    "npm/@nodable__entities@3.1.0/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 3542,
+      "bytes": 1064,
+      "sha256": "750cb3fb6362804957ef52caaf9b5c824015be44d494637330d7cd8834d31d40"
+    },
+    "npm/adm-zip@0.6.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 4890,
+      "bytes": 1106,
+      "sha256": "6bb5b2d4c07d793ca928daa63a8899c6914fafb5ac3aa04ec10cae07f3d57dca"
+    },
+    "npm/anynum@1.0.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 6377,
+      "bytes": 1077,
+      "sha256": "8e75fc0e776c62ccadb8178ece8d3daa9ba7601fb0a49b2dfb0ea9a7a5c0aa07"
+    },
+    "npm/fast-xml-builder@1.3.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 6377,
+      "bytes": 1077,
+      "sha256": "8e75fc0e776c62ccadb8178ece8d3daa9ba7601fb0a49b2dfb0ea9a7a5c0aa07"
+    },
+    "npm/is-unsafe@2.0.3/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 6377,
+      "bytes": 1077,
+      "sha256": "8e75fc0e776c62ccadb8178ece8d3daa9ba7601fb0a49b2dfb0ea9a7a5c0aa07"
+    },
+    "npm/xml-naming@0.3.0/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 6377,
+      "bytes": 1077,
+      "sha256": "8e75fc0e776c62ccadb8178ece8d3daa9ba7601fb0a49b2dfb0ea9a7a5c0aa07"
+    },
+    "npm/fast-xml-parser@5.12.0/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 7747,
+      "bytes": 1073,
+      "sha256": "7883225d5e84a6bbb9b170c3d891b4bf6d6259cee869c86bd86381a927071745"
+    },
+    "npm/path-expression-matcher@1.6.2/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 9120,
+      "bytes": 1056,
+      "sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44"
+    },
+    "npm/strnum@2.5.1/LICENSE": {
+      "file": "notices/javascript.txt",
+      "offset": 10459,
+      "bytes": 1077,
+      "sha256": "2aa16be0f4fad003a352a955a43314e9d1d8deef7034060a82ac9c49f32b81e2"
+    },
+    "native-components/emscripten/3.1.74/AUTHORS": {
+      "file": "notices/runtime.txt",
+      "offset": 735,
+      "bytes": 28933,
+      "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    "native-components/emscripten/3.1.74/LICENSE": {
+      "file": "notices/runtime.txt",
+      "offset": 29970,
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "native-components/emscripten/3.1.74/system/lib/compiler-rt/LICENSE.TXT": {
+      "file": "notices/runtime.txt",
+      "offset": 35392,
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "native-components/emscripten/3.1.74/system/lib/dlmalloc.c": {
+      "file": "notices/runtime.txt",
+      "offset": 52416,
+      "bytes": 236600,
+      "sha256": "3bac85f8e2f12b8d535a13826fb8100d79ce2ee0af726a72cc7836b80b9f25ad"
+    },
+    "native-components/emscripten/3.1.74/system/lib/emmalloc.c": {
+      "file": "notices/runtime.txt",
+      "offset": 289332,
+      "bytes": 56264,
+      "sha256": "63217ac5cdec1eda39324fc7bbb4df3021d03e0ac3b54400e400c3c261cf1043"
+    },
+    "native-components/emscripten/3.1.74/system/lib/libc/musl/COPYRIGHT": {
+      "file": "notices/runtime.txt",
+      "offset": 345921,
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "native-components/emscripten/3.1.74/system/lib/libcxx/LICENSE.TXT": {
+      "file": "notices/runtime.txt",
+      "offset": 352449,
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    "native-components/emscripten/3.1.74/system/lib/libcxxabi/LICENSE.TXT": {
+      "file": "notices/runtime.txt",
+      "offset": 369479,
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    "native-components/emscripten/3.1.74/system/lib/libunwind/LICENSE.TXT": {
+      "file": "notices/runtime.txt",
+      "offset": 386512,
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    "native-components/rust-runtime/1.98.0/COPYRIGHT": {
+      "file": "notices/runtime.txt",
+      "offset": 403524,
+      "bytes": 1571,
+      "sha256": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af"
+    },
+    "native-components/rust-runtime/1.98.0/LICENSE-APACHE": {
+      "file": "notices/runtime.txt",
+      "offset": 405406,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-runtime/1.98.0/LICENSE-MIT": {
+      "file": "notices/runtime.txt",
+      "offset": 415437,
+      "bytes": 1068,
+      "sha256": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"
+    },
+    "native-components/rust-crates/aho-corasick-1.1.5/COPYING": {
+      "file": "notices/rust-crates.txt",
+      "offset": 801,
+      "bytes": 126,
+      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
+    },
+    "native-components/rust-crates/memchr-2.8.3/COPYING": {
+      "file": "notices/rust-crates.txt",
+      "offset": 801,
+      "bytes": 126,
+      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
+    },
+    "native-components/rust-crates/aho-corasick-1.1.5/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 1303,
+      "bytes": 1081,
+      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
+    },
+    "native-components/rust-crates/memchr-2.8.3/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 1303,
+      "bytes": 1081,
+      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
+    },
+    "native-components/rust-crates/anyhow-1.0.104/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/dtoa-1.0.11/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/itoa-1.0.18/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/libc-0.2.189/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/serde_core-1.0.229/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/serde_derive-1.0.229/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/serde_json-1.0.151/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/serde-1.0.229/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/syn-3.0.4/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/thiserror-2.0.20/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/thiserror-impl-2.0.20/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 3331,
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "native-components/rust-crates/anyhow-1.0.104/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/dtoa-1.0.11/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/itoa-1.0.18/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/pin-project-lite-0.2.17/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/serde_core-1.0.229/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/serde_derive-1.0.229/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/serde_json-1.0.151/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/serde-1.0.229/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/syn-3.0.4/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/thiserror-2.0.20/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/thiserror-impl-2.0.20/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/zmij-1.0.23/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 14035,
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "native-components/rust-crates/base64-simd-0.8.0/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 15444,
+      "bytes": 1062,
+      "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d"
+    },
+    "native-components/rust-crates/vsimd-0.8.0/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 15444,
+      "bytes": 1062,
+      "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d"
+    },
+    "native-components/rust-crates/bitflags-2.13.1/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/cc-1.4.4/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/cmake-0.1.58/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/fnv-1.0.7/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/num_cpus-1.17.0/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/regex-1.13.1/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/regex-automata-0.4.18/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/regex-syntax-0.8.11/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/smallvec-1.15.2/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/uuid-1.25.0/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 17379,
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "native-components/rust-crates/bitflags-2.13.1/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 28729,
+      "bytes": 1071,
+      "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+    },
+    "native-components/rust-crates/regex-1.13.1/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 28729,
+      "bytes": 1071,
+      "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+    },
+    "native-components/rust-crates/regex-automata-0.4.18/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 28729,
+      "bytes": 1071,
+      "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+    },
+    "native-components/rust-crates/regex-syntax-0.8.11/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 28729,
+      "bytes": 1071,
+      "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+    },
+    "native-components/rust-crates/bytemuck-1.25.2/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 30119,
+      "bytes": 10398,
+      "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+    },
+    "native-components/rust-crates/bytemuck-1.25.2/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 40833,
+      "bytes": 1110,
+      "sha256": "9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2"
+    },
+    "native-components/rust-crates/bytemuck-1.25.2/LICENSE-ZLIB": {
+      "file": "notices/rust-crates.txt",
+      "offset": 42260,
+      "bytes": 851,
+      "sha256": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151"
+    },
+    "native-components/rust-crates/cc-1.4.4/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 43477,
+      "bytes": 1057,
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    },
+    "native-components/rust-crates/cmake-0.1.58/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 43477,
+      "bytes": 1057,
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    },
+    "native-components/rust-crates/cfb-0.14.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 44841,
+      "bytes": 1074,
+      "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10"
+    },
+    "native-components/rust-crates/color_quant-1.1.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 46229,
+      "bytes": 1083,
+      "sha256": "592dc80f1a865d20d61a2006a2d29ce34a2bc28cd7e868ab300fdeed6da154ca"
+    },
+    "native-components/rust-crates/cssparser-0.37.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 47687,
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    "native-components/rust-crates/cssparser-color-0.5.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 47687,
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    "native-components/rust-crates/ctor-1.0.13/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 64728,
+      "bytes": 11324,
+      "sha256": "a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae"
+    },
+    "native-components/rust-crates/ctor-1.0.13/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 76364,
+      "bytes": 1022,
+      "sha256": "bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3"
+    },
+    "native-components/rust-crates/dtoa-short-0.3.5/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 77699,
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "native-components/rust-crates/fnv-1.0.7/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 94734,
+      "bytes": 1056,
+      "sha256": "65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e"
+    },
+    "native-components/rust-crates/futures-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-channel-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-core-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-executor-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-io-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-macro-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-sink-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-task-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-util-0.3.34/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 96650,
+      "bytes": 10874,
+      "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427"
+    },
+    "native-components/rust-crates/futures-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-channel-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-core-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-executor-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-io-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-macro-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-sink-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-task-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/futures-util-0.3.34/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 108357,
+      "bytes": 1094,
+      "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+    },
+    "native-components/rust-crates/gif-0.14.2/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 109825,
+      "bytes": 10846,
+      "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb"
+    },
+    "native-components/rust-crates/weezl-0.1.12/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 109825,
+      "bytes": 10846,
+      "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb"
+    },
+    "native-components/rust-crates/gif-0.14.2/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 120982,
+      "bytes": 1071,
+      "sha256": "77257f3d2181236b1aee78920238062ae64efe13c5d858b2db126e79c9e1b14f"
+    },
+    "native-components/rust-crates/imagesize-0.15.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 122366,
+      "bytes": 1064,
+      "sha256": "fa0d694967d5c279e70a5c7b7e4b9929e4c1c8c1b8506998e66fc2f1547b200a"
+    },
+    "native-components/rust-crates/infer-0.22.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 123739,
+      "bytes": 1062,
+      "sha256": "270b0d81891aa44c7e8726cf9432dade9556a01c848bacd2f3ef839c9c1a1859"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/AUTHORS": {
+      "file": "notices/rust-crates.txt",
+      "offset": 125136,
+      "bytes": 12121,
+      "sha256": "d6e0a5250dd67ab8106d32809dd71f2629f1205b570f7807487b5ea7b7964322"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 137592,
+      "bytes": 1316,
+      "sha256": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/PATENTS": {
+      "file": "notices/rust-crates.txt",
+      "offset": 139243,
+      "bytes": 5701,
+      "sha256": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/fastfeat/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 145300,
+      "bytes": 1506,
+      "sha256": "043dcfd059386f9facd376351b2bd79325778744aa442177390cdfcca54babed"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/AUTHORS.TXT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 147165,
+      "bytes": 137,
+      "sha256": "3edb5f5496bfff3d6d4a62fa75fe996b814920d0d6e348c2e65c589e7ac5d177"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/LICENSE.TXT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 147661,
+      "bytes": 1496,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/PATENTS.TXT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 149516,
+      "bytes": 1436,
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libyuv/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 151306,
+      "bytes": 1506,
+      "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/SVT-AV1/LICENSE.md": {
+      "file": "notices/rust-crates.txt",
+      "offset": 153170,
+      "bytes": 1709,
+      "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/SVT-AV1/PATENTS.md": {
+      "file": "notices/rust-crates.txt",
+      "offset": 155237,
+      "bytes": 5767,
+      "sha256": "20678ab10402659106dc4c147c97b2a6e94b5c0695415e15a8f195ebc3547922"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/vector/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 161358,
+      "bytes": 1084,
+      "sha256": "ff6c857ce2708e87701323078aef115c1872a1f80a9649f86dc899b48083bc60"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/x86inc/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 162796,
+      "bytes": 936,
+      "sha256": "719d8fa235f2068e0ae6d6a7dceb0a7720d7840f0f0ebed29957989e6ded3cd8"
+    },
+    "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 164208,
+      "bytes": 1317,
+      "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057"
+    },
+    "native-components/rust-crates/libavif-0.14.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 164208,
+      "bytes": 1317,
+      "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057"
+    },
+    "native-components/rust-crates/libavif-sys-0.17.0+libavif.1.0.4/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 164208,
+      "bytes": 1317,
+      "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057"
+    },
+    "native-components/rust-crates/libavif-sys-0.17.0+libavif.1.0.4/libavif/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 165862,
+      "bytes": 18799,
+      "sha256": "10952217a6d404de8bf8a997fbea9b88f682df1fe98cb9b9f467ade641525639"
+    },
+    "native-components/rust-crates/libc-0.2.189/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 184974,
+      "bytes": 1066,
+      "sha256": "123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e"
+    },
+    "native-components/rust-crates/libloading-0.9.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 186353,
+      "bytes": 736,
+      "sha256": "b29f8b01452350c20dd1af16ef83b598fea3053578ccc1c7a0ef40e57be2620f"
+    },
+    "native-components/rust-crates/libmimalloc-sys2-0.1.60/c_src/mimalloc/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 187504,
+      "bytes": 1096,
+      "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9"
+    },
+    "native-components/rust-crates/libmimalloc-sys2-0.1.60/c_src/mimalloc3/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 187504,
+      "bytes": 1096,
+      "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9"
+    },
+    "native-components/rust-crates/libmimalloc-sys2-0.1.60/LICENSE.txt": {
+      "file": "notices/rust-crates.txt",
+      "offset": 188989,
+      "bytes": 1055,
+      "sha256": "a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b"
+    },
+    "native-components/rust-crates/mimalloc-safe-0.1.64/LICENSE.txt": {
+      "file": "notices/rust-crates.txt",
+      "offset": 188989,
+      "bytes": 1055,
+      "sha256": "a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b"
+    },
+    "native-components/rust-crates/napi-3.12.2/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 190427,
+      "bytes": 2138,
+      "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215"
+    },
+    "native-components/rust-crates/napi-sys-3.3.0/workspace-LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 190427,
+      "bytes": 2138,
+      "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215"
+    },
+    "native-components/rust-crates/nohash-hasher-0.2.0/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 192888,
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "native-components/rust-crates/nohash-hasher-0.2.0/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 204566,
+      "bytes": 1069,
+      "sha256": "ec353d4fecf7963b4c054384557e5dbc3c7a717997eb4a3815b315721a6aa75a"
+    },
+    "native-components/rust-crates/nom-8.0.0/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 205941,
+      "bytes": 1065,
+      "sha256": "4dbda04344456f09a7a588140455413a9ac59b6b26a1ef7cdf9c800c012d87f0"
+    },
+    "native-components/rust-crates/num_cpus-1.17.0/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 207322,
+      "bytes": 1063,
+      "sha256": "391a5396cec6230bfabd4ef4eb2350eb895bc5efce377a2218f5702ed020d3e3"
+    },
+    "native-components/rust-crates/outref-0.5.2/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 208694,
+      "bytes": 1062,
+      "sha256": "a00511478c83ebb464ef19d840f061c7444adc4636bb561900e75c5808cfc6cc"
+    },
+    "native-components/rust-crates/phf_shared-0.13.1/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 210121,
+      "bytes": 1099,
+      "sha256": "0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38"
+    },
+    "native-components/rust-crates/phf-0.13.1/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 210121,
+      "bytes": 1099,
+      "sha256": "0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38"
+    },
+    "native-components/rust-crates/pin-project-lite-0.2.17/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 211547,
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "native-components/rust-crates/regex-syntax-0.8.11/src/unicode_tables/LICENSE-UNICODE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 222064,
+      "bytes": 2847,
+      "sha256": "74db5baf44a41b1000312c673544b3374e4198af5605c7f9080a402cec42cfa3"
+    },
+    "native-components/rust-crates/rgb-0.8.53/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 225218,
+      "bytes": 1063,
+      "sha256": "457b464bc0fba8a3d67d2458569104f5611869f0c1563a1a12d9c51a0bca9261"
+    },
+    "native-components/rust-crates/rustc-hash-2.1.3/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 226601,
+      "bytes": 9722,
+      "sha256": "95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc"
+    },
+    "native-components/rust-crates/rustc-hash-2.1.3/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 236640,
+      "bytes": 1022,
+      "sha256": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+    },
+    "native-components/rust-crates/siphasher-1.0.3/COPYING": {
+      "file": "notices/rust-crates.txt",
+      "offset": 237974,
+      "bytes": 281,
+      "sha256": "c962ee4d1d05ddc138b202b2540219ebc57893fcf97b364852094a9a94ce1365"
+    },
+    "native-components/rust-crates/slab-0.4.12/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 238563,
+      "bytes": 1055,
+      "sha256": "8ce0830173fdac609dfb4ea603fdc002c2f4af0dc9b1a005653f5da9cf534b18"
+    },
+    "native-components/rust-crates/smallvec-1.15.2/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 239934,
+      "bytes": 1072,
+      "sha256": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9"
+    },
+    "native-components/rust-crates/tokio-1.53.1/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 241375,
+      "bytes": 1070,
+      "sha256": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552"
+    },
+    "native-components/rust-crates/tokio-stream-0.1.19/LICENSE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 241375,
+      "bytes": 1070,
+      "sha256": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552"
+    },
+    "native-components/rust-crates/uuid-1.25.0/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 242757,
+      "bytes": 1157,
+      "sha256": "436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d"
+    },
+    "native-components/rust-crates/web-time-1.1.0/LICENSE-APACHE": {
+      "file": "notices/rust-crates.txt",
+      "offset": 244232,
+      "bytes": 11338,
+      "sha256": "54a744942eb3fa63a74d8d359989ed6962c04f3f10ff20cfa08ff8aa7efbe4e6"
+    },
+    "native-components/rust-crates/web-time-1.1.0/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 255885,
+      "bytes": 1065,
+      "sha256": "f428305bbf2e70fbd807af0f3c7ac1b7acfb95311640f451e9d2e48db6d7e96b"
+    },
+    "native-components/rust-crates/weezl-0.1.12/LICENSE-MIT": {
+      "file": "notices/rust-crates.txt",
+      "offset": 257263,
+      "bytes": 1080,
+      "sha256": "573f5227db835cd30bbdd3aed3f82615f80119a4d5c82b4daf642dbfe2b6afde"
+    },
+    "native-components/rust-crates/windows-link-0.2.1/license-apache-2.0": {
+      "file": "notices/rust-crates.txt",
+      "offset": 258669,
+      "bytes": 11351,
+      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    "native-components/rust-crates/windows-link-0.2.1/license-mit": {
+      "file": "notices/rust-crates.txt",
+      "offset": 270339,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "native-components/skia-internal/1.0.8/modules/skcms/skcms.cc.txt": {
+      "file": "notices/skia.txt",
+      "offset": 756,
+      "bytes": 144,
+      "sha256": "ed67bfe7c89c823c159b5d24b529709cd52f9f6597d2056236d8107d11e58925"
+    },
+    "native-components/skia-internal/1.0.8/modules/skcms/skcms.h.txt": {
+      "file": "notices/skia.txt",
+      "offset": 1222,
+      "bytes": 144,
+      "sha256": "ac72c11810d9958782ff4471263242b029e67913d01e0e837fdb1da8b9586de5"
+    },
+    "native-components/skia-internal/1.0.8/third_party/etc1/LICENSE.txt": {
+      "file": "notices/skia.txt",
+      "offset": 1691,
+      "bytes": 9233,
+      "sha256": "5366e97b4478f15a1e2fd7e6094337426597df28de50cd9fed3f2e7e87f1229e"
+    },
+    "native-components/skia-internal/1.0.8/third_party/expat/LICENSE.txt": {
+      "file": "notices/skia.txt",
+      "offset": 11323,
+      "bytes": 1635,
+      "sha256": "cca48bacd6e7ed63f00b42a346bcc8549a460b41efe75d93db350fc882f54dca"
+    },
+    "native-components/skia-internal/1.0.8/third_party/harfbuzz/LICENSE.txt": {
+      "file": "notices/skia.txt",
+      "offset": 11323,
+      "bytes": 1635,
+      "sha256": "cca48bacd6e7ed63f00b42a346bcc8549a460b41efe75d93db350fc882f54dca"
+    },
+    "native-components/skia-internal/1.0.8/third_party/wuffs/LICENSE.txt": {
+      "file": "notices/skia.txt",
+      "offset": 13284,
+      "bytes": 1635,
+      "sha256": "e59bb5c5c6ba426a9ac4ba9fe667ad14c5166b12aa25be8af1d122b14fbe2e36"
+    },
+    "native-components/skia/brotli/6d03dfbedda1615c4cba1211f8d81735575209c8/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 15256,
+      "bytes": 1084,
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+    },
+    "native-components/skia/expat/6154446fccefbf3ca644894f598969113b0c7bcd/COPYING": {
+      "file": "notices/skia.txt",
+      "offset": 16676,
+      "bytes": 1144,
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/FTL.TXT": {
+      "file": "notices/skia.txt",
+      "offset": 18164,
+      "bytes": 6743,
+      "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/GPLv2.TXT": {
+      "file": "notices/skia.txt",
+      "offset": 25253,
+      "bytes": 17994,
+      "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/freetype.h": {
+      "file": "notices/skia.txt",
+      "offset": 43606,
+      "bytes": 177129,
+      "sha256": "953fc63557031d8c11fcfe3859f350ef5390cabee12bca51487eaea302aff955"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/internal/fthash.h": {
+      "file": "notices/skia.txt",
+      "offset": 221101,
+      "bytes": 4055,
+      "sha256": "023d88d49d29ecf3833db7717a3f7ae223c17ec2012bdb5bf33bb67abaf616c4"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT": {
+      "file": "notices/skia.txt",
+      "offset": 225499,
+      "bytes": 2149,
+      "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-decls.h": {
+      "file": "notices/skia.txt",
+      "offset": 228005,
+      "bytes": 5350,
+      "sha256": "ed05eec3b5657f98a0c106fa4aa2e5a4bc7f0864e5d34bd5989eee6d8b718bcf"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-ft.c": {
+      "file": "notices/skia.txt",
+      "offset": 233709,
+      "bytes": 3315,
+      "sha256": "84dd5ddff1cec222e1755b4962faf45836238dfa3a46854dabd969eb4e50f8be"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-types.h": {
+      "file": "notices/skia.txt",
+      "offset": 237381,
+      "bytes": 4139,
+      "sha256": "f106bf7cc41f52cd70907266a74a293c57bc5f71285b01c36bf198ad8b1c6234"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/hb-script-list.h": {
+      "file": "notices/skia.txt",
+      "offset": 241880,
+      "bytes": 19854,
+      "sha256": "0627d9f6a59a8b09e562e8aeaf414300899308725350beeb50b62b8657399576"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/base/fthash.c": {
+      "file": "notices/skia.txt",
+      "offset": 262083,
+      "bytes": 8406,
+      "sha256": "693e5a54b3ce30140975a94a3369dbe706eb1f280c69e80da426d39cc45b94ef"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/bdf/README": {
+      "file": "notices/skia.txt",
+      "offset": 270835,
+      "bytes": 5972,
+      "sha256": "7984455e7e5a9faba3797c8bf095fbe10cc846316b7320aff8c58402e22b82fe"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/gzip/zlib.h": {
+      "file": "notices/skia.txt",
+      "offset": 277154,
+      "bytes": 97499,
+      "sha256": "c86a25c27f74cb97b8fa07b175f479f063d5064ace9995b4684063643c81cf1b"
+    },
+    "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/pcf/README": {
+      "file": "notices/skia.txt",
+      "offset": 374999,
+      "bytes": 3311,
+      "sha256": "18d9782898d9eac04476e2f744678137b2a889689ed3e923e052fc396a86f86b"
+    },
+    "native-components/skia/harfbuzz/9cb1fee51069b206effb4736e443b038d230789d/AUTHORS": {
+      "file": "notices/skia.txt",
+      "offset": 378649,
+      "bytes": 201,
+      "sha256": "19bfe8f5ed100636cd24ab0c90a3f71c21d8b02d9ba00719447a0faab364d49f"
+    },
+    "native-components/skia/harfbuzz/9cb1fee51069b206effb4736e443b038d230789d/COPYING": {
+      "file": "notices/skia.txt",
+      "offset": 379189,
+      "bytes": 1971,
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+    },
+    "native-components/skia/highway/424360251cdcfc314cfc528f53c872ecd63af0f0/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 381498,
+      "bytes": 11356,
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    "native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 393188,
+      "bytes": 27718,
+      "sha256": "e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af"
+    },
+    "native-components/skia/libjpeg-turbo/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md": {
+      "file": "notices/skia.txt",
+      "offset": 421253,
+      "bytes": 5620,
+      "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430"
+    },
+    "native-components/skia/libjpeg-turbo/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/README.ijg": {
+      "file": "notices/skia.txt",
+      "offset": 427220,
+      "bytes": 12799,
+      "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6"
+    },
+    "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/AUTHORS": {
+      "file": "notices/skia.txt",
+      "offset": 440356,
+      "bytes": 771,
+      "sha256": "b87e1e8486020586e00af974151b4e39c9fba2ff5509b437cd3ccca2ddca58d4"
+    },
+    "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 441464,
+      "bytes": 1508,
+      "sha256": "8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede"
+    },
+    "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/PATENTS": {
+      "file": "notices/skia.txt",
+      "offset": 443309,
+      "bytes": 1333,
+      "sha256": "91915f8ae056a68a3c5bdf05d9f6f78bb6903e27a8ca3a8434c9e4ac87300575"
+    },
+    "native-components/skia/libpng/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/AUTHORS": {
+      "file": "notices/skia.txt",
+      "offset": 444979,
+      "bytes": 1756,
+      "sha256": "0de66f4a30324ff320b82bc0a19364c90063ed8849c8ab7aac06095870591893"
+    },
+    "native-components/skia/libpng/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 447072,
+      "bytes": 5345,
+      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+    },
+    "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/AUTHORS": {
+      "file": "notices/skia.txt",
+      "offset": 452755,
+      "bytes": 3048,
+      "sha256": "f9681940f35ab74858ac2717a511fa6237b67f65e99f457c21223e60a851c85a"
+    },
+    "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING": {
+      "file": "notices/skia.txt",
+      "offset": 456141,
+      "bytes": 1496,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/PATENTS": {
+      "file": "notices/skia.txt",
+      "offset": 457975,
+      "bytes": 1436,
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    "native-components/skia/wuffs/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 459747,
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "native-components/skia/zlib/646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 471440,
+      "bytes": 910,
+      "sha256": "e1cfcc55c325b3f78cf55df9664abaa066e2271dffe8213347d9fccdfbac8f2c"
+    },
+    "native/skia-for-canvas-1.0.8/LICENSE": {
+      "file": "notices/skia.txt",
+      "offset": 472645,
+      "bytes": 1507,
+      "sha256": "5f787c1dee3c56547f09ccc2906ab5f5293c4d8dd6c8654e573216c38e908dbd"
+    },
+    "native-evidence/binary-markers.json": {
+      "file": "reference/build-evidence.txt",
+      "offset": 727,
+      "bytes": 624,
+      "sha256": "35177797d018f2cb3ff8737355244d53c5aca66c99cd909245beb1e88d7c2835"
+    },
+    "native-evidence/build-crates.json": {
+      "file": "reference/build-evidence.txt",
+      "offset": 1643,
+      "bytes": 1875,
+      "sha256": "3c65b466f7d2c48aa153444fddf63b84f64dc6d102b7272534667f4b38cf147d"
+    },
+    "native-evidence/canvas-1.0.8-build-extract.txt": {
+      "file": "reference/build-evidence.txt",
+      "offset": 3823,
+      "bytes": 4828,
+      "sha256": "0920d44f9e933774463bde45f91153016eea12a3b36e66772deb334da86339a0"
+    },
+    "native-evidence/canvas-1.0.8/build-skia.js": {
+      "file": "reference/build-evidence.txt",
+      "offset": 8952,
+      "bytes": 14605,
+      "sha256": "173c2c5336651d9de06f7d43ccaff105161ba069d07b394bcf2648b911b63df8"
+    },
+    "native-evidence/canvas-1.0.8/build.rs": {
+      "file": "reference/build-evidence.txt",
+      "offset": 23853,
+      "bytes": 6798,
+      "sha256": "d86c9adbf8692be58b03ac937a121a4078dfd71d7f90d900e28c2f1976e445fc"
+    },
+    "native-evidence/canvas-1.0.8/CI.yaml": {
+      "file": "reference/build-evidence.txt",
+      "offset": 30946,
+      "bytes": 22760,
+      "sha256": "d342b4a264af2e8f2a188c421c05025703708c5e2b324a3dd3400bb225e67d40"
+    },
+    "native-evidence/canvas-1.0.8/Skia-DEPS": {
+      "file": "reference/build-evidence.txt",
+      "offset": 54003,
+      "bytes": 10719,
+      "sha256": "02545c4a1f44f98639c9d8a99926f548da76d2ad01bb7ecc9112f91054db2439"
+    },
+    "native-evidence/release-binary-evidence.json": {
+      "file": "reference/build-evidence.txt",
+      "offset": 65025,
+      "bytes": 337,
+      "sha256": "267ffeab8c0837aa35dee88851e87f6674b501f788f67a733737200a53a2fdb2"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/AUTHORS": {
+      "file": "notices/pdf.txt",
+      "offset": 762,
+      "bytes": 28933,
+      "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 30024,
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/compiler-rt/LICENSE.TXT": {
+      "file": "notices/pdf.txt",
+      "offset": 35473,
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libc/musl/COPYRIGHT": {
+      "file": "notices/pdf.txt",
+      "offset": 52533,
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libcxx/LICENSE.TXT": {
+      "file": "notices/pdf.txt",
+      "offset": 59088,
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libcxxabi/LICENSE.TXT": {
+      "file": "notices/pdf.txt",
+      "offset": 76145,
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/bookshelf-toolchain-notices/system/lib/libunwind/LICENSE.TXT": {
+      "file": "notices/pdf.txt",
+      "offset": 93205,
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/cmaps/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 110218,
+      "bytes": 2080,
+      "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 112599,
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/standard_fonts/LICENSE_FOXIT": {
+      "file": "notices/pdf.txt",
+      "offset": 123095,
+      "bytes": 1553,
+      "sha256": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7"
+    },
+    "npm/pdfjs-dist@4.10.38-bookshelf.1/standard_fonts/LICENSE_LIBERATION": {
+      "file": "notices/pdf.txt",
+      "offset": 124975,
+      "bytes": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    "pdf-codecs/bellard__quickjs/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 129683,
+      "bytes": 1131,
+      "sha256": "f41baf09eef895d468d18c23055d74f711e4b8b2641cef279b5d71285c07bfe8"
+    },
+    "pdf-codecs/mozilla__pdf.js.openjpeg/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 131116,
+      "bytes": 1285,
+      "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425"
+    },
+    "pdf-codecs/mozilla__pdf.js.quickjs/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 132702,
+      "bytes": 1079,
+      "sha256": "b6c2da61b9b1109053e18b64e4c6fd7773aace31472dc87a21e8faba1ff86042"
+    },
+    "pdf-codecs/uclouvain__openjpeg/LICENSE": {
+      "file": "notices/pdf.txt",
+      "offset": 134078,
+      "bytes": 2112,
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
+    }
+  },
+  "files": {
+    "electron/LICENSE": "5154e165bd6c2cc0cfbcd8916498c7abab0497923bafcd5cb07673fe8480087d",
+    "electron/LICENSES.chromium.html": "7dac8267ac6da8d959cfe88f5f055b18a397f10230380b5329125e167bf5639b",
+    "ffmpeg/COPYING.LGPLv2.1": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+    "ffmpeg/CREDITS.chromium": "903a6faa336b60d419bc6eb2bcffe4ca8bd9446735e5de4fcc901c80e9f22327",
+    "ffmpeg/ffmpeg-electron-45.3.1-source.tar.xz": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756",
+    "ffmpeg/README.md": "fc2de7278ed238c43f6e45545e87808f3cb5b90ec7be3b56dabcb323c60069b7",
+    "ffmpeg/source.json": "fb7928a82e61d1021239520c1b08c7402b8fb786442371557ab94ad1860e8457",
+    "LICENSE": "ce11b5c854be5394e152958fb3fda6ea599b4b5627f891c739938e36b479859b",
+    "reference/native-components.json": "4a4d594dcb4d3e263bc53766f529e98c3df8acfee51fdf16748c2efc0dd6c707",
+    "notices/original-html/native-components/rust-runtime/1.98.0/COPYRIGHT-library.html": "68129500b616d5838629e68f55ff3aed5e096dacf60ce9eb41bbe599a563afa6",
+    "notices/original-html/native-components/rust-runtime/1.98.0/COPYRIGHT.html": "5b0c93fc4e6d4b072eaa521b1762d1e746f4c368f65e81a0e5308e2772dac85e",
+    "notices/original-html/native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/license.html": "c62d7697c03979f5056d28b338fafc7a1152820f7b379adf4a9d88cd37160f96",
+    "reference/native-evidence.json": "b96aa8526e7b972cce7fefdf9ac851972f9114c1b6f77db11f1df3b112ba253e",
+    "reference/native-extra.json": "3b03d3e21971d7dfdd86fd5accff6e24783a3b3715c0bd613692d21e73741c99",
+    "reference/native-review.json": "5fdc5a98db3ac9eb40003690f7d105c861d3ceb58cd66f19cae943b6a3f716e8",
+    "THIRD_PARTY_NOTICES.md": "170510df03dfbe97293db8fa78f3649076c70892a4d5579bfb585e252a032536",
+    "notices/javascript.txt": "50eaca8a50f75a06ac176e88355688d7ce8bc49dc7885bd721d55eebaf92f46d",
+    "notices/runtime.txt": "d74deb5b84985257638f213e937e83c55025c41f3125c631c54ce45e3132e648",
+    "notices/rust-crates.txt": "23b7852adde3cd07c5c88b1a7b15fc8ee310a94ecb0834cad7a8b76fe4927bed",
+    "notices/skia.txt": "cccf84272505a70f26ad5da4ca59d9001703a0375972fa408a3a9a4d5fb63ba5",
+    "reference/build-evidence.txt": "b936cb1c6ef4bfce1509556d85945970a13e2664d3ef39add16dc09b2368311f",
+    "notices/pdf.txt": "1e72ab30846f55e0c8ce52e6f5862f28259aebde5ee9c52e721bc4ff7ed6289b",
+    "README.md": "20b3732882d3f38c90608060131530860001225dc4ecdf510c54ae8031fd0910"
+  }
+}

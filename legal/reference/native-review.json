@@ -1,0 +1,42 @@
+{
+  "status": "complete",
+  "sources": [
+    {
+      "canvasVersion": "1.0.8",
+      "skiaCommit": "7219df0fb0ff64f26adad448f94e8c001b964e6a",
+      "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/LICENSE",
+      "file": "native/skia-for-canvas-1.0.8/LICENSE",
+      "sha256": "5f787c1dee3c56547f09ccc2906ab5f5293c4d8dd6c8654e573216c38e908dbd"
+    }
+  ],
+  "remaining": [],
+  "effect": "The registered N01-N05 Canvas/PDF notice issues are resolved for this fixed dependency set. Electron FFmpeg corresponding source is delivered separately under legal/ffmpeg with its own version, patch and archive checks. This is not a grant of rights in external material.",
+  "scope": "N01-N05 Canvas/PDF notice correspondence for the current Windows x64 distribution only; own code remains MIT and third-party material retains original terms.",
+  "closed": [
+    {
+      "id": "N01",
+      "item": "Skia and identified C/C++ component notices",
+      "result": "Retained Canvas 1.0.8 Skia DEPS reviewed; FreeType, HarfBuzz, ICU, JPEG, PNG, WebP, JXL, Brotli, Highway, Wuffs, zlib, Expat and in-tree notices retained. FreeType FTL selected; IJG credit provided."
+    },
+    {
+      "id": "N02",
+      "item": "Canvas 1.0.8 observed Rust build dependencies and Rust runtimes",
+      "result": "68 crates from official Canvas 1.0.8 Windows CI; original crate/workspace and AVIF/AOM notices retained. Rust 1.98.0 official COPYRIGHT and COPYRIGHT-library included. Removed Canvas 0.1.100 and its exclusive materials."
+    },
+    {
+      "id": "N03",
+      "item": "PDF.js OpenJPEG/QuickJS and wrapper license correspondence",
+      "result": "OpenJPEG 2.5.3, QuickJS 3f81070 and historical wrapper notices are pinned from PDF.js v4.10.38 update history. N05 supersedes the original upstream WASM binaries with fixed-toolchain rebuilds; the installed local package matches third_party/pdfjs-dist/provenance.json, not the unmodified upstream binaries."
+    },
+    {
+      "id": "N04",
+      "item": "Canvas 0.1.100 Rust dependency closure",
+      "result": "Resolved by removal: the local PDF package pins the same Canvas 1.0.8 used by the app. Lock closure and packaged dependency audit reject a stale 0.1.100 binary. Official upstream PR 1351 adds future SBOMs but does not supply a historical 0.1.100 build lock."
+    },
+    {
+      "id": "N05",
+      "item": "PDF embedded Emscripten runtime notice correspondence",
+      "result": "Both codecs rebuilt offline from fixed upstream commits using Emscripten 3.1.74 image digest af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06. All modern/legacy and minified codec-bearing files replaced; actual runtime notices and artifact provenance included."
+    }
+  ]
+}

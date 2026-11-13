@@ -1,0 +1,9 @@
+[
+  {
+    "version": "1.0.8",
+    "source": "https://github.com/Brooooooklyn/canvas/releases/download/v1.0.8/skia.win32-x64-msvc.node",
+    "file": "node_modules/@napi-rs/canvas-win32-x64-msvc/skia.win32-x64-msvc.node",
+    "sha256": "834d33ae6445f4abf49edffb0c7ecef0a4a249c2ef0921ac86b21a1d94c219f5",
+    "matches": true
+  }
+]

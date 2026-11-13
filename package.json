@@ -1,0 +1,178 @@
+{
+  "name": "bookshelf",
+  "version": "1.0.0",
+  "description": "Desktop bookshelf app with themes and an optional original Bookshelf reader, disabled by default.",
+  "type": "module",
+  "main": "src/main.mjs",
+  "author": "Bookshelf",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "install:runtime": "node node_modules/electron/install.js",
+    "check:runtime": "node scripts/check-runtime.mjs",
+    "check:security": "node scripts/check-security.mjs",
+    "build:pdf": "node scripts/build-pdf.mjs",
+    "make-samples": "node scripts/make-samples.mjs",
+    "make-icon": "node scripts/make-icon.mjs",
+    "test:services": "node scripts/test-services.mjs",
+    "test:regressions": "node --test scripts/test-regressions.mjs scripts/test-scene.mjs scripts/test-reader.mjs scripts/test-window-startup.mjs scripts/test-edge-geometry.mjs scripts/test-organizer.mjs scripts/test-ipc-permissions.mjs scripts/test-runtime.mjs scripts/test-parse-process.mjs scripts/test-library-instance.mjs scripts/test-library-transaction.mjs scripts/test-theme-corruption.mjs scripts/test-markdown-cover.mjs scripts/test-pdf-resource-protocol.mjs scripts/test-library-performance.mtest.mjs scripts/test-atomic-sharing.mjs scripts/test-spine-project.mjs scripts/test-spine-inbox.mjs scripts/test-theme-resource-limits.mjs scripts/test-release-gates.mjs scripts/test-licenses.mjs scripts/test-branding.mjs scripts/test-pdf-codecs.mjs scripts/test-archive-allocation.mjs scripts/test-xml-compatibility.mjs scripts/test-placeholder-spines.mjs scripts/test-theme-applied-state.mjs",
+    "test:ipc-ui": "node scripts/run-smoke.mjs --smoke-ui --ipc-only",
+    "test:smoke": "node scripts/run-smoke.mjs --smoke",
+    "test:ui": "node scripts/run-smoke.mjs --smoke-ui",
+    "test:scene-ui": "node scripts/run-smoke.mjs --smoke-ui --scene-only",
+    "test:organizer-ui": "node scripts/run-smoke.mjs --smoke-ui --organizer-only",
+    "check:smoke": "node scripts/check-smoke.mjs",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "dist:mac": "electron-builder --mac",
+    "test:reader-ui": "node scripts/run-smoke.mjs --smoke-ui --reader-only",
+    "test:pdf-encoding": "node --test scripts/test-pdf-text-encoding.mjs scripts/test-reader.mjs",
+    "test:parse-ui": "node scripts/run-smoke.mjs --smoke-ui --parse-only",
+    "test:instance-ui": "node scripts/test-library-instance-ui.mjs",
+    "test:transaction-ui": "node scripts/test-library-transaction-ui.mjs",
+    "test:theme-recovery-ui": "node scripts/test-theme-recovery-ui.mjs",
+    "test:markdown-cover-ui": "node scripts/test-markdown-cover-ui.mjs",
+    "test:reader-missing": "node scripts/run-smoke.mjs --smoke-ui --reader-only --reader-missing",
+    "test:theme-maker": "node scripts/test-theme-maker-app.mjs",
+    "check:theme-maker": "node scripts/check-theme-maker.mjs",
+    "test:startup-ui": "node scripts/run-smoke.mjs --smoke-ui --startup-only",
+    "test:edge-ui": "node scripts/run-smoke.mjs --smoke-ui --edge-only",
+    "test:volumes-ui": "node scripts/run-smoke.mjs --smoke-ui --volumes-only",
+    "test:pdf-resource-native": "node scripts/test-pdf-resource-native.mjs",
+    "test:library-performance": "node scripts/test-library-performance.mjs",
+    "test:spine-project-ui": "node scripts/test-spine-project-ui.mjs",
+    "test:spine-inbox-ui": "node scripts/test-spine-inbox-ui.mjs",
+    "check:generated": "node scripts/check-generated.mjs",
+    "check:editor-source": "node scripts/check-editor-source.mjs",
+    "test:theme-resource-ui": "node scripts/run-electron-test.mjs theme-resource",
+    "test:production-ui": "node scripts/run-electron-test.mjs production",
+    "test:ci": "node scripts/run-ci.mjs",
+    "audit:release": "node scripts/audit-release.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "update:licenses": "node scripts/update-licenses.mjs",
+    "export:source": "node scripts/export-source.mjs",
+    "test:theme-applied-ui": "node scripts/test-theme-applied-ui.mjs",
+    "test:placeholder-ui": "node scripts/run-smoke.mjs --smoke-ui --placeholder-only"
+  },
+  "devDependencies": {
+    "electron": "45.3.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "tar-stream": "3.2.2"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.0.8",
+    "adm-zip": "0.6.1",
+    "fast-xml-parser": "5.12.0",
+    "pdfjs-dist": "file:third_party/pdfjs-dist/4.10.38-bookshelf.1.tgz"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.1": "11.0.1"
+  },
+  "build": {
+    "appId": "com.bookshelf.lite",
+    "productName": "Bookshelf",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "!renderer/js/development-bridge.mjs",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "modules/bookshelf/renderer/**/*",
+      "modules/bookshelf/src/services/**/*",
+      "modules/bookshelf/integration/**/*",
+      "theme_maker/compatibility.json",
+      "theme_maker/tools/build-theme.mjs",
+      "theme_maker/tools/validate-theme.mjs",
+      "theme_maker/tools/lib/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "legal",
+        "to": "legal"
+      },
+      {
+        "from": "modules/bookspine-maker",
+        "to": "bookspine-maker",
+        "filter": [
+          "out/**/*",
+          "package.json",
+          "LICENSE",
+          "README.md",
+          "source-provenance.json"
+        ]
+      },
+      {
+        "from": "theme_maker",
+        "to": "theme_maker",
+        "filter": [
+          "使用说明.md",
+          "主题制作与导入规范.md",
+          "技能依赖说明.md",
+          "compatibility.json",
+          "distribution.json",
+          "skills/**/*",
+          "templates/**/*",
+          "tools/build-theme.mjs",
+          "tools/validate-theme.mjs",
+          "tools/check-environment.mjs",
+          "tools/lib/**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "minimumSystemVersion": "13.0",
+      "category": "public.app-category.books",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Bookshelf-${version}-${arch}.${ext}"
+    },
+    "beforePack": "scripts/before-pack.cjs",
+    "afterPack": "scripts/after-pack.cjs",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "书架",
+      "artifactName": "Bookshelf-Setup-${version}.exe"
+    }
+  }
+}

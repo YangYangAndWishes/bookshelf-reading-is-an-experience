@@ -1,0 +1,383 @@
+{
+  "authoringVersion": 2,
+  "name": "填写主题名称",
+  "metadata": {
+    "note": "先按 tools/lib/plan-assets.mjs 输出规划尺寸；以下固定画布不得变形或使用低清放大图。其他资源可向 imagePlan 添加 B01/D01/X01/foreground[0] 等尺寸计划。metadata 不进入原生 ZIP。 新制作必须替换36个默认书名，至少16个不同书名。启用D/X前按物体语义填写decorationInventory：slot/name/kind/reason；D=standing，X=hanging。其余槽位保持enabled:false，不循环填满。 假书脊默认由App按实例稳定随机选样式；需要指定时使用资源的backgroundSpines位置映射，styleId与spineText分别控制样式和局部书名，不写renderStyles或界面字符串。",
+    "imagePlan": {
+      "background": {
+        "width": 3840,
+        "height": 2160
+      },
+      "shelf": {
+        "width": 2880,
+        "height": 44
+      },
+      "plaque": {
+        "width": 2880,
+        "height": 34
+      }
+    },
+    "decorationInventory": []
+  },
+  "spines": [
+    {
+      "file": "spines/B01.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名01"
+    },
+    {
+      "file": "spines/B02.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名02"
+    },
+    {
+      "file": "spines/B03.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名03"
+    },
+    {
+      "file": "spines/B04.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名04"
+    },
+    {
+      "file": "spines/B05.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名05"
+    },
+    {
+      "file": "spines/B06.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名06"
+    },
+    {
+      "file": "spines/B07.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名07"
+    },
+    {
+      "file": "spines/B08.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名08"
+    },
+    {
+      "file": "spines/B09.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名09"
+    },
+    {
+      "file": "spines/B10.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名10"
+    },
+    {
+      "file": "spines/B11.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名11"
+    },
+    {
+      "file": "spines/B12.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名12"
+    },
+    {
+      "file": "spines/B13.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名13"
+    },
+    {
+      "file": "spines/B14.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名14"
+    },
+    {
+      "file": "spines/B15.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名15"
+    },
+    {
+      "file": "spines/B16.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名16"
+    },
+    {
+      "file": "spines/B17.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名17"
+    },
+    {
+      "file": "spines/B18.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名18"
+    },
+    {
+      "file": "spines/B19.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名19"
+    },
+    {
+      "file": "spines/B20.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名20"
+    },
+    {
+      "file": "spines/B21.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名21"
+    },
+    {
+      "file": "spines/B22.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名22"
+    },
+    {
+      "file": "spines/B23.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名23"
+    },
+    {
+      "file": "spines/B24.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名24"
+    },
+    {
+      "file": "spines/B25.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名25"
+    },
+    {
+      "file": "spines/B26.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名26"
+    },
+    {
+      "file": "spines/B27.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名27"
+    },
+    {
+      "file": "spines/B28.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名28"
+    },
+    {
+      "file": "spines/B29.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名29"
+    },
+    {
+      "file": "spines/B30.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名30"
+    },
+    {
+      "file": "spines/B31.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名31"
+    },
+    {
+      "file": "spines/B32.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名32"
+    },
+    {
+      "file": "spines/B33.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名33"
+    },
+    {
+      "file": "spines/B34.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名34"
+    },
+    {
+      "file": "spines/B35.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名35"
+    },
+    {
+      "file": "spines/B36.png",
+      "fit": "stretch",
+      "placeholderTitle": "默认书名36"
+    }
+  ],
+  "decorations": [
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    }
+  ],
+  "crossLayer": [
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    },
+    {
+      "enabled": false
+    }
+  ],
+  "d00": {
+    "color": "transparent",
+    "span": 1
+  },
+  "shelf": {
+    "file": "shelf.png",
+    "fit": "stretch",
+    "widthScale": 1,
+    "visibleRows": 2,
+    "safeInsets": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "jumpScroll": false
+  },
+  "background": {
+    "file": "background.png",
+    "fit": "cover",
+    "color": "#ffffff"
+  },
+  "plaque": {
+    "file": "plaque.png",
+    "fit": "stretch"
+  },
+  "typography": {
+    "family": "sans-serif",
+    "color": "auto"
+  },
+  "foreground": []
+}

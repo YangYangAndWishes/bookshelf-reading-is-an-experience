@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      内容安全策略：应用只加载本地打包资源，不加载任何远程内容。
+      script-src 保留 'unsafe-inline' 是为了兼容 Vite 开发态注入的模块脚本；
+      img-src 放开 data: 与 blob: 是因为图片全部以 dataURL / Blob 形式在内存中流转。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; font-src 'self' data:; connect-src 'self' ws: wss: http://localhost:*"
+    />
+    <title>书脊生成器</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "bookshelf-reader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Bookshelf optional reader module; built and hosted by the root application"
+}

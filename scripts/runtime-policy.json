@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "mode": "approved-version",
+  "version": "45.3.1",
+  "approvedOn": "2026-11-13",
+  "reason": "用户确认继续使用 Electron 45.3.1；同分支发布新补丁仅提示，不阻止本项目发布。仍要求官方支持分支、版本一致性及依赖安全检查通过。"
+}

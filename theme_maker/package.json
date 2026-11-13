@@ -1,0 +1,21 @@
+{
+  "name": "bookshelf-theme-maker",
+  "version": "1.3.3",
+  "private": true,
+  "type": "module",
+  "description": "Portable authoring and native ZIP validation tools for Bookshelf themes",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node tools/check-environment.mjs",
+    "check:standalone": "node tools/check-environment.mjs --standalone",
+    "test": "node --test tools/tests/toolkit.test.mjs",
+    "build-theme": "node tools/build-theme.mjs",
+    "validate-theme": "node tools/validate-theme.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.0.8",
+    "adm-zip": "0.6.1"
+  }
+}

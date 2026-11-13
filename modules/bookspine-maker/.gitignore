@@ -1,0 +1,32 @@
+# 依赖与构建产物
+node_modules/
+# Audited runtime files ship with the host; other generated files stay ignored.
+out/**
+!out/main/
+!out/main/chunks/
+!out/preload/
+!out/renderer/
+!out/renderer/assets/
+!out/main/chunks/window-nOHJfIoO.js
+!out/main/embed.js
+!out/main/image-decoder-preload.cjs
+!out/main/image-decoder.cjs
+!out/main/ipc-security.cjs
+!out/preload/index.js
+!out/renderer/assets/index-CGKiILBP.js
+!out/renderer/assets/index-CtmJEQhJ.css
+!out/renderer/assets/project-document.mjs
+!out/renderer/index.html
+release/
+
+# 工作区内的 pnpm 缓存（见 pnpm-workspace.yaml）
+.pnpm-store/
+.npm-cache/
+
+# 测试产物：合成图片、电子端到端用例的截图与导出结果
+.e2e/
+
+# 临时 / 日志
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "electronVersion": "45.3.1",
+  "chromiumVersion": "156.0.8078.96",
+  "ffmpegRevision": "9db86ce5b5b454dfc96c435f9f0723012980c37f",
+  "platform": "win32",
+  "arch": "x64",
+  "binarySHA256": "fadaac6d021d2141488ecffd1ddaf3088bb6c78f5e729ee8fd7964bdcef3930c",
+  "sourceArchive": "ffmpeg-electron-45.3.1-source.tar.xz",
+  "sourceSHA256": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756",
+  "patches": [
+    {
+      "file": "link_with_loader_path.patch",
+      "sha256": "e2f63a2036ffa803db9a50dfec74c4f5628abc476cb44a5ede9d7e775bc7b238"
+    },
+    {
+      "file": "cherry-pick-f4bee18dadeb.patch",
+      "sha256": "058d8da4c2c7ca0ca6a78a6b70b8f9d7f599f2b8244aadd8a14283e0988c36e6"
+    },
+    {
+      "file": "cherry-pick-5eed87f44b0a.patch",
+      "sha256": "f036e4f0c6d131ec832c3727bb0dc5da51810cedcc146c0c8128c3a89e2e4ade"
+    },
+    {
+      "file": "cherry-pick-fb424c4f78d1.patch",
+      "sha256": "37bf2d50981a61f42cb3907aa9e3e612eecb5322c6a0ca53a6c68b3415df868f"
+    }
+  ],
+  "sources": [
+    {
+      "name": "ffmpeg-upstream.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/third_party/ffmpeg/+archive/9db86ce5b5b454dfc96c435f9f0723012980c37f.tar.gz",
+      "bytes": 18927005,
+      "sha256": "1fefcd5ec17592e54bb291944403cf2a095dcd19bbf90d482ccd3c4b55b9ba64"
+    },
+    {
+      "name": "electron-v45.3.1.tar.gz",
+      "url": "https://codeload.github.com/electron/electron/tar.gz/refs/tags/v45.3.1",
+      "bytes": 20543513,
+      "sha256": "a5f61e8a6d11b072a278cd52dd5750bbba84ddc3986979f4ad1a673a80486896"
+    },
+    {
+      "name": "chromium-DEPS",
+      "url": "https://chromium.googlesource.com/chromium/src/+/156.0.8078.96/DEPS?format=TEXT",
+      "bytes": 192396,
+      "sha256": "9c0e1453ffdd22f00d7bdd309d10e6b0f45c28a4090b4f49070cc5718b5fffc3"
+    },
+    {
+      "name": "build.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/build.tar.gz",
+      "bytes": 1992719,
+      "sha256": "445b7a94269c3109e69cf1ba2e02b13480f02bfabb3cd0c04e48ac54564bc13f"
+    },
+    {
+      "name": "buildtools.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/buildtools.tar.gz",
+      "bytes": 64256,
+      "sha256": "3831186f458f872e40a8979a07eb579281758bf7d58c42a727621d64eecab5be"
+    },
+    {
+      "name": "third_party-opus.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/third_party/opus.tar.gz",
+      "bytes": 4258457,
+      "sha256": "b180ca4ef3f69ae6c0806ea909f85a228b6937756244eba71d3f8ab1f893dbeb"
+    },
+    {
+      "name": "media-ffmpeg.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/media/ffmpeg.tar.gz",
+      "bytes": 105213,
+      "sha256": "4787ec47a849f012da07a1799ec1f4a9cd7fd6f9a960fd6b0ee4fddf2215e915"
+    },
+    {
+      "name": "tools-generate_stubs.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/tools/generate_stubs.tar.gz",
+      "bytes": 15193,
+      "sha256": "a88b46a683a4734719174c3b981aa27add8d875f9a79b26a5f576f3197a1567d"
+    },
+    {
+      "name": "tools-clang.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/156.0.8078.96/tools/clang.tar.gz",
+      "bytes": 712843,
+      "sha256": "2c94576e322e5797b76c3aea41238fd544387677b314be4a849306e7f37cbd58"
+    },
+    {
+      "name": "nasm.tar.gz",
+      "url": "https://chromium.googlesource.com/chromium/deps/nasm/+archive/525a09a813be0f75b646ee93fc2a31c27b87d722.tar.gz",
+      "bytes": 2433604,
+      "sha256": "8a385b7561bb6b0b494fff3da6d5aac31775d819b356aba45b40b837f3da877b"
+    },
+    {
+      "name": "chromium-.gn",
+      "url": "https://chromium.googlesource.com/chromium/src/+/156.0.8078.96/.gn?format=TEXT",
+      "bytes": 25602,
+      "sha256": "1c33e1726ea5b347730043bf1837fb17bedbeee4651ae9d8393f0d191fb0dd24"
+    },
+    {
+      "name": "chromium-BUILD.gn",
+      "url": "https://chromium.googlesource.com/chromium/src/+/156.0.8078.96/BUILD.gn?format=TEXT",
+      "bytes": 54711,
+      "sha256": "3ac1c40941ec13b48f3a855c6d5aef985b6bdf3cb7272d3940cf6cdf5f188617"
+    },
+    {
+      "name": "chromium-LICENSE",
+      "url": "https://chromium.googlesource.com/chromium/src/+/156.0.8078.96/LICENSE?format=TEXT",
+      "bytes": 1536,
+      "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b"
+    },
+    {
+      "name": "chromium-build_overrides-build.gni",
+      "url": "https://chromium.googlesource.com/chromium/src/+/156.0.8078.96/build_overrides/build.gni?format=TEXT",
+      "bytes": 4356,
+      "sha256": "b87805b85d5f0e50919b91f5d863dedfbfe0276333f8eba3647faf3d501daf5b"
+    }
+  ],
+  "license": "LGPL-2.1-or-later and retained per-file licenses",
+  "delivery": "Bundled offline at resources/legal/ffmpeg; same source included in public source snapshot",
+  "rebuiltBinary": false
+}

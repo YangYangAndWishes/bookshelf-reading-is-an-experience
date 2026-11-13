@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
+  <title>edge bar</title>
+  <style>
+    /* 窗口收起到屏幕边时留下的提示条：贴在那条边上、沿整条边靠满的一条窄条，
+       填主界面默认背景色（#fdf9ee，与 renderer/css/style.css 的 --bg 一致）。
+       窗口本身鼠标事件穿透（setIgnoreMouseEvents），悬停判定由主进程轮询光标完成。 */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fdf9ee;
+    }
+  </style>
+</head>
+<body></body>
+</html>

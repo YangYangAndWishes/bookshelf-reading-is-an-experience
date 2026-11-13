@@ -1,0 +1,1922 @@
+:root {
+  --bg: #fdf9ee;
+  --bg-2: #221a13;
+  --panel: #2a2118;
+  --shelf: #656565;
+  --shelf-dark: #4c4c4c;
+  --shelf-edge: #7a7a7a;
+  --bg-img: none;
+  --spine-height: 353px;
+  --row-height: 419px;
+  --zoom: 1;
+  --text: #ece4d6;
+  --text-muted: #b3a893;
+  --text-main: #3a3428;
+  --text-main-muted: #8a8071;
+  --gold: #c9a24b;
+  --accent: #d8b26a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: var(--bg-img);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Top bar                                                            */
+/* ------------------------------------------------------------------ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8e0d0;
+  position: relative;
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.brand-mark {
+  color: var(--gold);
+  font-size: 22px;
+}
+
+.brand-name {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.folder-label {
+  color: var(--text-main-muted);
+  font-size: 13px;
+  max-width: 420px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom-control input[type="range"] {
+  width: 110px;
+  accent-color: var(--gold);
+}
+
+.zoom-label {
+  color: var(--text-main-muted);
+  font-size: 13px;
+  min-width: 32px;
+  text-align: center;
+}
+
+.zoom-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #c9c0b0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.zoom-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                            */
+/* ------------------------------------------------------------------ */
+.btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease, background 0.12s ease;
+  font-family: inherit;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #7a5c2e, #5d4422);
+  color: #fff6e5;
+  border-color: #8a6c38;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn-lg {
+  font-size: 16px;
+  padding: 13px 28px;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: #4a3b28;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: #7a6138;
+}
+
+.btn-secondary {
+  background: rgba(122, 92, 46, 0.12);
+  color: var(--text);
+  border-color: #5d4a2b;
+}
+
+.btn-secondary:hover {
+  background: rgba(122, 92, 46, 0.24);
+  border-color: #8a6c38;
+}
+
+/* Light-context secondary button (used on the light main page). */
+.btn-light {
+  background: transparent;
+  color: var(--text-main);
+  border-color: #c9c0b0;
+}
+
+.btn-light:hover {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: #a89a82;
+}
+
+/* 深色弹窗里的 .btn-light：它原本是给浅色主页面用的（深色文字），放进
+   .settings-panel 这类深色面板里文字会和背景糊在一起（「放入书架」的选择
+   文件夹/单个文件、以及各层标牌列表都是这个按钮），所以这里统一换成浅色文字。 */
+.settings-panel .btn-light {
+  color: var(--text);
+  border-color: #6b5636;
+}
+
+.settings-panel .btn-light:hover {
+  color: #fff6e5;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #8a6c38;
+}
+
+/* ------------------------------------------------------------------ */
+/* Empty state / bookshelf unit                                       */
+/* ------------------------------------------------------------------ */
+main {
+  height: calc(100% - 66px);
+  overflow: hidden;
+}
+
+.empty-state {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--text-main-muted);
+}
+
+.empty-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.empty-icon {
+  font-size: 72px;
+}
+
+.empty-state h1 {
+  color: var(--text-main);
+  margin: 0;
+  font-weight: 600;
+}
+
+.empty-state p {
+  line-height: 1.8;
+  margin: 0 0 10px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Bookshelf                                                          */
+/* ------------------------------------------------------------------ */
+.bookshelf {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 0 40px;
+  display: flex;
+  justify-content: center;
+}
+
+/* The shelf frame is the 75%-wide centered book area. */
+.shelf-frame {
+  position: relative;
+  width: 75%;
+  min-width: 640px;
+  min-height: 100%;
+}
+
+.shelves {
+  display: flex;
+  flex-direction: column;
+  gap: calc(26px * var(--zoom));
+}
+
+.shelf {
+  position: relative;
+  padding: 6px 10px 0;
+}
+
+.shelf-board {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(22px * var(--zoom));
+  background: var(--shelf);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* 拖拽落点：把书脊拖到另一层时，整层显示虚线落点提示（要求1） */
+.shelf.drop-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgba(201, 162, 75, 0.75);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.shelf-books {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center; /* 无法容纳更多时，现有书脊整体居中（要求9） */
+  gap: var(--spine-gap, 3px); /* 间距由 JS 按固定比例计算（要求2g：减半为 3px） */
+  padding: 0 6px calc(24px * var(--zoom));
+  min-height: calc(var(--row-height) * var(--zoom));
+  position: relative;
+  z-index: 2;
+}
+
+/* --- spine -------------------------------------------------------- */
+.spine {
+  position: relative;
+  /* 书脊宽度永远 = 「按页数算出的真实宽度 × 缩放比例」：
+     绝不因为一排挤不下而被压缩 —— 放不下由「架组流动」在组内下方新建一层解决。 */
+  flex: 0 0 auto;
+  width: 34px;
+  height: var(--spine-height);
+  /* 四个圆角统一取原来「左侧」的度数（要求5） */
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 4px 12px;
+  gap: 4px;
+  box-shadow:
+    inset -4px 0 6px rgba(0, 0, 0, 0.35),
+    inset 2px 0 2px rgba(255, 255, 255, 0.08),
+    0 4px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.18s ease;
+  transform-origin: bottom left;
+  overflow: hidden;
+}
+
+.spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.spine:hover {
+  transform: translateY(-14px) rotate(-1.5deg);
+  box-shadow:
+    inset -4px 0 6px rgba(0, 0, 0, 0.35),
+    inset 2px 0 2px rgba(255, 255, 255, 0.08),
+    0 14px 18px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-weight: 600;
+  color: #fff;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  letter-spacing: 1px;
+  line-height: 1.15;
+}
+
+.spine .type-tag {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(12px * var(--zoom));
+  color: rgba(255, 255, 255, 0.7);
+  writing-mode: vertical-rl;
+}
+
+/* Non-selectable placeholder book that fills leftover shelf width. */
+.spine-filler {
+  flex: 0 0 auto;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Drag-and-drop reorder indicators */
+.spine.dragging {
+  opacity: 0.45;
+}
+
+.spine.drop-before::after,
+.spine.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--gold);
+  z-index: 5;
+}
+
+.spine.drop-before::after {
+  left: 0;
+}
+
+.spine.drop-after::after {
+  right: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overlays                                                           */
+/* ------------------------------------------------------------------ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 7, 4, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.overlay-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #5a4830;
+  background: rgba(20, 15, 9, 0.6);
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.overlay-close:hover {
+  color: #fff;
+  border-color: #8a6c38;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cover (A5 ratio = 148 : 210 ≈ 0.7048)                              */
+/* ------------------------------------------------------------------ */
+.cover-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 40px;
+  z-index: 2;
+}
+
+.cover {
+  position: relative;
+  width: calc(min(62vh, 560px) * 0.7048);
+  height: min(62vh, 560px);
+  background: #333;
+  border-radius: 4px 8px 8px 4px;
+  box-shadow:
+    -8px 0 14px rgba(0, 0, 0, 0.5),
+    10px 14px 30px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  overflow: hidden;
+  animation: cover-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes cover-in {
+  from {
+    transform: translateX(-60px) scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.cover:hover .cover-hint-overlay {
+  opacity: 1;
+}
+
+.cover-binding {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 80%);
+  z-index: 3;
+}
+
+.cover-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 18% 12%;
+  gap: 10px;
+}
+
+.cover-content img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-hint-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.cover-hint {
+  position: absolute;
+  bottom: -34px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 340px;
+}
+
+.cover-meta h2 {
+  margin: 0;
+  font-size: 26px;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.cover-meta p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.cover-settings {
+  margin-top: 14px;
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------ */
+/* Open book view                                                     */
+/* ------------------------------------------------------------------ */
+.book-view {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-2);
+  animation: book-in 0.35s ease;
+}
+
+@keyframes book-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.book-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 22px;
+  border-bottom: 1px solid #3a2d1d;
+  background: #1e1710;
+}
+
+.book-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-header-info h2 {
+  margin: 0;
+  font-size: 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.book-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reading-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.reading-toggle input[type="checkbox"] {
+  accent-color: var(--gold);
+}
+
+.reading-toggle input[type="range"] {
+  width: 110px;
+  accent-color: var(--gold);
+}
+
+.reading-toggle-label {
+  color: var(--text-muted);
+}
+
+/* PDF "actual size" view: full-screen, pages at physical size, scrollable. */
+.actual-view {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #e2dbcc;
+}
+
+.actual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #e3d9c6;
+  color: var(--text-main);
+}
+
+.actual-label {
+  font-size: 14px;
+}
+
+.actual-pages {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+}
+
+.actual-page-wrap {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  background: #ffffff;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.3);
+}
+
+.actual-page-wrap img {
+  display: block;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Hidden off-screen measure element used for EPUB font re-pagination. */
+#epub-measure {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  color: #2b2118;
+  line-height: 1.7;
+}
+
+#epub-measure h3 {
+  margin: 0 0 12px;
+  font-size: 1.25em;
+}
+
+#epub-measure p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.page-indicator {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.book-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 26px 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* --- reading pane ------------------------------------------------ */
+.reading-pane {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  position: relative;
+}
+
+.page-stage {
+  height: 100%;
+  max-width: min(86vw, 860px);
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f0e6;
+  border-radius: 3px 12px 12px 3px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset -30px 0 40px -30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  padding: 22px 30px;
+}
+
+.page-stage-2 {
+  display: none;
+  border-radius: 12px 3px 3px 12px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 30px 0 40px -30px rgba(0, 0, 0, 0.25);
+}
+
+/* Two-page spread (EPUB): both halves fill the screen. */
+.reading-pane.spread {
+  gap: 8px;
+}
+
+.reading-pane.spread .page-stage {
+  max-width: none;
+}
+
+.reading-pane.spread .page-stage-2 {
+  display: flex;
+}
+
+.page-stage img.pdf-page {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  border-radius: 2px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* PDF 选取（要求3b）：图片 + 透明文本层叠加 */
+.pdf-page-wrap {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.pdf-page-wrap img.pdf-page {
+  display: block;
+}
+
+.pdf-text-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  line-height: 1;
+  user-select: text;
+  cursor: text;
+}
+
+.pdf-text-layer span {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  cursor: text;
+  transform-origin: 0 0;
+}
+
+.pdf-text-layer span::selection {
+  background: rgba(201, 162, 75, 0.45);
+}
+
+.pdf-page-wrap.pdf-page-selectall img.pdf-page {
+  /* 没有文字的页面：整页可作为图片一次性选中/复制 */
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: cell;
+}
+
+/* 字体缺失 + 旧编码的纯文字页：直接用还原后的文字绘制（不再显示乱码字形） */
+.pdf-page-wrap.pdf-page-textmode {
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.pdf-text-layer.pdf-text-visible span {
+  color: #1b1b1b;
+  font-family: "Songti SC", SimSun, "Microsoft YaHei", serif;
+  line-height: 1;
+  white-space: pre;
+  /* 白底：把下面画布上 pdf.js 画出的乱码字形盖住（封面等含图片页） */
+  background: #ffffff;
+}
+
+.pdf-text-layer.pdf-text-visible span::selection {
+  background: rgba(201, 162, 75, 0.45);
+}
+
+/* 文字模式下若有图片，则作为背景保留 */
+.pdf-page-wrap.pdf-page-textmode .pdf-page-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.pdf-page-wrap.pdf-page-textmode .pdf-text-layer {
+  z-index: 1;
+}
+
+.page-stage .epub-page {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  color: #2b2118;
+  line-height: 1.7;
+  font-size: 17px;
+  user-select: text;
+  padding-right: 4px;
+}
+
+.page-stage .epub-page h3 {
+  margin: 0 0 12px;
+  font-size: 1.25em;
+}
+
+.page-stage .epub-page p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.flip-btn {
+  align-self: center;
+  width: 72px;
+  height: 96px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(236, 228, 214, 0.65);
+  font-size: 58px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-btn:hover {
+  color: #fff;
+  transform: scale(1.14);
+}
+
+.flip-btn:disabled {
+  opacity: 0.22;
+  cursor: default;
+  transform: none;
+}
+
+/* --- page fan (overlapping pages, auto-hide) ---------------------- */
+.fan-hotzone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  z-index: 30;
+}
+
+.fan-wrap {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 44px;
+  z-index: 29;
+  padding: 12px 16px 10px;
+  background: rgba(22, 16, 10, 0.94);
+  border: 1px solid #3a2d1d;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transform: translateY(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s ease, opacity 0.2s ease;
+}
+
+.fan-wrap.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fan-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* 翻页栏（要求2/3 + 真实书籍手感）：
+   每页一格、整排铺满宽度、只有一行；格子自己画出「左边亮、右边暗」的页缝，
+   合起来就是一叠书页的边缘。高度统一由 --fan-height 给（比原来高得多）。 */
+.page-fan {
+  --fan-height: 118px;
+  position: relative;
+  display: grid;
+  gap: 0;
+  height: var(--fan-height);
+  width: 100%;
+  padding: 0 4px;
+  background:
+    linear-gradient(180deg, #fffef7 0%, #f3ecd9 46%, #ddd3ba 82%, #c3b697 100%);
+  border-radius: 4px 10px 4px 4px;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.55),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.22);
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+/* 一页：**画出自己的边框**（页框），再加「左缘高光 + 右缘阴影」的页缝质感。
+   页数多时格子很细，边框本身就会密集成一摞书页的边缘（透明度由 JS 按格宽给）。 */
+.page-edge {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid rgba(120, 100, 70, var(--fan-edge-alpha, 0.55));
+  background-color: rgba(255, 255, 255, 0.42);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(90, 72, 46, 0.16) 100%
+  );
+  background-size: 100% 100%;
+}
+
+.page-edge:hover {
+  background-color: rgba(201, 162, 75, 0.45);
+}
+
+/* 当前跨页（左页 + 右页）→ 页框变成深棕 + 整格点亮成暖黄 */
+.page-edge.current {
+  border-color: #8a6c38;
+  background-color: rgba(255, 226, 150, 0.95);
+  z-index: 3;
+}
+
+.page-edge.bookmarked:hover {
+  filter: brightness(0.92);
+}
+
+/* 放大镜面板：跟随鼠标，把光标附近的书页放大成能看清页框与页码的格子 */
+.fan-loupe {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 9px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 178, 106, 0.55);
+  background: rgba(22, 16, 10, 0.97);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  z-index: 6;
+}
+
+.fan-loupe-range {
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.fan-loupe-cells {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+}
+
+.fan-loupe-cell {
+  width: 26px;
+  height: 96px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  border: 1px solid rgba(120, 100, 70, 0.7);
+  background: linear-gradient(180deg, #fffef7 0%, #f2ebd8 62%, #d9d0b8 100%);
+  color: #4a3d28;
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fan-loupe-cell.hover {
+  background: rgba(201, 162, 75, 0.55);
+}
+
+.fan-loupe-cell.current {
+  border-color: #8a6c38;
+  box-shadow: inset 0 0 0 2px #c9a24b;
+  background: #ffe296;
+}
+
+.fan-loupe-cell.bookmarked.hover {
+  filter: brightness(0.94);
+}
+
+.fan-hint {
+  font-size: 12px;
+  color: #7d6f58;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Settings panel                                                     */
+/* ------------------------------------------------------------------ */
+.settings-panel {
+  position: relative;
+  z-index: 2;
+  width: 460px;
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #2a2118, #1e1710);
+  border: 1px solid #4a3b28;
+  border-radius: 14px;
+  padding: 22px 26px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.settings-panel h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #3a2d1d;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.settings-option:hover {
+  border-color: #6b5434;
+  background: rgba(122, 92, 46, 0.08);
+}
+
+.settings-option input {
+  margin-top: 3px;
+}
+
+.settings-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-option small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.color-label {
+  flex: 0 0 96px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.color-row input[type="color"] {
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #4a3b28;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-row input[type="text"] {
+  width: 96px;
+  padding: 6px 8px;
+  border: 1px solid #4a3b28;
+  border-radius: 6px;
+  background: #241c12;
+  color: var(--text);
+  font-size: 13px;
+  font-family: Consolas, monospace;
+}
+
+.settings-preview-row {
+  align-items: flex-end;
+}
+
+.settings-preview-label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.spine-preview {
+  width: 46px;
+  height: 180px;
+  padding: 12px 4px;
+  /* 与真实书脊一致：四角同度数（要求5） */
+  border-radius: 3px;
+  box-shadow: inset -4px 0 6px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 预览为「全透明」时用虚线框标出书脊范围（要求4） */
+.spine-preview.preview-clear {
+  outline: 1px dashed rgba(201, 162, 75, 0.9);
+  outline-offset: 1px;
+}
+
+.spine-preview .spine-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.settings-hint {
+  color: #e0a95c;
+  font-size: 13px;
+  min-height: 18px;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading                                                            */
+/* ------------------------------------------------------------------ */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(10, 7, 4, 0.7);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #4a3b28;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #191410;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4a3b28;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b5434;
+}
+
+/* ------------------------------------------------------------------ */
+/* 层标牌 / 增加一层 / 选择弹窗（阶段1）                              */
+/* ------------------------------------------------------------------ */
+/* 铭牌：钉在搁板（灰色长条）上方的一层，深色文字 + 浅色金属底，默认名也清晰可读 */
+.shelf-plate {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(3px * var(--zoom));
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 标牌加长后文字仍居中（要求6） */
+  height: calc(17px * var(--zoom));
+  padding: 0 calc(12px * var(--zoom));
+  border-radius: calc(2px * var(--zoom));
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #f6efdd 0%, #e0d5bb 52%, #c8bb9c 100%);
+  color: #2a2317;
+  font-size: calc(11px * var(--zoom));
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: text;
+  user-select: none;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* 两颗螺丝，做出「铭牌钉在书架上」的视觉效果 */
+.shelf-plate::before,
+.shelf-plate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: calc(3px * var(--zoom));
+  height: calc(3px * var(--zoom));
+  margin-top: calc(-1.5px * var(--zoom));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffdf3, #7d6f52 75%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.shelf-plate::before {
+  left: calc(3px * var(--zoom));
+}
+
+.shelf-plate::after {
+  right: calc(3px * var(--zoom));
+}
+
+.shelf-plate:hover {
+  filter: brightness(1.06);
+}
+
+.shelf-plate-input {
+  position: absolute;
+  z-index: 7;
+  bottom: calc(3px * var(--zoom));
+  height: calc(17px * var(--zoom));
+  width: calc(96px * var(--zoom));
+  padding: 0 calc(10px * var(--zoom));
+  border-radius: calc(2px * var(--zoom));
+  border: 1px solid var(--accent);
+  background: #fffdf4;
+  color: #2a2317;
+  font-size: calc(11px * var(--zoom));
+  font-weight: 700;
+}
+
+.shelf-add-layer {
+  align-self: center;
+  width: calc(52px * var(--zoom));
+  height: calc(52px * var(--zoom));
+  margin: 16px auto 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: calc(26px * var(--zoom));
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.shelf-add-layer:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: translateY(-2px);
+}
+
+.pick-panel {
+  max-width: 460px;
+}
+
+.pick-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.btn-block {
+  width: 100%;
+  text-align: left;
+}
+
+.pick-item {
+  font-size: 14px;
+}
+
+/* 启动时的「发现新文件」清单：按文件夹分组、长清单可滚动，文件名过长省略 */
+.newfiles-group {
+  margin: 10px 0 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.newfiles-group:first-child {
+  margin-top: 0;
+}
+
+.newfiles-item {
+  align-items: flex-start;
+}
+
+.newfiles-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pick-check:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* --- 阶段2：色板 / 对齐 / 光标菜单 / 框选 / 放大视图 ---------------- */
+.settings-panel-wide {
+  max-width: 720px;
+}
+
+.settings-body-row {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.settings-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.settings-fields {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 320px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(201, 162, 75, 0.4);
+}
+
+/* 「全透明」色块：用棋盘格表示透明（要求4） */
+.swatch-clear {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #b9b9b9 25%, transparent 25%, transparent 75%, #b9b9b9 75%),
+    linear-gradient(45deg, #b9b9b9 25%, transparent 25%, transparent 75%, #b9b9b9 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+.num-input {
+  width: 92px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+}
+
+.align-icons {
+  display: flex;
+  gap: 6px;
+}
+
+.align-icon {
+  width: 36px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.align-icon.active {
+  border-color: var(--accent);
+  background: rgba(201, 162, 75, 0.28);
+}
+
+/* 光标处的菜单（框选后 / 右键单层） */
+.cursor-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(28, 22, 16, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+}
+
+.cursor-menu-item {
+  text-align: left;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cursor-menu-item:hover {
+  background: rgba(201, 162, 75, 0.28);
+}
+
+/* 框选矩形 */
+.marquee-box {
+  position: absolute;
+  z-index: 20;
+  border: 1px solid var(--accent);
+  background: rgba(201, 162, 75, 0.18);
+  pointer-events: none;
+}
+
+/* 右下角小提示条：阻止导航 / 拖入外部文件时用（不挡操作） */
+.toast {
+  position: fixed;
+  z-index: 80;
+  right: 20px;
+  bottom: 20px;
+  max-width: min(520px, 60vw);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 178, 106, 0.55);
+  background: rgba(28, 21, 14, 0.96);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: toast-in 0.18s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 框选后的持续高亮（交互要求3）：比拖动中的提示更明显，直到被移动/取下/取消 */
+.spine.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow:
+    inset -4px 0 6px rgba(0, 0, 0, 0.35),
+    inset 2px 0 2px rgba(255, 255, 255, 0.08),
+    0 0 0 3px rgba(216, 178, 106, 0.35),
+    0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.spine.spine-decoration {
+  opacity: 0.96;
+  filter: saturate(0.85);
+}
+
+/* 全透明的装饰物：连自带阴影和左侧暗条一起去掉，真正看不见，但仍占位可点（要求4） */
+.spine.spine-clear {
+  box-shadow: none;
+}
+
+.spine.spine-clear::before {
+  display: none;
+}
+
+/* 看不见的装饰物也要能找到：鼠标移上去时给一圈提示描边 */
+.spine.spine-clear:hover {
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.85);
+}
+
+/* --- 分卷：函套 + 子书脊 -------------------------------------------------
+   函套是「细边方框」，边框与内壁都用原书脊颜色；子书脊在框内横排。
+   尺寸预算：子书脊 + 间隙 + 函套左右边 = 原宽度，高度 = 原高度。 */
+.spine.spine-split {
+  /* 子书脊要能单独抬起 → 函套不裁剪；整根也不做 hover 变形（交给子书脊） */
+  overflow: visible;
+  border: var(--vol-frame, 3px) solid currentColor;
+  border-radius: 3px;
+  padding: 0;
+  box-sizing: border-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.spine.spine-split::before {
+  display: none; /* 不用原来那条左侧暗条 */
+}
+
+.spine.spine-split:hover {
+  transform: none;
+}
+
+.vol-inner {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+}
+
+.sub-spine {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 2px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  cursor: pointer;
+  box-shadow:
+    inset -3px 0 4px rgba(0, 0, 0, 0.32),
+    inset 2px 0 2px rgba(255, 255, 255, 0.1);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.18s ease;
+  transform-origin: bottom center;
+}
+
+.sub-spine:hover {
+  transform: translateY(-14px) rotate(-1.5deg);
+  box-shadow:
+    inset -3px 0 4px rgba(0, 0, 0, 0.32),
+    0 14px 18px rgba(0, 0, 0, 0.5);
+  z-index: 4;
+}
+
+.sub-spine .spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.15;
+  margin: 0 auto;
+}
+
+/* 分卷预览（二级页面里） */
+.vol-preview {
+  width: 40px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+/* 二级页面：每卷一行（宽度 / 颜色 / 图片） */
+.vol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.vol-row-label {
+  flex: 0 0 48px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vol-row .vol-width {
+  flex: 1 1 auto;
+  min-width: 60px;
+}
+
+.vol-width-value {
+  flex: 0 0 54px;
+  font-size: 12px;
+  text-align: right;
+}
+
+.vol-row .vol-color {
+  flex: 0 0 34px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: transparent;
+}
+
+.vol-row .vol-image-name {
+  flex: 0 0 66px;
+  font-size: 12px;
+}
+
+.vol-row .vol-clear {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 标记（书签 / 高亮）与摘抄簿                                        */
+/* ------------------------------------------------------------------ */
+.page-stage {
+  position: relative; /* 书签缎带以页面为定位基准 */
+}
+
+.anno-chip {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: #faead3;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.anno-chip:hover {
+  transform: scale(1.08);
+}
+
+/* 书页上方的小书签（clip-path 会裁掉 box-shadow，所以阴影用 filter:drop-shadow） */
+.bookmark-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(26px * var(--zoom));
+  height: calc(32px * var(--zoom));
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* 缎带左右两边的压痕，让它更像一条布带而不是纸片 */
+.bookmark-ribbon::before,
+.bookmark-ribbon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(3px * var(--zoom));
+}
+
+.bookmark-ribbon::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+}
+
+.bookmark-ribbon::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+}
+
+.pick-item.current {
+  outline: 1px solid var(--accent);
+}
+
+/* 截取书页（裁剪） */
+.crop-view {
+  position: relative;
+  z-index: 2;
+  width: 92vw;
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.96);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+
+.crop-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.crop-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.crop-canvas {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.crop-canvas img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: crosshair;
+}
+
+.crop-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  background: rgba(201, 162, 75, 0.12);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+/* 单击某层 → 放大显示同标牌书架：铺满整个窗口，书架宽度 = 窗口宽度 − 两侧余量 */
+.layer-zoom-view {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px var(--zoom-side, 12px) 0;
+  border-radius: 0;
+  background: rgba(20, 16, 12, 0.96);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.zoom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+}
+
+/* 纵向滚动固定为 scroll（而不是 auto）：这样内容宽度恒定，
+   书脊的等比放大倍数才能精确等于书架宽度的放大倍数。
+   scrollbar-gutter 两侧都留出占位，书架才不会因为滚动条偏向一边。 */
+.layer-zoom-body {
+  flex: 1 1 auto;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-gutter: stable both-edges;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+.zoom-shelf {
+  /* 两侧余量由弹窗的 padding 提供，这里不再额外缩进，搁板正好等于可用宽度 */
+  padding: 6px 0 0;
+  margin: 0;
+}
+
+.zoom-shelf .shelf-books {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+

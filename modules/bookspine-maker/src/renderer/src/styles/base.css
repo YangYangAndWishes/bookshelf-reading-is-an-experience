@@ -1,0 +1,161 @@
+/* ==========================================================================
+   基础层：设计令牌、重置、排版、滚动条
+
+   配色取自指定的莫兰迪色卡，所有令牌都直接对应色卡里的某个颜色；
+   只有两处例外（--accent-deep / --accent-2）是 #8696a7 的加深色，
+   因为色卡里没有更深的蓝灰，而实心按钮上的白字需要足够的对比度。
+   ========================================================================== */
+
+:root {
+  /* ---------------- 表面：由“凹槽”到“最亮面板” ---------------- */
+  --bg: #dadad8; /* 应用底色，面板之间的缝隙 */
+  --bg-1: #fdf9ee; /* 面板：内容区、侧栏 */
+  --bg-2: #f0ebe5; /* 面板标题栏、工具栏 */
+  --bg-3: #ececea; /* 按钮、输入框 */
+  --bg-4: #dfd7d7; /* 悬停态 */
+  --sunken: #e0e5df; /* 凹陷区域：画布外框、预览底 */
+
+  /* ---------------- 描边 ---------------- */
+  --line: #d3d4cc;
+  --line-2: #bfbfbf;
+
+  /* ---------------- 文字 ---------------- */
+  --fg: #656565; /* 主文字 */
+  --fg-dim: #7a7281; /* 次级文字 */
+  --fg-mute: #939391; /* 弱化标签 */
+
+  /* ---------------- 主色 ---------------- */
+  --accent: #8696a7;
+  --accent-deep: #77899c; /* #8696a7 的加深色，用于实心按钮 */
+  --accent-2: #77899c; /* 浅底上的主色文字 */
+  --accent-soft: rgba(134, 150, 167, 0.16);
+  --accent-line: rgba(134, 150, 167, 0.45);
+
+  /* ---------------- 语义色 ---------------- */
+  --ok: #7b8b6f;
+  --ok-soft: rgba(123, 139, 111, 0.18);
+  --warn: #d8caaf;
+  --warn-ink: #a29988;
+  --warn-soft: rgba(216, 202, 175, 0.38);
+  --danger: #965454;
+  --danger-ink: #6b5152;
+  --danger-soft: rgba(150, 84, 84, 0.14);
+
+  /* ---------------- 画布区（刻意保持中性，避免干扰调图） ---------------- */
+  --canvas-bg: #afb0b2;
+  --canvas-grid: #bfbfbf;
+  --canvas-ink: #656565;
+  --canvas-hud: rgba(253, 249, 238, 0.92);
+
+  /* ---------------- 形状 ---------------- */
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --shadow-1: 0 1px 2px rgba(101, 101, 101, 0.16);
+  --shadow-2: 0 8px 22px rgba(101, 101, 101, 0.22);
+
+  --rail-w: 76px;
+  --header-h: 50px;
+
+  --mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Microsoft YaHei UI', 'Segoe UI', system-ui, -apple-system, 'PingFang SC',
+    'Hiragino Sans GB', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  /* 桌面应用不需要文本选择光标到处乱跑 */
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cac3bb;
+  border-radius: 6px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a6a6a8;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 允许选择的区域（文件名、数值等） */
+.selectable {
+  user-select: text;
+  cursor: text;
+}
+
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 通用动画 */
+@keyframes bsm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bsm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

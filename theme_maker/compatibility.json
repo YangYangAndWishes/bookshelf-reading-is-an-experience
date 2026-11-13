@@ -1,0 +1,180 @@
+{
+  "toolkitVersion": "1.3.3",
+  "themeFormatVersion": 1,
+  "authoringVersion": 2,
+  "application": {
+    "name": "bookshelf",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "entry": "src/themes.mjs",
+    "files": [
+      {
+        "path": "renderer/js/artwork-model.mjs",
+        "sha256": "410e26f00b03f26909857e1d9e2b9ab847d72c0bfe86e42a99ddd2d7f59fc3d1"
+      },
+      {
+        "path": "renderer/js/book-appearance.mjs",
+        "sha256": "09f256bac62281371b4f802b8a14166b9494458ff205fe1e9ea07351b2f02e3d"
+      },
+      {
+        "path": "renderer/js/decoration-background.mjs",
+        "sha256": "d97a7fce7e768bab848498dd56c476ecaf4941a78bf899683fb740abd78a93e6"
+      },
+      {
+        "path": "renderer/js/image-dimensions.mjs",
+        "sha256": "30b524df460ada0ac613a5138af37eae718e42016882970ab748c9e96ed20034"
+      },
+      {
+        "path": "renderer/js/placeholder-spines.mjs",
+        "sha256": "287e0006ce4246580a79ca9b87aab863a25595a2496774028fdd6c4843036e3a"
+      },
+      {
+        "path": "renderer/js/scene-model.mjs",
+        "sha256": "ee925af94a740b153305a6e430acd5a97282adc2b11a9dd72a1c73807f34e498"
+      },
+      {
+        "path": "renderer/js/shelf-view.mjs",
+        "sha256": "0728fdc312ce8b2bbc341063e4ba2d5a79730eb54f3b6dc111617cf7e8f56244"
+      },
+      {
+        "path": "renderer/js/theme-model.mjs",
+        "sha256": "a7bc273ced84d9de34eec287eb5e87af5d0f8506ead793f4bd4fa2f0dcce1832"
+      },
+      {
+        "path": "renderer/js/theme-resource-limits.mjs",
+        "sha256": "1e90559a34b2ecbc28494a7c2cfd4a8c242598d31763bb1802b8fc02d4874d24"
+      },
+      {
+        "path": "renderer/js/volume-layout.mjs",
+        "sha256": "5d48b457ab7168d4b7c646be49389e8c44c33aae3acf503dc3d5355049bccecc"
+      },
+      {
+        "path": "src/atomic-file.mjs",
+        "sha256": "8919c50d2ff5d4264a33190569b155b0d6f3a38b44004e1c006f7dcbc59cef59"
+      },
+      {
+        "path": "src/file-transaction-context.mjs",
+        "sha256": "65ec64803899372f5a949fb52d20ab7d6b7a52661eaa35b43f84521ab41e78b9"
+      },
+      {
+        "path": "src/image-normalizer.mjs",
+        "sha256": "a3e7df1a8bc5b1c12454d3ac95c0b395e1601e0e63a1ce8e7afaf08fec201f8e"
+      },
+      {
+        "path": "src/parse-child.mjs",
+        "sha256": "8c74b9aa3758405d19043d5d7933fbf6b1931d4e9241619db8360894ae6242d4"
+      },
+      {
+        "path": "src/parse-process.mjs",
+        "sha256": "822c966cec3c6caaba12d334e384ef228bbbef801bca3e542b252d95959e331d"
+      },
+      {
+        "path": "src/parse-tasks.mjs",
+        "sha256": "ccc44baf6ff7f6602cbc7a0e8ac8ff9cfeb0ee9707b04c9e63403a6577027c04"
+      },
+      {
+        "path": "src/process-deadline.mjs",
+        "sha256": "dfda4270de6a3967b3a60171e2e1a404cb3e09a46634e027ab3a290867f724dc"
+      },
+      {
+        "path": "src/shelf-layout.mjs",
+        "sha256": "7e79a3754f8f92fdbc7a807608c17c64bc6d097b06e5f11544ddc65902d1f17c"
+      },
+      {
+        "path": "src/theme-archive.mjs",
+        "sha256": "c22d872e5505086d41a938fbb18f8a34b78a3826ba0059e3b3d8b837baa78bc0"
+      },
+      {
+        "path": "src/themes.mjs",
+        "sha256": "b896cbda5ea5b88723981b87b662e9e1bd8fd42cca4f392b6ea5df07444fb034"
+      }
+    ],
+    "dependencies": {
+      "@napi-rs/canvas": "1.0.8",
+      "adm-zip": "0.6.1"
+    }
+  },
+  "requirements": {
+    "application": "Matching Bookshelf App is included; no toolkit installation or npm ci required",
+    "node": "Optional >=20 for .mjs wrappers and geometry helper; direct App commands need no Node.js",
+    "python": "Optional: Python3 with Pillow, for GIF helper only"
+  },
+  "capabilities": {
+    "nativeBuild": true,
+    "isolatedImport": true,
+    "headlessVisualAcceptance": false,
+    "appCommandLineRequired": true,
+    "appRuntimeBuild": true,
+    "toolkitExport": true
+  },
+  "notes": [
+    "Normal build and validation use the matching App live ThemeStore, in an isolated temporary workspace.",
+    "Command API, theme format, authoring version and runtime fingerprints must match; App version alone is insufficient.",
+    "tools/runtime and npm dependencies are maintainer-only fixtures and are not distributed.",
+    "A successful ZIP check does not certify visual placement in an application window."
+  ],
+  "commandApiVersion": 1,
+  "distribution": {
+    "mode": "bundled-with-app",
+    "manifest": "distribution.json",
+    "archive": "external-resource-folder"
+  },
+  "resourcePolicy": {
+    "version": 2,
+    "reference": {
+      "width": 3840,
+      "height": 2160,
+      "visibleRows": 2,
+      "widthScale": 1,
+      "scale": 2
+    },
+    "images": {
+      "spines": [
+        2000,
+        796
+      ],
+      "decorations": [
+        2816,
+        850
+      ],
+      "crossLayer": [
+        2816,
+        1752
+      ],
+      "shelf": [
+        2880,
+        44
+      ],
+      "background": [
+        3840,
+        2160
+      ],
+      "foreground": [
+        3840,
+        2160
+      ],
+      "plaque": [
+        2880,
+        34
+      ]
+    },
+    "maxImageBytes": 67108864,
+    "maxSourcePixels": 40000000,
+    "maxImageDataURLLength": 89478616,
+    "animation": {
+      "maxFrames": 240,
+      "maxPixels": 256000000,
+      "maxDuration": 60000,
+      "minFrameDuration": 20,
+      "maxFrameDuration": 10000
+    },
+    "archive": {
+      "maxBytes": 268435456,
+      "maxExpandedBytes": 536870912,
+      "maxAssetBytes": 535822336,
+      "maxEntries": 4096,
+      "maxConfigBytes": 1048576
+    }
+  }
+}

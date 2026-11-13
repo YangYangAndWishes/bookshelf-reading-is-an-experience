@@ -1,0 +1,37 @@
+{
+  "files": [
+    {
+      "file": "native-evidence/binary-markers.json",
+      "sha256": "35177797d018f2cb3ff8737355244d53c5aca66c99cd909245beb1e88d7c2835"
+    },
+    {
+      "file": "native-evidence/build-crates.json",
+      "sha256": "3c65b466f7d2c48aa153444fddf63b84f64dc6d102b7272534667f4b38cf147d"
+    },
+    {
+      "file": "native-evidence/canvas-1.0.8/build-skia.js",
+      "sha256": "173c2c5336651d9de06f7d43ccaff105161ba069d07b394bcf2648b911b63df8"
+    },
+    {
+      "file": "native-evidence/canvas-1.0.8/build.rs",
+      "sha256": "d86c9adbf8692be58b03ac937a121a4078dfd71d7f90d900e28c2f1976e445fc"
+    },
+    {
+      "file": "native-evidence/canvas-1.0.8/CI.yaml",
+      "sha256": "d342b4a264af2e8f2a188c421c05025703708c5e2b324a3dd3400bb225e67d40"
+    },
+    {
+      "file": "native-evidence/canvas-1.0.8/Skia-DEPS",
+      "sha256": "02545c4a1f44f98639c9d8a99926f548da76d2ad01bb7ecc9112f91054db2439"
+    },
+    {
+      "file": "native-evidence/canvas-1.0.8-build-extract.txt",
+      "sha256": "0920d44f9e933774463bde45f91153016eea12a3b36e66772deb334da86339a0"
+    },
+    {
+      "file": "native-evidence/release-binary-evidence.json",
+      "sha256": "267ffeab8c0837aa35dee88851e87f6674b501f788f67a733737200a53a2fdb2"
+    }
+  ],
+  "historicalResolution": "Old Canvas evidence gaps resolved by replacing the dependency; archived reports retain the prior evidence."
+}

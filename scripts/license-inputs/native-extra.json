@@ -1,0 +1,310 @@
+{
+  "components": [
+    {
+      "component": "Rust runtime notices",
+      "version": "1.98.0",
+      "archive": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz",
+      "archiveSHA256": "a29cdefc01c747e15270ec64878adba4b0a88afaa7f19e3abf9231106fbd381b",
+      "basis": "Compiler version identified by rustc commit embedded in distributed .node; unmodified official compiler distribution notices retained conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-runtime/1.98.0/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz#rustc-1.98.0-x86_64-pc-windows-msvc/LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-runtime/1.98.0/COPYRIGHT",
+          "sha256": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af",
+          "source": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz#rustc-1.98.0-x86_64-pc-windows-msvc/COPYRIGHT"
+        },
+        {
+          "file": "native-components/rust-runtime/1.98.0/LICENSE-MIT",
+          "sha256": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1",
+          "source": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz#rustc-1.98.0-x86_64-pc-windows-msvc/LICENSE-MIT"
+        },
+        {
+          "file": "native-components/rust-runtime/1.98.0/COPYRIGHT.html",
+          "sha256": "5b0c93fc4e6d4b072eaa521b1762d1e746f4c368f65e81a0e5308e2772dac85e",
+          "source": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz#rustc-1.98.0-x86_64-pc-windows-msvc/rustc/share/doc/rust/COPYRIGHT.html"
+        },
+        {
+          "file": "native-components/rust-runtime/1.98.0/COPYRIGHT-library.html",
+          "sha256": "68129500b616d5838629e68f55ff3aed5e096dacf60ce9eb41bbe599a563afa6",
+          "source": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-pc-windows-msvc.tar.xz#rustc-1.98.0-x86_64-pc-windows-msvc/rustc/share/doc/rust/COPYRIGHT-library.html"
+        }
+      ]
+    },
+    {
+      "component": "Skia in-tree notices",
+      "revision": "7219df0fb0ff64f26adad448f94e8c001b964e6a",
+      "files": [
+        {
+          "file": "native-components/skia-internal/1.0.8/third_party/etc1/LICENSE.txt",
+          "sha256": "5366e97b4478f15a1e2fd7e6094337426597df28de50cd9fed3f2e7e87f1229e",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/third_party/etc1/LICENSE"
+        },
+        {
+          "file": "native-components/skia-internal/1.0.8/third_party/expat/LICENSE.txt",
+          "sha256": "cca48bacd6e7ed63f00b42a346bcc8549a460b41efe75d93db350fc882f54dca",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/third_party/expat/LICENSE"
+        },
+        {
+          "file": "native-components/skia-internal/1.0.8/third_party/harfbuzz/LICENSE.txt",
+          "sha256": "cca48bacd6e7ed63f00b42a346bcc8549a460b41efe75d93db350fc882f54dca",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/third_party/harfbuzz/LICENSE"
+        },
+        {
+          "file": "native-components/skia-internal/1.0.8/third_party/wuffs/LICENSE.txt",
+          "sha256": "e59bb5c5c6ba426a9ac4ba9fe667ad14c5166b12aa25be8af1d122b14fbe2e36",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/third_party/wuffs/LICENSE"
+        },
+        {
+          "file": "native-components/skia-internal/1.0.8/modules/skcms/skcms.h.txt",
+          "sha256": "ac72c11810d9958782ff4471263242b029e67913d01e0e837fdb1da8b9586de5",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/modules/skcms/skcms.h"
+        },
+        {
+          "file": "native-components/skia-internal/1.0.8/modules/skcms/skcms.cc.txt",
+          "sha256": "ed67bfe7c89c823c159b5d24b529709cd52f9f6597d2056236d8107d11e58925",
+          "source": "https://raw.githubusercontent.com/google/skia/7219df0fb0ff64f26adad448f94e8c001b964e6a/modules/skcms/skcms.cc"
+        }
+      ],
+      "basis": "Pinned Canvas Skia source; original notice files and leading skcms copyright headers."
+    },
+    {
+      "component": "Emscripten and linked system runtimes",
+      "version": "3.1.74",
+      "image": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06",
+      "files": [
+        {
+          "file": "native-components/emscripten/3.1.74/AUTHORS",
+          "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/AUTHORS"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/LICENSE",
+          "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/LICENSE"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/compiler-rt/LICENSE.TXT",
+          "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/compiler-rt/LICENSE.TXT"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/dlmalloc.c",
+          "sha256": "3bac85f8e2f12b8d535a13826fb8100d79ce2ee0af726a72cc7836b80b9f25ad",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/dlmalloc.c"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/emmalloc.c",
+          "sha256": "63217ac5cdec1eda39324fc7bbb4df3021d03e0ac3b54400e400c3c261cf1043",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/emmalloc.c"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/libc/musl/COPYRIGHT",
+          "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/libc/musl/COPYRIGHT"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/libcxx/LICENSE.TXT",
+          "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/libcxx/LICENSE.TXT"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/libcxxabi/LICENSE.TXT",
+          "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/libcxxabi/LICENSE.TXT"
+        },
+        {
+          "file": "native-components/emscripten/3.1.74/system/lib/libunwind/LICENSE.TXT",
+          "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+          "source": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06#/emsdk/upstream/emscripten/system/lib/libunwind/LICENSE.TXT"
+        }
+      ],
+      "basis": "Original texts from the actual immutable build image; covers Emscripten, musl, compiler-rt, libc++, libc++abi, libunwind, dlmalloc and emmalloc. Some notices retained conservatively."
+    }
+  ],
+  "pdfEvidence": [
+    {
+      "packedFile": "node_modules/pdfjs-dist/image_decoders/pdf.image_decoders.mjs",
+      "packedSHA256": "c860ae1ef0a478057d898a8ddc15862cc9c1c772c2f612b238aee9c30f9e1f8f",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/image_decoders/pdf.image_decoders.mjs",
+      "packedSHA256": "080fe00770a7fa2faca3046996a222d331073e276165ed81f8d3146cfc061d4c",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/build/pdf.worker.mjs",
+      "packedSHA256": "5d6f3a762935995213f7c80c884435cef176ed88b8713c642733bd4bc7d9c758",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "packedSHA256": "d93f0fff86af25d6e723e302e4700313145dde97d7b9f7339b3f3ee682309d90",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/build/pdf.sandbox.mjs",
+      "packedSHA256": "3bf901660c979f09d4b20382edf093c0e05435e79ab0c4de784fe8b218f545d2",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/build/pdf.sandbox.mjs",
+      "packedSHA256": "d64b71369a3a1a02c8cd24b841cda13600b1aad258792aaf82366fb62386d863",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/image_decoders/pdf.image_decoders.min.mjs",
+      "packedSHA256": "9c2069b96ebe5a67067bf9a4d7ee6b995732cc25875d54eab437763bfe9e59fb",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/image_decoders/pdf.image_decoders.min.mjs",
+      "packedSHA256": "d918a46b3a6a007ad9d88d9f8d9887d987eb192e1982d0148c52bef55ed1f785",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
+      "packedSHA256": "01305bf67338cc0c33df6fc23cdf9b9211736cd160359cf6ea34745e912bc7aa",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+      "packedSHA256": "7ee0a30c9ee2ed6f837b3c5ad6a9697696504184677599494b511f323838c35a",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/build/pdf.sandbox.min.mjs",
+      "packedSHA256": "87ac89150e53a283c141e72dd2b18bc3c6f241d85a8c53c5b14cc1301e8fab2b",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    },
+    {
+      "packedFile": "node_modules/pdfjs-dist/legacy/build/pdf.sandbox.min.mjs",
+      "packedSHA256": "eb617d86bcf762cb2b41bfd3f4c48dcb750c6ad26a7b956e2437d18231844514",
+      "basis": "Fixed toolchain rebuild; see pdfBuild provenance"
+    }
+  ],
+  "pdfBuild": {
+    "schemaVersion": 1,
+    "version": "4.10.38-bookshelf.1",
+    "upstream": {
+      "version": "4.10.38",
+      "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+      "integrity": "sha512-/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ=="
+    },
+    "toolchain": {
+      "version": "3.1.74",
+      "image": "emscripten/emsdk@sha256:af45409f3199d88db4b1b03af0098532c8fb33a375ac257463eeb0a622870d06",
+      "versionOutput": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5)\nCopyright (C) 2014 the Emscripten authors (see AUTHORS.txt)\nThis is free and open source software under the MIT license.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+    },
+    "sources": [
+      {
+        "name": "openjpeg",
+        "repository": "uclouvain/openjpeg",
+        "revision": "6e92b398dc8e0bf1c2d39dc01f4e9f94b15e75f7",
+        "source": "https://codeload.github.com/uclouvain/openjpeg/tar.gz/6e92b398dc8e0bf1c2d39dc01f4e9f94b15e75f7",
+        "sha256": "d7570daef5cd3f3079ab95d1a1e7423cf4e22e826ff9b64c8d199460be70e2f7"
+      },
+      {
+        "name": "pdf.js.openjpeg",
+        "repository": "mozilla/pdf.js.openjpeg",
+        "revision": "154e3b397c5b4f22d4f93e3cd8bacde090d6e453",
+        "source": "https://codeload.github.com/mozilla/pdf.js.openjpeg/tar.gz/154e3b397c5b4f22d4f93e3cd8bacde090d6e453",
+        "sha256": "c8d17c1c760a52f9d996d8941f65b9460ee3b0414177a5ed5d8c598faa1050ca"
+      },
+      {
+        "name": "quickjs",
+        "repository": "bellard/quickjs",
+        "revision": "3f81070e573e3592728dbbbd04c84c498b20d6dc",
+        "source": "https://codeload.github.com/bellard/quickjs/tar.gz/3f81070e573e3592728dbbbd04c84c498b20d6dc",
+        "sha256": "d4604e6d5531a5b8324cf7adb4818035004a0a55316afccc4cefdb3d6174407f"
+      },
+      {
+        "name": "pdf.js.quickjs",
+        "repository": "mozilla/pdf.js.quickjs",
+        "revision": "3ca8f480cd32240378d5e53b759c5e14b76a3549",
+        "source": "https://codeload.github.com/mozilla/pdf.js.quickjs/tar.gz/3ca8f480cd32240378d5e53b759c5e14b76a3549",
+        "sha256": "3185dfa7be50629b853236babd356ed3256bd359db8e2fafdd920afa981ed75d"
+      }
+    ],
+    "outputs": {
+      "openjpeg.js": "e920f5fd8535c2d4328ab2738c52e1fefce726e86fb9b21eeb3df94dad1e935c",
+      "quickjs-eval.js": "9484ab1dd72e47d54ac503728d775907e318ef8d17fc6714b4cc48d603dde50b"
+    },
+    "changes": [
+      {
+        "file": "image_decoders/pdf.image_decoders.mjs",
+        "upstreamSHA256": "9f4c84cfe904230c65ef1907674d8f46ded8deb5084c5b821859bdb6f3c15c34",
+        "sha256": "c860ae1ef0a478057d898a8ddc15862cc9c1c772c2f612b238aee9c30f9e1f8f",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "legacy/image_decoders/pdf.image_decoders.mjs",
+        "upstreamSHA256": "acfdfd3ca1c5090e4dc23fc7606538aeaa0b407e02c692f2167ff8b026090902",
+        "sha256": "080fe00770a7fa2faca3046996a222d331073e276165ed81f8d3146cfc061d4c",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "build/pdf.worker.mjs",
+        "upstreamSHA256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323",
+        "sha256": "5d6f3a762935995213f7c80c884435cef176ed88b8713c642733bd4bc7d9c758",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "legacy/build/pdf.worker.mjs",
+        "upstreamSHA256": "5e9f76bd5e65fbd1602b29fc50e50490aeeacd34a715b2282b73f7e8029242e0",
+        "sha256": "d93f0fff86af25d6e723e302e4700313145dde97d7b9f7339b3f3ee682309d90",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "build/pdf.sandbox.mjs",
+        "upstreamSHA256": "5e399b86b83b3bbc8c38f1de88a45b38a988a05117e9b4044a4baae2f6d557b6",
+        "sha256": "3bf901660c979f09d4b20382edf093c0e05435e79ab0c4de784fe8b218f545d2",
+        "codec": "quickjs"
+      },
+      {
+        "file": "legacy/build/pdf.sandbox.mjs",
+        "upstreamSHA256": "9260ed2bb455bd541d9cff112fae0fa596f3d6ff0a6037ff2d623c9fcd3f601e",
+        "sha256": "d64b71369a3a1a02c8cd24b841cda13600b1aad258792aaf82366fb62386d863",
+        "codec": "quickjs"
+      },
+      {
+        "file": "image_decoders/pdf.image_decoders.min.mjs",
+        "sha256": "9c2069b96ebe5a67067bf9a4d7ee6b995732cc25875d54eab437763bfe9e59fb",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "legacy/image_decoders/pdf.image_decoders.min.mjs",
+        "sha256": "d918a46b3a6a007ad9d88d9f8d9887d987eb192e1982d0148c52bef55ed1f785",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "build/pdf.worker.min.mjs",
+        "sha256": "01305bf67338cc0c33df6fc23cdf9b9211736cd160359cf6ea34745e912bc7aa",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "legacy/build/pdf.worker.min.mjs",
+        "sha256": "7ee0a30c9ee2ed6f837b3c5ad6a9697696504184677599494b511f323838c35a",
+        "codec": "openjpeg"
+      },
+      {
+        "file": "build/pdf.sandbox.min.mjs",
+        "sha256": "87ac89150e53a283c141e72dd2b18bc3c6f241d85a8c53c5b14cc1301e8fab2b",
+        "codec": "quickjs"
+      },
+      {
+        "file": "legacy/build/pdf.sandbox.min.mjs",
+        "sha256": "eb617d86bcf762cb2b41bfd3f4c48dcb750c6ad26a7b956e2437d18231844514",
+        "codec": "quickjs"
+      }
+    ],
+    "canvas": "1.0.8",
+    "note": "Modified distribution. Replaced only the OpenJPEG and QuickJS compiled module regions, regenerated affected minified files/maps, and pinned Canvas. PDF.js API/worker version remains 4.10.38.",
+    "artifactSHA256": "7adf44902e612d56c9a3bc63619beb93ca4a6ad19dfcaabd0d146d0d2a260206",
+    "artifactIntegrity": "sha512-O8cQdsliFeHMLoPLlvQaaMi2dHxTKYx+ivn1f2CdZHTrIkgAsCiskG92MwuJ7vl8FeAuiIj3Ly1xSFnRc1TCVw=="
+  }
+}

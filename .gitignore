@@ -1,0 +1,42 @@
+node_modules/
+.npm-cache/
+*.log
+smoke-*.log
+.smoke-store/
+.smoke-sync-test/
+.smoke-grow-test/
+.install-test/
+.tools/
+release/
+Bookshelf.exe
+Bookshelf-Setup.exe
+*.dmg
+*.zip
+spine/
+modules/bookshelf/.upstream-git/
+问题文件/
+
+# 运行/个人数据兜底：正常都在固定 userData 目录里，这里再挡一层，
+# 避免万一把数据目录指到仓库里时被误提交。
+bookshelf-settings.json
+bookshelf-shelf.json
+bookshelf-folders.json
+bookshelf-layers/
+.smoke-*/
+
+# Python notice collection cache
+__pycache__/
+
+# Local authoring output and reference material are not public project assets.
+/theme_maker/theme-output/
+/推荐主题包/
+/readme_backup_*.md
+
+# Review history and working notes stay local; publish the finished project.
+/evaluation/
+/打包工具测试/
+/App按钮与提示文案对照表.md
+/App按钮与提示文案对照表（已更改）.md
+
+# Local staging copy for the future standalone GitHub repository.
+/发布版本仓库/

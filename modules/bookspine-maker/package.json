@@ -1,0 +1,20 @@
+{
+  "name": "bookshelf-bookspine-maker-source",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Bookshelf spine editor source; builds the embedded module using the host runtime",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.web.json",
+    "test:unit": "node tools/unit/run.cjs"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.9.3"
+  },
+  "main": "out/main/embed.js"
+}

@@ -1,0 +1,89 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix modules/bookspine-maker
+      - run: npm run check:editor-source -- --rebuild
+      - run: npm run install:runtime
+      - run: npm run check:runtime -- --online
+      - name: Check sources and native application boundaries
+        run: npm run test:ci
+      - name: Save test evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks-${{ matrix.os }}
+          path: |
+            .smoke-artifacts/ci-*
+            .smoke-artifacts/shelf-view-*.json
+          if-no-files-found: warn
+          retention-days: 7
+  package:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            command: dist
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix modules/bookspine-maker
+      - run: npm run check:editor-source -- --rebuild
+      - run: npm run install:runtime
+      - run: npm run make-icon
+      - name: Build (beforePack enforces source and runtime checks)
+        run: npm run ${{ matrix.command }} -- --publish never --${{ matrix.arch }}
+        env:
+          # Signing explicitly deferred by the owner.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Audit actual installer, resources and dependency inventory
+        run: |
+          npm run make-samples
+          npm run audit:release -- release --arch ${{ matrix.arch }}
+      - name: Save packaged execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaged-checks-${{ matrix.os }}
+          path: |
+            .smoke-artifacts/packaged-*
+            release/packaging-audit.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookshelf-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*audit.json
+            release/*dependencies.json
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,224 @@
+/* ==========================================================================
+   应用外壳：顶栏 + 左侧模块导航 + 内容区
+   ========================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---------------------------- 顶栏 ---------------------------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 var(--header-h);
+  height: var(--header-h);
+  padding: 0 14px;
+  background: linear-gradient(180deg, var(--bg-2) 0%, #ececea 100%);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.app-brand .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #8696a7, #77899c);
+  box-shadow: 0 2px 6px rgba(134, 150, 167, 0.45);
+}
+.app-brand .logo span {
+  display: block;
+  width: 5px;
+  height: 15px;
+  border-radius: 1px;
+  background: #fffff4;
+  opacity: 0.95;
+}
+.app-brand .name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.app-brand .name small {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  color: var(--fg-mute);
+  text-transform: uppercase;
+}
+
+.app-header .spacer {
+  flex: 1;
+}
+
+.app-header .crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--fg-mute);
+}
+.app-header .crumb .current {
+  color: var(--fg-dim);
+  font-weight: 600;
+}
+
+/* ---------------------------- 主体 ---------------------------- */
+
+.app-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 左侧模块导航 */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 0 var(--rail-w);
+  width: var(--rail-w);
+  padding: 10px 8px;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+}
+
+.rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg-mute);
+  cursor: pointer;
+  transition: background 0.13s, color 0.13s, border-color 0.13s;
+}
+.rail-item:hover {
+  background: var(--bg-2);
+  color: var(--fg-dim);
+}
+.rail-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-2);
+}
+.rail-item .glyph {
+  display: block;
+  line-height: 1;
+  font-size: 20px;
+}
+.rail-item .label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.rail-item .sub {
+  font-size: 9px;
+  opacity: 0.68;
+  letter-spacing: 0.3px;
+}
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 9px;
+  color: var(--fg-mute);
+  opacity: 0.7;
+}
+
+/* 内容区：各模块自行布局 */
+.content {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.module-pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.module-pane[hidden] {
+  display: none;
+}
+
+/* 画布/工作区通用容器：中性灰棋盘格，避免给调图带来偏色 */
+.workspace {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--canvas-bg);
+  background-image: linear-gradient(45deg, var(--canvas-grid) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--canvas-grid) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--canvas-grid) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--canvas-grid) 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+
+/* 右侧属性面板 */
+.side {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 300px;
+  width: 300px;
+  min-height: 0;
+  background: var(--bg-1);
+  border-left: 1px solid var(--line);
+  overflow: auto;
+}
+.side.wide {
+  flex-basis: 330px;
+  width: 330px;
+}
+.side-section {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.side-section:last-child {
+  border-bottom: none;
+}
+
+/* 状态栏 */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 26px;
+  height: 26px;
+  padding: 0 12px;
+  background: var(--bg-1);
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--fg-mute);
+}
+.statusbar .spacer {
+  flex: 1;
+}
+.statusbar .item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+}

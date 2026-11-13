@@ -1,0 +1,2051 @@
+{
+  "schemaVersion": 1,
+  "scope": "Windows x64; Canvas 1.0.8 fixed Skia source and official build-log dependency inventory",
+  "components": [
+    {
+      "component": "aho-corasick",
+      "version": "1.1.5",
+      "license": "Unlicense OR MIT",
+      "archive": "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate",
+      "archiveSHA256": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+      "repository": "https://github.com/BurntSushi/aho-corasick",
+      "vcs": {
+        "git": {
+          "sha1": "5178060ce73d91938f8582d0360e3be031380440"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/aho-corasick-1.1.5/COPYING",
+          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
+          "source": "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate#COPYING"
+        },
+        {
+          "file": "native-components/rust-crates/aho-corasick-1.1.5/LICENSE-MIT",
+          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
+          "source": "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "anyhow",
+      "version": "1.0.104",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/anyhow/anyhow-1.0.104.crate",
+      "archiveSHA256": "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470",
+      "repository": "https://github.com/dtolnay/anyhow",
+      "vcs": {
+        "git": {
+          "sha1": "1dbe1862aae650423e3361fbd20b7d17c5109cc3"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/anyhow-1.0.104/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/anyhow/anyhow-1.0.104.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/anyhow-1.0.104/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/anyhow/anyhow-1.0.104.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "base64-simd",
+      "version": "0.8.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/base64-simd/base64-simd-0.8.0.crate",
+      "archiveSHA256": "339abbe78e73178762e23bea9dfd08e697eb3f3301cd4be981c0f78ba5859195",
+      "repository": "https://github.com/Nugine/simd",
+      "vcs": {
+        "git": {
+          "sha1": "d74c030d9dc4f3cae02146d1f497ff62726ef09a"
+        },
+        "path_in_vcs": "crates/base64-simd"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/base64-simd-0.8.0/workspace-LICENSE",
+          "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
+          "source": "https://raw.githubusercontent.com/Nugine/simd/d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "bitflags",
+      "version": "2.13.1",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/bitflags/bitflags-2.13.1.crate",
+      "archiveSHA256": "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da",
+      "repository": "https://github.com/bitflags/bitflags",
+      "vcs": {
+        "git": {
+          "sha1": "f92a2921b41644b02ca5d50a6ace542e309e6a6f"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/bitflags-2.13.1/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/bitflags/bitflags-2.13.1.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/bitflags-2.13.1/LICENSE-MIT",
+          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+          "source": "https://static.crates.io/crates/bitflags/bitflags-2.13.1.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "brotli",
+      "revision": "6d03dfbedda1615c4cba1211f8d81735575209c8",
+      "source": "https://skia.googlesource.com/external/github.com/google/brotli.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/brotli/6d03dfbedda1615c4cba1211f8d81735575209c8/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+          "source": "https://skia.googlesource.com/external/github.com/google/brotli.git/+/6d03dfbedda1615c4cba1211f8d81735575209c8/LICENSE?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "bytemuck",
+      "version": "1.25.2",
+      "license": "Zlib OR Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate",
+      "archiveSHA256": "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797",
+      "repository": "https://github.com/Lokathor/bytemuck",
+      "vcs": {
+        "git": {
+          "sha1": "f363643e951a7ac9e4b9921de982f2b0918902e3"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/bytemuck-1.25.2/LICENSE-APACHE",
+          "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb",
+          "source": "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/bytemuck-1.25.2/LICENSE-MIT",
+          "sha256": "9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2",
+          "source": "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate#LICENSE-MIT"
+        },
+        {
+          "file": "native-components/rust-crates/bytemuck-1.25.2/LICENSE-ZLIB",
+          "sha256": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151",
+          "source": "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate#LICENSE-ZLIB"
+        }
+      ]
+    },
+    {
+      "component": "cc",
+      "version": "1.4.4",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/cc/cc-1.4.4.crate",
+      "archiveSHA256": "0ad534f4357a5264cce5019c989cf66a4f0dc4e0d1b1d15f8aacec0ff7360273",
+      "repository": "https://github.com/rust-lang/cc-rs",
+      "vcs": {
+        "git": {
+          "sha1": "82ee29e4e18ef60fdc4483c4ab0835835c8ef63d"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/cc-1.4.4/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/cc/cc-1.4.4.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/cc-1.4.4/LICENSE-MIT",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+          "source": "https://static.crates.io/crates/cc/cc-1.4.4.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "cfb",
+      "version": "0.14.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/cfb/cfb-0.14.0.crate",
+      "archiveSHA256": "a347dcabdae9c31b0825fd6a8bed285ec9c2acb89c47827126d52fa4f59cece3",
+      "repository": "https://github.com/mdsteele/rust-cfb",
+      "vcs": {
+        "git": {
+          "sha1": "45d0d07adc8e95f9c239ac7dcc42761b1347ed3e"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/cfb-0.14.0/LICENSE",
+          "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10",
+          "source": "https://static.crates.io/crates/cfb/cfb-0.14.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "cmake",
+      "version": "0.1.58",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/cmake/cmake-0.1.58.crate",
+      "archiveSHA256": "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678",
+      "repository": "https://github.com/rust-lang/cmake-rs",
+      "vcs": {
+        "git": {
+          "sha1": "63190697197b34e5e5cd3cabf17da4fcab348bef"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/cmake-0.1.58/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/cmake/cmake-0.1.58.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/cmake-0.1.58/LICENSE-MIT",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+          "source": "https://static.crates.io/crates/cmake/cmake-0.1.58.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "color_quant",
+      "version": "1.1.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/color_quant/color_quant-1.1.0.crate",
+      "archiveSHA256": "3d7b894f5411737b7867f4827955924d7c254fc9f4d91a6aad6b097804b1018b",
+      "repository": "https://github.com/image-rs/color_quant.git",
+      "vcs": {
+        "git": {
+          "sha1": "6c302d2d1540496584476d513dd75b815f14e7a1"
+        }
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/color_quant-1.1.0/LICENSE",
+          "sha256": "592dc80f1a865d20d61a2006a2d29ce34a2bc28cd7e868ab300fdeed6da154ca",
+          "source": "https://static.crates.io/crates/color_quant/color_quant-1.1.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "cssparser",
+      "version": "0.37.0",
+      "license": "MPL-2.0",
+      "archive": "https://static.crates.io/crates/cssparser/cssparser-0.37.0.crate",
+      "archiveSHA256": "8c9cdaae01d5ed7882b04d795e7f752f46ff52d2fa3b50a20d28c464510bba98",
+      "repository": "https://github.com/servo/rust-cssparser",
+      "vcs": {
+        "git": {
+          "sha1": "4c49486494fb24dc01390e3baca9698ef1744c71"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/cssparser-0.37.0/LICENSE",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "source": "https://static.crates.io/crates/cssparser/cssparser-0.37.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "cssparser-color",
+      "version": "0.5.0",
+      "license": "MPL-2.0",
+      "archive": "https://static.crates.io/crates/cssparser-color/cssparser-color-0.5.0.crate",
+      "archiveSHA256": "bbaa233e1dcd9c13a5d3e3a8a2c0f5a727bac380398345dbcb31db4597edc86b",
+      "repository": "https://github.com/servo/rust-cssparser",
+      "vcs": {
+        "git": {
+          "sha1": "4c49486494fb24dc01390e3baca9698ef1744c71"
+        },
+        "path_in_vcs": "color"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/cssparser-color-0.5.0/LICENSE",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "source": "https://static.crates.io/crates/cssparser-color/cssparser-color-0.5.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "ctor",
+      "version": "1.0.13",
+      "license": "Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/ctor/ctor-1.0.13.crate",
+      "archiveSHA256": "914a755b7c2d4af2bdcff7ce1739e2db9a1b81a9b07123d8015786ae03c0980d",
+      "repository": "https://github.com/mmastrac/linktime",
+      "vcs": {
+        "git": {
+          "sha1": "00ca36a7ed6d959d01866feeeec078a79b6dfa3f"
+        },
+        "path_in_vcs": "ctor"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/ctor-1.0.13/LICENSE-APACHE",
+          "sha256": "a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae",
+          "source": "https://static.crates.io/crates/ctor/ctor-1.0.13.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/ctor-1.0.13/LICENSE-MIT",
+          "sha256": "bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3",
+          "source": "https://static.crates.io/crates/ctor/ctor-1.0.13.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "dtoa",
+      "version": "1.0.11",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/dtoa/dtoa-1.0.11.crate",
+      "archiveSHA256": "4c3cf4824e2d5f025c7b531afcb2325364084a16806f6d47fbc1f5fbd9960590",
+      "repository": "https://github.com/dtolnay/dtoa",
+      "vcs": {
+        "git": {
+          "sha1": "4c30faa2d91f167d7c343d13ebc9d30730456d56"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/dtoa-1.0.11/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/dtoa/dtoa-1.0.11.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/dtoa-1.0.11/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/dtoa/dtoa-1.0.11.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "dtoa-short",
+      "version": "0.3.5",
+      "license": "MPL-2.0",
+      "archive": "https://static.crates.io/crates/dtoa-short/dtoa-short-0.3.5.crate",
+      "archiveSHA256": "cd1511a7b6a56299bd043a9c167a6d2bfb37bf84a6dfceaba651168adfb43c87",
+      "repository": "https://github.com/upsuper/dtoa-short",
+      "vcs": {
+        "git": {
+          "sha1": "2d905cdb8b2e08163dc0d015f529877fe657b4ef"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/dtoa-short-0.3.5/LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+          "source": "https://static.crates.io/crates/dtoa-short/dtoa-short-0.3.5.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "expat",
+      "revision": "6154446fccefbf3ca644894f598969113b0c7bcd",
+      "source": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/expat/6154446fccefbf3ca644894f598969113b0c7bcd/COPYING",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+          "source": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git/+/6154446fccefbf3ca644894f598969113b0c7bcd/COPYING?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "fnv",
+      "version": "1.0.7",
+      "license": "Apache-2.0 / MIT",
+      "archive": "https://static.crates.io/crates/fnv/fnv-1.0.7.crate",
+      "archiveSHA256": "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+      "repository": "https://github.com/servo/rust-fnv",
+      "vcs": {
+        "git": {
+          "sha1": "4b4784ebfd3332dc61f0640764d6f1140e03a9ab"
+        }
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/fnv-1.0.7/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/fnv/fnv-1.0.7.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/fnv-1.0.7/LICENSE-MIT",
+          "sha256": "65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e",
+          "source": "https://static.crates.io/crates/fnv/fnv-1.0.7.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "freetype",
+      "revision": "264b5fbf5b912b39f98d038bf75d39be0a73f21b",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/FTL.TXT",
+          "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/FTL.TXT?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/GPLv2.TXT",
+          "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/GPLv2.TXT?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/freetype.h",
+          "sha256": "953fc63557031d8c11fcfe3859f350ef5390cabee12bca51487eaea302aff955",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/freetype.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/internal/fthash.h",
+          "sha256": "023d88d49d29ecf3833db7717a3f7ae223c17ec2012bdb5bf33bb67abaf616c4",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/include/freetype/internal/fthash.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-decls.h",
+          "sha256": "ed05eec3b5657f98a0c106fa4aa2e5a4bc7f0864e5d34bd5989eee6d8b718bcf",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-decls.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-ft.c",
+          "sha256": "84dd5ddff1cec222e1755b4962faf45836238dfa3a46854dabd969eb4e50f8be",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-ft.c?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-types.h",
+          "sha256": "f106bf7cc41f52cd70907266a74a293c57bc5f71285b01c36bf198ad8b1c6234",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/ft-hb-types.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/hb-script-list.h",
+          "sha256": "0627d9f6a59a8b09e562e8aeaf414300899308725350beeb50b62b8657399576",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/autofit/hb-script-list.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/base/fthash.c",
+          "sha256": "693e5a54b3ce30140975a94a3369dbe706eb1f280c69e80da426d39cc45b94ef",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/base/fthash.c?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/bdf/README",
+          "sha256": "7984455e7e5a9faba3797c8bf095fbe10cc846316b7320aff8c58402e22b82fe",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/bdf/README?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/gzip/zlib.h",
+          "sha256": "c86a25c27f74cb97b8fa07b175f479f063d5064ace9995b4684063643c81cf1b",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/gzip/zlib.h?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/freetype/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/pcf/README",
+          "sha256": "18d9782898d9eac04476e2f744678137b2a889689ed3e923e052fc396a86f86b",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/src/pcf/README?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "futures",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures/futures-0.3.34.crate",
+      "archiveSHA256": "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures/futures-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures/futures-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-channel",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate",
+      "archiveSHA256": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-channel"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-channel-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-channel-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-core",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate",
+      "archiveSHA256": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-core"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-core-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-core-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-executor",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate",
+      "archiveSHA256": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-executor"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-executor-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-executor-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-io",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
+      "archiveSHA256": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-io"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-io-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-io-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-macro",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate",
+      "archiveSHA256": "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-macro"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-macro-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-macro-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-sink",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate",
+      "archiveSHA256": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-sink"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-sink-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-sink-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-task",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-task/futures-task-0.3.34.crate",
+      "archiveSHA256": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-task"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-task-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-task/futures-task-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-task-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-task/futures-task-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "futures-util",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/futures-util/futures-util-0.3.34.crate",
+      "archiveSHA256": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+      "repository": "https://github.com/rust-lang/futures-rs",
+      "vcs": {
+        "git": {
+          "sha1": "705e6b5c0f06535b1aac1cb1989a172b3d45be8c"
+        },
+        "path_in_vcs": "futures-util"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/futures-util-0.3.34/LICENSE-APACHE",
+          "sha256": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+          "source": "https://static.crates.io/crates/futures-util/futures-util-0.3.34.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/futures-util-0.3.34/LICENSE-MIT",
+          "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd",
+          "source": "https://static.crates.io/crates/futures-util/futures-util-0.3.34.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "gif",
+      "version": "0.14.2",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/gif/gif-0.14.2.crate",
+      "archiveSHA256": "ee8cfcc411d9adbbaba82fb72661cc1bcca13e8bba98b364e62b2dba8f960159",
+      "repository": "https://github.com/image-rs/image-gif",
+      "vcs": {
+        "git": {
+          "sha1": "a0127e2acbef333398414bb61d097c19c1b09d8a"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/gif-0.14.2/LICENSE-APACHE",
+          "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb",
+          "source": "https://static.crates.io/crates/gif/gif-0.14.2.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/gif-0.14.2/LICENSE-MIT",
+          "sha256": "77257f3d2181236b1aee78920238062ae64efe13c5d858b2db126e79c9e1b14f",
+          "source": "https://static.crates.io/crates/gif/gif-0.14.2.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "harfbuzz",
+      "revision": "9cb1fee51069b206effb4736e443b038d230789d",
+      "source": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/harfbuzz/9cb1fee51069b206effb4736e443b038d230789d/AUTHORS",
+          "sha256": "19bfe8f5ed100636cd24ab0c90a3f71c21d8b02d9ba00719447a0faab364d49f",
+          "source": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git/+/9cb1fee51069b206effb4736e443b038d230789d/AUTHORS?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/harfbuzz/9cb1fee51069b206effb4736e443b038d230789d/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+          "source": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git/+/9cb1fee51069b206effb4736e443b038d230789d/COPYING?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "highway",
+      "revision": "424360251cdcfc314cfc528f53c872ecd63af0f0",
+      "source": "https://chromium.googlesource.com/external/github.com/google/highway.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/highway/424360251cdcfc314cfc528f53c872ecd63af0f0/LICENSE",
+          "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+          "source": "https://chromium.googlesource.com/external/github.com/google/highway.git/+/424360251cdcfc314cfc528f53c872ecd63af0f0/LICENSE?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "icu",
+      "revision": "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738",
+      "source": "https://chromium.googlesource.com/chromium/deps/icu.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE",
+          "sha256": "e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af",
+          "source": "https://chromium.googlesource.com/chromium/deps/icu.git/+/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/icu/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/license.html",
+          "sha256": "c62d7697c03979f5056d28b338fafc7a1152820f7b379adf4a9d88cd37160f96",
+          "source": "https://chromium.googlesource.com/chromium/deps/icu.git/+/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/license.html?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "imagesize",
+      "version": "0.15.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/imagesize/imagesize-0.15.0.crate",
+      "archiveSHA256": "65b27460c2c92b037f3f94c538ed9a3342f3fdf923606781629ccb35f82d042a",
+      "repository": "https://github.com/Roughsketch/imagesize",
+      "vcs": {
+        "git": {
+          "sha1": "7dba0c7ae38ee1b90024f82cbb8fab12d6b1b4eb"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/imagesize-0.15.0/LICENSE",
+          "sha256": "fa0d694967d5c279e70a5c7b7e4b9929e4c1c8c1b8506998e66fc2f1547b200a",
+          "source": "https://static.crates.io/crates/imagesize/imagesize-0.15.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "infer",
+      "version": "0.22.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/infer/infer-0.22.0.crate",
+      "archiveSHA256": "f4200d433cbd5178df7797c9c2e75b348b728e39631cf14520d1e2fc424201f4",
+      "repository": "https://github.com/bojand/infer",
+      "vcs": {
+        "git": {
+          "sha1": "cb05400c5f43e07200fbc1c5753e15946e9b1de8"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/infer-0.22.0/LICENSE",
+          "sha256": "270b0d81891aa44c7e8726cf9432dade9556a01c848bacd2f3ef839c9c1a1859",
+          "source": "https://static.crates.io/crates/infer/infer-0.22.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "itoa",
+      "version": "1.0.18",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/itoa/itoa-1.0.18.crate",
+      "archiveSHA256": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682",
+      "repository": "https://github.com/dtolnay/itoa",
+      "vcs": {
+        "git": {
+          "sha1": "af77385d0daf4d0e949e81f2588be2e44f69f086"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/itoa-1.0.18/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/itoa/itoa-1.0.18.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/itoa-1.0.18/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/itoa/itoa-1.0.18.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "libaom-sys",
+      "version": "0.17.2+libaom.3.11.0",
+      "license": "BSD-2-Clause",
+      "archive": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate",
+      "archiveSHA256": "7c4fce8aaf0c2d8534529b0698ed98ec1da8d35319588d20b0d79ce6446e4194",
+      "repository": "https://github.com/njaard/libavif-rs",
+      "vcs": {
+        "git": {
+          "sha1": "18304417e422120835c358cdd0721ee43e4c6d7c",
+          "dirty": true
+        },
+        "path_in_vcs": "libaom-sys"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/AUTHORS",
+          "sha256": "d6e0a5250dd67ab8106d32809dd71f2629f1205b570f7807487b5ea7b7964322",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/AUTHORS"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/LICENSE",
+          "sha256": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/PATENTS",
+          "sha256": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/PATENTS"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/SVT-AV1/LICENSE.md",
+          "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/SVT-AV1/LICENSE.md"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/SVT-AV1/PATENTS.md",
+          "sha256": "20678ab10402659106dc4c147c97b2a6e94b5c0695415e15a8f195ebc3547922",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/SVT-AV1/PATENTS.md"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/fastfeat/LICENSE",
+          "sha256": "043dcfd059386f9facd376351b2bd79325778744aa442177390cdfcca54babed",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/fastfeat/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/AUTHORS.TXT",
+          "sha256": "3edb5f5496bfff3d6d4a62fa75fe996b814920d0d6e348c2e65c589e7ac5d177",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/libwebm/AUTHORS.TXT"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/LICENSE.TXT",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/libwebm/LICENSE.TXT"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libwebm/PATENTS.TXT",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/libwebm/PATENTS.TXT"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/libyuv/LICENSE",
+          "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/libyuv/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/vector/LICENSE",
+          "sha256": "ff6c857ce2708e87701323078aef115c1872a1f80a9649f86dc899b48083bc60",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/vector/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/vendor/third_party/x86inc/LICENSE",
+          "sha256": "719d8fa235f2068e0ae6d6a7dceb0a7720d7840f0f0ebed29957989e6ded3cd8",
+          "source": "https://static.crates.io/crates/libaom-sys/libaom-sys-0.17.2+libaom.3.11.0.crate#vendor/third_party/x86inc/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libaom-sys-0.17.2+libaom.3.11.0/workspace-LICENSE",
+          "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057",
+          "source": "https://raw.githubusercontent.com/njaard/libavif-rs/18304417e422120835c358cdd0721ee43e4c6d7c/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "libavif",
+      "version": "0.14.0",
+      "license": "BSD-2-Clause",
+      "archive": "https://static.crates.io/crates/libavif/libavif-0.14.0.crate",
+      "archiveSHA256": "0b710faf0de92da0e32a9a9c89bbf849e37277fd447b4f17b0f0f798796ae1f2",
+      "repository": "https://github.com/njaard/libavif-rs",
+      "vcs": {
+        "git": {
+          "sha1": "7f1b2a3625414e9855db023b6308701409b975d5"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libavif-0.14.0/LICENSE",
+          "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057",
+          "source": "https://static.crates.io/crates/libavif/libavif-0.14.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "libavif-sys",
+      "version": "0.17.0+libavif.1.0.4",
+      "license": "BSD-2-Clause",
+      "archive": "https://static.crates.io/crates/libavif-sys/libavif-sys-0.17.0+libavif.1.0.4.crate",
+      "archiveSHA256": "490ca74b61e773140bebb086c81facb23273a99364a9ab0c92ab1532b90ade35",
+      "repository": "https://github.com/njaard/libavif-rs",
+      "vcs": {
+        "git": {
+          "sha1": "c39a91dbf6c9414298d0066e5335c5312287af02"
+        },
+        "path_in_vcs": "libavif-sys"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libavif-sys-0.17.0+libavif.1.0.4/libavif/LICENSE",
+          "sha256": "10952217a6d404de8bf8a997fbea9b88f682df1fe98cb9b9f467ade641525639",
+          "source": "https://static.crates.io/crates/libavif-sys/libavif-sys-0.17.0+libavif.1.0.4.crate#libavif/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libavif-sys-0.17.0+libavif.1.0.4/workspace-LICENSE",
+          "sha256": "fe490679de7d4c113698ef4a4f130b10c2b561f6b847db87efbaefa64b9ac057",
+          "source": "https://raw.githubusercontent.com/njaard/libavif-rs/c39a91dbf6c9414298d0066e5335c5312287af02/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "libc",
+      "version": "0.2.189",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/libc/libc-0.2.189.crate",
+      "archiveSHA256": "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2",
+      "repository": "https://github.com/rust-lang/libc",
+      "vcs": {
+        "git": {
+          "sha1": "ef0906e20828777175f65caa7e681a0ce33c559a"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libc-0.2.189/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/libc/libc-0.2.189.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/libc-0.2.189/LICENSE-MIT",
+          "sha256": "123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e",
+          "source": "https://static.crates.io/crates/libc/libc-0.2.189.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "libjpeg-turbo",
+      "revision": "e14cbfaa85529d47f9f55b0f104a579c1061f9ad",
+      "source": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/libjpeg-turbo/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md",
+          "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+          "source": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libjpeg-turbo/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/README.ijg",
+          "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+          "source": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/README.ijg?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "libjxl",
+      "revision": "a205468bc5d3a353fb15dae2398a101dff52f2d3",
+      "source": "https://chromium.googlesource.com/external/gitlab.com/wg1/jpeg-xl.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/AUTHORS",
+          "sha256": "b87e1e8486020586e00af974151b4e39c9fba2ff5509b437cd3ccca2ddca58d4",
+          "source": "https://chromium.googlesource.com/external/gitlab.com/wg1/jpeg-xl.git/+/a205468bc5d3a353fb15dae2398a101dff52f2d3/AUTHORS?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/LICENSE",
+          "sha256": "8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede",
+          "source": "https://chromium.googlesource.com/external/gitlab.com/wg1/jpeg-xl.git/+/a205468bc5d3a353fb15dae2398a101dff52f2d3/LICENSE?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libjxl/a205468bc5d3a353fb15dae2398a101dff52f2d3/PATENTS",
+          "sha256": "91915f8ae056a68a3c5bdf05d9f6f78bb6903e27a8ca3a8434c9e4ac87300575",
+          "source": "https://chromium.googlesource.com/external/gitlab.com/wg1/jpeg-xl.git/+/a205468bc5d3a353fb15dae2398a101dff52f2d3/PATENTS?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "libloading",
+      "version": "0.9.0",
+      "license": "ISC",
+      "archive": "https://static.crates.io/crates/libloading/libloading-0.9.0.crate",
+      "archiveSHA256": "754ca22de805bb5744484a5b151a9e1a8e837d5dc232c2d7d8c2e3492edc8b60",
+      "repository": "https://github.com/nagisa/rust_libloading/",
+      "vcs": {
+        "git": {
+          "sha1": "dab97c569b33bd515e16637b8dedbdc696d9ec9c"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libloading-0.9.0/LICENSE",
+          "sha256": "b29f8b01452350c20dd1af16ef83b598fea3053578ccc1c7a0ef40e57be2620f",
+          "source": "https://static.crates.io/crates/libloading/libloading-0.9.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "libmimalloc-sys2",
+      "version": "0.1.60",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/libmimalloc-sys2/libmimalloc-sys2-0.1.60.crate",
+      "archiveSHA256": "921641155d9dc4f434332abd912518e33c70e37c557434818b6cfd1fbbb6138d",
+      "repository": "https://github.com/napi-rs/mimalloc-safe/tree/master/libmimalloc-sys",
+      "vcs": {
+        "git": {
+          "sha1": "710831094789cc1568423a64977cf1a655226b74"
+        },
+        "path_in_vcs": "libmimalloc-sys"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/libmimalloc-sys2-0.1.60/LICENSE.txt",
+          "sha256": "a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b",
+          "source": "https://static.crates.io/crates/libmimalloc-sys2/libmimalloc-sys2-0.1.60.crate#LICENSE.txt"
+        },
+        {
+          "file": "native-components/rust-crates/libmimalloc-sys2-0.1.60/c_src/mimalloc/LICENSE",
+          "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9",
+          "source": "https://static.crates.io/crates/libmimalloc-sys2/libmimalloc-sys2-0.1.60.crate#c_src/mimalloc/LICENSE"
+        },
+        {
+          "file": "native-components/rust-crates/libmimalloc-sys2-0.1.60/c_src/mimalloc3/LICENSE",
+          "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9",
+          "source": "https://static.crates.io/crates/libmimalloc-sys2/libmimalloc-sys2-0.1.60.crate#c_src/mimalloc3/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "libpng",
+      "revision": "d5515b5b8be3901aac04e5bd8bd5c89f287bcd33",
+      "source": "https://skia.googlesource.com/third_party/libpng.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/libpng/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/AUTHORS",
+          "sha256": "0de66f4a30324ff320b82bc0a19364c90063ed8849c8ab7aac06095870591893",
+          "source": "https://skia.googlesource.com/third_party/libpng.git/+/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/AUTHORS?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libpng/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "source": "https://skia.googlesource.com/third_party/libpng.git/+/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "libwebp",
+      "revision": "845d5476a866141ba35ac133f856fa62f0b7445f",
+      "source": "https://chromium.googlesource.com/webm/libwebp.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/AUTHORS",
+          "sha256": "f9681940f35ab74858ac2717a511fa6237b67f65e99f457c21223e60a851c85a",
+          "source": "https://chromium.googlesource.com/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/AUTHORS?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "source": "https://chromium.googlesource.com/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING?format=TEXT"
+        },
+        {
+          "file": "native-components/skia/libwebp/845d5476a866141ba35ac133f856fa62f0b7445f/PATENTS",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "source": "https://chromium.googlesource.com/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/PATENTS?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "memchr",
+      "version": "2.8.3",
+      "license": "Unlicense OR MIT",
+      "archive": "https://static.crates.io/crates/memchr/memchr-2.8.3.crate",
+      "archiveSHA256": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+      "repository": "https://github.com/BurntSushi/memchr",
+      "vcs": {
+        "git": {
+          "sha1": "5fdb40c054e1fff359a2f7bdf7f87a13b34b465d"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/memchr-2.8.3/COPYING",
+          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
+          "source": "https://static.crates.io/crates/memchr/memchr-2.8.3.crate#COPYING"
+        },
+        {
+          "file": "native-components/rust-crates/memchr-2.8.3/LICENSE-MIT",
+          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
+          "source": "https://static.crates.io/crates/memchr/memchr-2.8.3.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "mimalloc-safe",
+      "version": "0.1.64",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/mimalloc-safe/mimalloc-safe-0.1.64.crate",
+      "archiveSHA256": "afd082b59cfceeb3bf31dbff65e7b96e1f94fa9b918e131d02353e6867a12824",
+      "repository": "https://github.com/napi-rs/mimalloc-safe",
+      "vcs": {
+        "git": {
+          "sha1": "710831094789cc1568423a64977cf1a655226b74"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/mimalloc-safe-0.1.64/LICENSE.txt",
+          "sha256": "a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b",
+          "source": "https://static.crates.io/crates/mimalloc-safe/mimalloc-safe-0.1.64.crate#LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "component": "napi",
+      "version": "3.12.2",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/napi/napi-3.12.2.crate",
+      "archiveSHA256": "58c5f4d5375213fdb7be2655e152386e82f026f9a5ba36a75556e11359aafe09",
+      "repository": "https://github.com/napi-rs/napi-rs",
+      "vcs": {
+        "git": {
+          "sha1": "444bf29b8534216dd1cec4695a71e5996a173e87"
+        },
+        "path_in_vcs": "crates/napi"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/napi-3.12.2/workspace-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/444bf29b8534216dd1cec4695a71e5996a173e87/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "napi-sys",
+      "version": "3.3.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/napi-sys/napi-sys-3.3.0.crate",
+      "archiveSHA256": "85fbf1fa9f1babfe396d74bbbf52b3643770243e8f5b0b46715d4caf7f0dfc9a",
+      "repository": "https://github.com/napi-rs/napi-rs",
+      "vcs": {
+        "git": {
+          "sha1": "679eb79f5cf3c7c6b2850f4ab46092126f23dc5c"
+        },
+        "path_in_vcs": "crates/sys"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/napi-sys-3.3.0/workspace-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/679eb79f5cf3c7c6b2850f4ab46092126f23dc5c/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "nohash-hasher",
+      "version": "0.2.0",
+      "license": "Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/nohash-hasher/nohash-hasher-0.2.0.crate",
+      "archiveSHA256": "2bf50223579dc7cdcfb3bfcacf7069ff68243f8c363f62ffa99cf000a6b9c451",
+      "repository": "https://github.com/paritytech/nohash-hasher",
+      "vcs": {
+        "git": {
+          "sha1": "99b021664e9d7fd3e1f7ffb8633a137e21e12149"
+        }
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/nohash-hasher-0.2.0/LICENSE-APACHE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://static.crates.io/crates/nohash-hasher/nohash-hasher-0.2.0.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/nohash-hasher-0.2.0/LICENSE-MIT",
+          "sha256": "ec353d4fecf7963b4c054384557e5dbc3c7a717997eb4a3815b315721a6aa75a",
+          "source": "https://static.crates.io/crates/nohash-hasher/nohash-hasher-0.2.0.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "nom",
+      "version": "8.0.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/nom/nom-8.0.0.crate",
+      "archiveSHA256": "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405",
+      "repository": "https://github.com/rust-bakery/nom",
+      "vcs": {
+        "git": {
+          "sha1": "2cec1b3e4c9ccac62c902d60c00de6d1549ccbe1"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/nom-8.0.0/LICENSE",
+          "sha256": "4dbda04344456f09a7a588140455413a9ac59b6b26a1ef7cdf9c800c012d87f0",
+          "source": "https://static.crates.io/crates/nom/nom-8.0.0.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "num_cpus",
+      "version": "1.17.0",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/num_cpus/num_cpus-1.17.0.crate",
+      "archiveSHA256": "91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b",
+      "repository": "https://github.com/seanmonstar/num_cpus",
+      "vcs": {
+        "git": {
+          "sha1": "342af76b486335e5a955c7314fc96cd104e7a17b"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/num_cpus-1.17.0/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/num_cpus/num_cpus-1.17.0.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/num_cpus-1.17.0/LICENSE-MIT",
+          "sha256": "391a5396cec6230bfabd4ef4eb2350eb895bc5efce377a2218f5702ed020d3e3",
+          "source": "https://static.crates.io/crates/num_cpus/num_cpus-1.17.0.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "outref",
+      "version": "0.5.2",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/outref/outref-0.5.2.crate",
+      "archiveSHA256": "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e",
+      "repository": "https://github.com/Nugine/outref",
+      "vcs": {
+        "git": {
+          "sha1": "cbbce9e3977ef154023bbda0660027c5e523766a"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/outref-0.5.2/LICENSE",
+          "sha256": "a00511478c83ebb464ef19d840f061c7444adc4636bb561900e75c5808cfc6cc",
+          "source": "https://static.crates.io/crates/outref/outref-0.5.2.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "phf",
+      "version": "0.13.1",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/phf/phf-0.13.1.crate",
+      "archiveSHA256": "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf",
+      "repository": "https://github.com/rust-phf/rust-phf",
+      "vcs": {
+        "git": {
+          "sha1": "1e518a6e94a2444b8df7d89078cfc69859537971"
+        },
+        "path_in_vcs": "phf"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/phf-0.13.1/LICENSE",
+          "sha256": "0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38",
+          "source": "https://static.crates.io/crates/phf/phf-0.13.1.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "phf_shared",
+      "version": "0.13.1",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/phf_shared/phf_shared-0.13.1.crate",
+      "archiveSHA256": "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266",
+      "repository": "https://github.com/rust-phf/rust-phf",
+      "vcs": {
+        "git": {
+          "sha1": "1e518a6e94a2444b8df7d89078cfc69859537971"
+        },
+        "path_in_vcs": "phf_shared"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/phf_shared-0.13.1/LICENSE",
+          "sha256": "0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38",
+          "source": "https://static.crates.io/crates/phf_shared/phf_shared-0.13.1.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "pin-project-lite",
+      "version": "0.2.17",
+      "license": "Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate",
+      "archiveSHA256": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+      "repository": "https://github.com/taiki-e/pin-project-lite",
+      "vcs": {
+        "git": {
+          "sha1": "3bdf763446aa78f90e3bdac1ef583e014832ab4c"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/pin-project-lite-0.2.17/LICENSE-APACHE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "source": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/pin-project-lite-0.2.17/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "regex",
+      "version": "1.13.1",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/regex/regex-1.13.1.crate",
+      "archiveSHA256": "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d",
+      "repository": "https://github.com/rust-lang/regex",
+      "vcs": {
+        "git": {
+          "sha1": "2b527599eb9eea0dcc288c704584f242f26a5c61"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/regex-1.13.1/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/regex/regex-1.13.1.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/regex-1.13.1/LICENSE-MIT",
+          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+          "source": "https://static.crates.io/crates/regex/regex-1.13.1.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "regex-automata",
+      "version": "0.4.18",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.18.crate",
+      "archiveSHA256": "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2",
+      "repository": "https://github.com/rust-lang/regex",
+      "vcs": {
+        "git": {
+          "sha1": "e6ad938198e68339a593f85d228f2d44cb54718f"
+        },
+        "path_in_vcs": "regex-automata"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/regex-automata-0.4.18/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.18.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/regex-automata-0.4.18/LICENSE-MIT",
+          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+          "source": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.18.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "regex-syntax",
+      "version": "0.8.11",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate",
+      "archiveSHA256": "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4",
+      "repository": "https://github.com/rust-lang/regex",
+      "vcs": {
+        "git": {
+          "sha1": "140167995737fa11dfe11b8af8b9aa143b790b4e"
+        },
+        "path_in_vcs": "regex-syntax"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/regex-syntax-0.8.11/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/regex-syntax-0.8.11/LICENSE-MIT",
+          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+          "source": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate#LICENSE-MIT"
+        },
+        {
+          "file": "native-components/rust-crates/regex-syntax-0.8.11/src/unicode_tables/LICENSE-UNICODE",
+          "sha256": "74db5baf44a41b1000312c673544b3374e4198af5605c7f9080a402cec42cfa3",
+          "source": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate#src/unicode_tables/LICENSE-UNICODE"
+        }
+      ]
+    },
+    {
+      "component": "rgb",
+      "version": "0.8.53",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/rgb/rgb-0.8.53.crate",
+      "archiveSHA256": "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4",
+      "repository": "https://github.com/kornelski/rust-rgb",
+      "vcs": {
+        "git": {
+          "sha1": "f453adedbbd1a672c654239b0eb0576de606d7d2"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/rgb-0.8.53/LICENSE",
+          "sha256": "457b464bc0fba8a3d67d2458569104f5611869f0c1563a1a12d9c51a0bca9261",
+          "source": "https://static.crates.io/crates/rgb/rgb-0.8.53.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "rustc-hash",
+      "version": "2.1.3",
+      "license": "Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.3.crate",
+      "archiveSHA256": "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d",
+      "repository": "https://github.com/rust-lang/rustc-hash",
+      "vcs": {
+        "git": {
+          "sha1": "c13e7ccca705e6255387a2ebc6dca142d6881621"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/rustc-hash-2.1.3/LICENSE-APACHE",
+          "sha256": "95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc",
+          "source": "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.3.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/rustc-hash-2.1.3/LICENSE-MIT",
+          "sha256": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652",
+          "source": "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.3.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "serde",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
+      "archiveSHA256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+      "repository": "https://github.com/serde-rs/serde",
+      "vcs": {
+        "git": {
+          "sha1": "7fc3b4c30c94f73a96ebd1553f2b090d928fc3a8"
+        },
+        "path_in_vcs": "serde"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/serde-1.0.229/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/serde-1.0.229/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "serde_core",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+      "archiveSHA256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+      "repository": "https://github.com/serde-rs/serde",
+      "vcs": {
+        "git": {
+          "sha1": "7fc3b4c30c94f73a96ebd1553f2b090d928fc3a8"
+        },
+        "path_in_vcs": "serde_core"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/serde_core-1.0.229/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/serde_core-1.0.229/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "serde_derive",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
+      "archiveSHA256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+      "repository": "https://github.com/serde-rs/serde",
+      "vcs": {
+        "git": {
+          "sha1": "7fc3b4c30c94f73a96ebd1553f2b090d928fc3a8"
+        },
+        "path_in_vcs": "serde_derive"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/serde_derive-1.0.229/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/serde_derive-1.0.229/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "serde_json",
+      "version": "1.0.151",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/serde_json/serde_json-1.0.151.crate",
+      "archiveSHA256": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+      "repository": "https://github.com/serde-rs/json",
+      "vcs": {
+        "git": {
+          "sha1": "de8500740cdcabffb9734f503e4889def823cf10"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/serde_json-1.0.151/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.151.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/serde_json-1.0.151/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.151.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "siphasher",
+      "version": "1.0.3",
+      "license": "MIT/Apache-2.0",
+      "archive": "https://static.crates.io/crates/siphasher/siphasher-1.0.3.crate",
+      "archiveSHA256": "8ee5873ec9cce0195efcb7a4e9507a04cd49aec9c83d0389df45b1ef7ba2e649",
+      "repository": "https://github.com/jedisct1/rust-siphash",
+      "vcs": {
+        "git": {
+          "sha1": "451f67d73a772cba325728109bbfa247750ed076"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/siphasher-1.0.3/COPYING",
+          "sha256": "c962ee4d1d05ddc138b202b2540219ebc57893fcf97b364852094a9a94ce1365",
+          "source": "https://static.crates.io/crates/siphasher/siphasher-1.0.3.crate#COPYING"
+        }
+      ]
+    },
+    {
+      "component": "slab",
+      "version": "0.4.12",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/slab/slab-0.4.12.crate",
+      "archiveSHA256": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+      "repository": "https://github.com/tokio-rs/slab",
+      "vcs": {
+        "git": {
+          "sha1": "a1e4346070a48c936d808de75191dee5d01e433c"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/slab-0.4.12/LICENSE",
+          "sha256": "8ce0830173fdac609dfb4ea603fdc002c2f4af0dc9b1a005653f5da9cf534b18",
+          "source": "https://static.crates.io/crates/slab/slab-0.4.12.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "smallvec",
+      "version": "1.15.2",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/smallvec/smallvec-1.15.2.crate",
+      "archiveSHA256": "8ed6a63f02c8539c91a8685a86f4099661ba3da017932f6ebbea6de3f0fa7c90",
+      "repository": "https://github.com/servo/rust-smallvec",
+      "vcs": {
+        "git": {
+          "sha1": "c469051a1ba05ef1a03dd69e14b4a5aa329e6f10"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/smallvec-1.15.2/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/smallvec/smallvec-1.15.2.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/smallvec-1.15.2/LICENSE-MIT",
+          "sha256": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9",
+          "source": "https://static.crates.io/crates/smallvec/smallvec-1.15.2.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "syn",
+      "version": "3.0.4",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/syn/syn-3.0.4.crate",
+      "archiveSHA256": "e6275cddf4610d1775e6d1fe9469b2e77d0f39fd98fb7450901b821e0c53649f",
+      "repository": "https://github.com/dtolnay/syn",
+      "vcs": {
+        "git": {
+          "sha1": "b5d62a6e43a29418e118b7bcb48e211cefc0154f"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/syn-3.0.4/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/syn/syn-3.0.4.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/syn-3.0.4/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/syn/syn-3.0.4.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "thiserror",
+      "version": "2.0.20",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/thiserror/thiserror-2.0.20.crate",
+      "archiveSHA256": "ec86235f5fcc2a73650310756d2ac5b138a5780bbbdfae3eeccec992c435ba4f",
+      "repository": "https://github.com/dtolnay/thiserror",
+      "vcs": {
+        "git": {
+          "sha1": "b1d5db5e039275d95bf7536a2b2192aeb4dc28bf"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/thiserror-2.0.20/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.20.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/thiserror-2.0.20/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.20.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "thiserror-impl",
+      "version": "2.0.20",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.20.crate",
+      "archiveSHA256": "bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af",
+      "repository": "https://github.com/dtolnay/thiserror",
+      "vcs": {
+        "git": {
+          "sha1": "b1d5db5e039275d95bf7536a2b2192aeb4dc28bf"
+        },
+        "path_in_vcs": "impl"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/thiserror-impl-2.0.20/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.20.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/thiserror-impl-2.0.20/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.20.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "tokio",
+      "version": "1.53.1",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/tokio/tokio-1.53.1.crate",
+      "archiveSHA256": "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed",
+      "repository": "https://github.com/tokio-rs/tokio",
+      "vcs": {
+        "git": {
+          "sha1": "75fef53d0a8590c2d1dbb63672aa7b7d1ef51155"
+        },
+        "path_in_vcs": "tokio"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/tokio-1.53.1/LICENSE",
+          "sha256": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552",
+          "source": "https://static.crates.io/crates/tokio/tokio-1.53.1.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "tokio-stream",
+      "version": "0.1.19",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/tokio-stream/tokio-stream-0.1.19.crate",
+      "archiveSHA256": "a3d06f0b082ba57c26b79407372e57cf2a1e28124f78e9479fe80322cf53420b",
+      "repository": "https://github.com/tokio-rs/tokio",
+      "vcs": {
+        "git": {
+          "sha1": "bc0933ccffb62e010d3ccb497abc22cec2e73f54"
+        },
+        "path_in_vcs": "tokio-stream"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/tokio-stream-0.1.19/LICENSE",
+          "sha256": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552",
+          "source": "https://static.crates.io/crates/tokio-stream/tokio-stream-0.1.19.crate#LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "uuid",
+      "version": "1.25.0",
+      "license": "Apache-2.0 OR MIT",
+      "archive": "https://static.crates.io/crates/uuid/uuid-1.25.0.crate",
+      "archiveSHA256": "f053576934f05a761a402421fbbe3d425d9366f75f978806a037b3ca481abecc",
+      "repository": "https://github.com/uuid-rs/uuid",
+      "vcs": {
+        "git": {
+          "sha1": "302e0bf6dc5abf949c06973a37f1f3a093cc2699"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/uuid-1.25.0/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "https://static.crates.io/crates/uuid/uuid-1.25.0.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/uuid-1.25.0/LICENSE-MIT",
+          "sha256": "436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d",
+          "source": "https://static.crates.io/crates/uuid/uuid-1.25.0.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "vsimd",
+      "version": "0.8.0",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/vsimd/vsimd-0.8.0.crate",
+      "archiveSHA256": "5c3082ca00d5a5ef149bb8b555a72ae84c9c59f7250f013ac822ac2e49b19c64",
+      "repository": "https://github.com/Nugine/simd",
+      "vcs": {
+        "git": {
+          "sha1": "d74c030d9dc4f3cae02146d1f497ff62726ef09a"
+        },
+        "path_in_vcs": "crates/vsimd"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/vsimd-0.8.0/workspace-LICENSE",
+          "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
+          "source": "https://raw.githubusercontent.com/Nugine/simd/d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE"
+        }
+      ]
+    },
+    {
+      "component": "web-time",
+      "version": "1.1.0",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/web-time/web-time-1.1.0.crate",
+      "archiveSHA256": "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
+      "repository": "https://github.com/daxpedda/web-time",
+      "vcs": {
+        "git": {
+          "sha1": "2d200ded30bbcab66f6a4bfa277ac546685728db"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/web-time-1.1.0/LICENSE-APACHE",
+          "sha256": "54a744942eb3fa63a74d8d359989ed6962c04f3f10ff20cfa08ff8aa7efbe4e6",
+          "source": "https://static.crates.io/crates/web-time/web-time-1.1.0.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/web-time-1.1.0/LICENSE-MIT",
+          "sha256": "f428305bbf2e70fbd807af0f3c7ac1b7acfb95311640f451e9d2e48db6d7e96b",
+          "source": "https://static.crates.io/crates/web-time/web-time-1.1.0.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "weezl",
+      "version": "0.1.12",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/weezl/weezl-0.1.12.crate",
+      "archiveSHA256": "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88",
+      "repository": "https://github.com/image-rs/weezl",
+      "vcs": {
+        "git": {
+          "sha1": "c75ea1f6d935cc56bad8674396b7cb0dd7275f99",
+          "dirty": true
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/weezl-0.1.12/LICENSE-APACHE",
+          "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb",
+          "source": "https://static.crates.io/crates/weezl/weezl-0.1.12.crate#LICENSE-APACHE"
+        },
+        {
+          "file": "native-components/rust-crates/weezl-0.1.12/LICENSE-MIT",
+          "sha256": "573f5227db835cd30bbdd3aed3f82615f80119a4d5c82b4daf642dbfe2b6afde",
+          "source": "https://static.crates.io/crates/weezl/weezl-0.1.12.crate#LICENSE-MIT"
+        }
+      ]
+    },
+    {
+      "component": "windows-link",
+      "version": "0.2.1",
+      "license": "MIT OR Apache-2.0",
+      "archive": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate",
+      "archiveSHA256": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "repository": "https://github.com/microsoft/windows-rs",
+      "vcs": {
+        "git": {
+          "sha1": "d468916ac27a36fb8a12bafc1bf5c0ec2fe92238"
+        },
+        "path_in_vcs": "crates/libs/link"
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/windows-link-0.2.1/license-apache-2.0",
+          "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b",
+          "source": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate#license-apache-2.0"
+        },
+        {
+          "file": "native-components/rust-crates/windows-link-0.2.1/license-mit",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+          "source": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate#license-mit"
+        }
+      ]
+    },
+    {
+      "component": "wuffs",
+      "revision": "e3f919ccfe3ef542cfc983a82146070258fb57f8",
+      "source": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/wuffs/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "zlib",
+      "revision": "646b7f569718921d7d4b5b8e22572ff6c76f2596",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/zlib",
+      "basis": "Pinned Skia DEPS and enabled Canvas build features; conservative notice collection, not a linker object inventory.",
+      "files": [
+        {
+          "file": "native-components/skia/zlib/646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE",
+          "sha256": "e1cfcc55c325b3f78cf55df9664abaa066e2271dffe8213347d9fccdfbac8f2c",
+          "source": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+/646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE?format=TEXT"
+        }
+      ]
+    },
+    {
+      "component": "zmij",
+      "version": "1.0.23",
+      "license": "MIT",
+      "archive": "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
+      "archiveSHA256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+      "repository": "https://github.com/dtolnay/zmij",
+      "vcs": {
+        "git": {
+          "sha1": "7b7cc48b58028e8af7be87e94c0c1c8936f1a57c"
+        },
+        "path_in_vcs": ""
+      },
+      "basis": "Exact crate/version observed in the Windows build log or distributed native binary; includes build-time dependencies conservatively.",
+      "files": [
+        {
+          "file": "native-components/rust-crates/zmij-1.0.23/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": "https://static.crates.io/crates/zmij/zmij-1.0.23.crate#LICENSE-MIT"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Includes build-time dependencies and conservative runtime notices; not a linker object-by-object inventory."
+  ]
+}

@@ -1,0 +1,78 @@
+# Normalize line endings: text files are stored as LF in the repo and checked
+# out with native endings.
+* text=auto
+
+# Binary assets must never be line-ending converted (corruption risk).
+*.pdf binary
+*.epub binary
+*.mobi binary
+*.ico binary
+*.icns binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.exe binary
+
+# These theme runtime fingerprints describe exact bytes (some historical files
+# have mixed line endings). Preserve bytes on every platform; keep text diffs.
+renderer/js/artwork-model.mjs -text
+theme_maker/tools/runtime/renderer/js/artwork-model.mjs -text
+renderer/js/book-appearance.mjs -text
+theme_maker/tools/runtime/renderer/js/book-appearance.mjs -text
+renderer/js/decoration-background.mjs -text
+theme_maker/tools/runtime/renderer/js/decoration-background.mjs -text
+renderer/js/image-dimensions.mjs -text
+theme_maker/tools/runtime/renderer/js/image-dimensions.mjs -text
+renderer/js/scene-model.mjs -text
+theme_maker/tools/runtime/renderer/js/scene-model.mjs -text
+renderer/js/shelf-view.mjs -text
+theme_maker/tools/runtime/renderer/js/shelf-view.mjs -text
+renderer/js/theme-model.mjs -text
+theme_maker/tools/runtime/renderer/js/theme-model.mjs -text
+renderer/js/theme-resource-limits.mjs -text
+theme_maker/tools/runtime/renderer/js/theme-resource-limits.mjs -text
+renderer/js/volume-layout.mjs -text
+theme_maker/tools/runtime/renderer/js/volume-layout.mjs -text
+src/atomic-file.mjs -text
+theme_maker/tools/runtime/src/atomic-file.mjs -text
+src/file-transaction-context.mjs -text
+theme_maker/tools/runtime/src/file-transaction-context.mjs -text
+src/image-normalizer.mjs -text
+theme_maker/tools/runtime/src/image-normalizer.mjs -text
+src/parse-child.mjs -text
+theme_maker/tools/runtime/src/parse-child.mjs -text
+src/parse-process.mjs -text
+theme_maker/tools/runtime/src/parse-process.mjs -text
+src/parse-tasks.mjs -text
+theme_maker/tools/runtime/src/parse-tasks.mjs -text
+src/shelf-layout.mjs -text
+theme_maker/tools/runtime/src/shelf-layout.mjs -text
+src/theme-archive.mjs -text
+theme_maker/tools/runtime/src/theme-archive.mjs -text
+src/themes.mjs -text
+theme_maker/tools/runtime/src/themes.mjs -text
+
+# License snapshots and embedded-code evidence use exact upstream byte hashes.
+# Preserve them across checkouts (including extensionless LICENSE).
+LICENSE -text
+THIRD_PARTY_NOTICES.md -text
+legal/** -text
+scripts/license-inputs/** -text
+modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js -text
+# Reader source fingerprints and generated PDF bundles are byte-specific.
+modules/bookshelf/** -text
+renderer/pdf/pdf-lib.js -text
+
+# Fixed dependency and lossless codec regression data
+third_party/pdfjs-dist/*.tgz binary
+scripts/fixtures/pdf-codecs/*.jp2 binary
+*.tar.xz binary
+
+renderer/js/placeholder-spines.mjs -text
+
+theme_maker/tools/runtime/renderer/js/placeholder-spines.mjs -text
+
+src/process-deadline.mjs -text
+
+theme_maker/tools/runtime/src/process-deadline.mjs -text

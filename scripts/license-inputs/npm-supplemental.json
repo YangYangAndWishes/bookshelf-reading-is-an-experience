@@ -1,0 +1,50 @@
+[
+  {
+    "package": "@nodable/entities@3.1.0",
+    "license": "MIT",
+    "archiveIntegrity": "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==",
+    "file": "npm/@nodable__entities@3.1.0/LICENSE",
+    "sha256": "750cb3fb6362804957ef52caaf9b5c824015be44d494637330d7cd8834d31d40",
+    "source": "https://raw.githubusercontent.com/nodable/val-parsers/ac48e7ea591da372be023a481875c747535812b3/LICENSE",
+    "gitHead": "ac48e7ea591da372be023a481875c747535812b3",
+    "basis": "Published npm archive omits the monorepo LICENSE. All 8 source/type/README files match Entity/ at the npm gitHead. Package metadata matches except its version (upstream 3.0.0, npm 3.1.0); code and applicable root MIT text are unchanged. Original license retained verbatim.",
+    "packageMetadataVersions": {
+      "upstream": "3.0.0",
+      "published": "3.1.0"
+    },
+    "sourceFiles": [
+      {
+        "file": "src/all-entities.js",
+        "upstreamBlob": "2000c46e04f81e3e81e545d65087f2b1c68e62a7"
+      },
+      {
+        "file": "src/entities.js",
+        "upstreamBlob": "8c5723d2a77ae09d8b3f53032e1c33ad946f2251"
+      },
+      {
+        "file": "src/EntityDecoder.js",
+        "upstreamBlob": "71f9180d1c9ad2d106ca376b5d734ce30e50b16a"
+      },
+      {
+        "file": "src/EntityEncoder.js",
+        "upstreamBlob": "a9f596f1178e1a5cb297b5c4a4e67e926e4c65fd"
+      },
+      {
+        "file": "src/entityTries.js",
+        "upstreamBlob": "c8aaeff7dcfddf5908eaef4c447a3e8ab3ec1ccb"
+      },
+      {
+        "file": "src/index.d.ts",
+        "upstreamBlob": "668415b69ed3f0e12c214d65d3ddb32ed2681d51"
+      },
+      {
+        "file": "src/index.js",
+        "upstreamBlob": "e2b214514adac5a446d6422ca582d143e1cfd583"
+      },
+      {
+        "file": "README.md",
+        "upstreamBlob": "73717d6ea7d910b9b070ba89ede7cec0655c477f"
+      }
+    ]
+  }
+]

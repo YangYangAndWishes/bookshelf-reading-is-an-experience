@@ -1,0 +1,191 @@
+/* ==========================================================================
+   模块三：书脊绘制
+   ========================================================================== */
+
+.compose-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------------------------- 图层面板 ---------------------------- */
+
+.compose-left {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 236px;
+  width: 236px;
+  min-height: 0;
+  padding: 10px;
+  gap: 4px;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+.compose-left .side-section {
+  padding: 10px 0 0;
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+
+.layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.layer-empty {
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--fg-mute);
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.layer-row:hover {
+  background: var(--bg-3);
+}
+.layer-row.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.layer-row.off .layer-name,
+.layer-row.off .layer-kind {
+  opacity: 0.42;
+}
+
+.layer-toggle {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+.layer-toggle:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+
+.layer-kind {
+  flex: 0 0 auto;
+  width: 15px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg-mute);
+}
+
+.layer-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.layer-actions {
+  display: flex;
+  gap: 0;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.layer-row:hover .layer-actions,
+.layer-row.active .layer-actions {
+  opacity: 1;
+}
+.layer-actions .btn {
+  width: 19px;
+  height: 19px;
+  font-size: 9px;
+  color: var(--fg-mute);
+}
+.layer-actions .btn:hover {
+  color: var(--fg);
+}
+.layer-actions .btn.danger:hover {
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+}
+
+/* ---------------------------- 画布 ---------------------------- */
+
+.compose-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.compose-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ---------------------------- 右侧属性 ---------------------------- */
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.two-col .field {
+  margin-bottom: 0;
+}
+.two-col .input {
+  width: 100%;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.preset-grid .btn {
+  font-size: 11px;
+  padding: 0 6px;
+}
+
+.compose-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  overflow: hidden;
+}
+.compose-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.compose-seed-info {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

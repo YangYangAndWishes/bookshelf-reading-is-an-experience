@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="startup-pending">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' data: blob: pdfres: themeasset: spineasset:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: pdfres: themeasset: spineasset:; connect-src 'self' data: blob: pdfres: themeasset: spineasset:;" />
+  <title>书架</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">书架</span>
+    </div>
+    <nav class="app-menus" aria-label="主菜单">
+      <details><summary>文件</summary><div class="app-menu"><button id="btn-add">上架书籍</button><button id="btn-file-list">查看文件列表</button><button id="btn-theme-import-menu">导入主题包</button><button id="btn-theme-package-help">关于主题包</button><button id="btn-export-theme-maker">使用AI制作主题包</button></div></details>
+      <details><summary>编辑</summary><div class="app-menu"><button id="btn-organize-shelf" role="menuitemcheckbox" aria-checked="false">整理书架</button><button id="btn-remove">取下书架</button><button id="btn-enable-reader" role="menuitemcheckbox" aria-checked="false">启用阅读器</button></div></details>
+      <details><summary>设置</summary><div class="app-menu"><button id="btn-themes">主题</button><button id="btn-hide-side">隐藏到...</button></div></details>
+      <button id="btn-exit-organize" class="app-restore" hidden>退出整理</button>
+      <span id="edge-return-actions" class="edge-return-actions" role="group" aria-label="侧边隐藏操作" hidden>
+        <button id="btn-edge-restore" class="app-restore" title="取消隐藏">还原</button>
+        <button id="btn-edge-hide" class="app-restore" title="返回隐藏">隐藏</button>
+      </span>
+      <button id="btn-restore-foreground" class="app-restore" title="还原点击淡出的所有景片" hidden>还原</button>
+    </nav>
+    <div class="topbar-actions">
+      <span class="zoom-control" id="main-scale-control" hidden>
+        <button id="btn-zoom-out" class="zoom-btn" title="缩小">−</button>
+        <input type="range" id="zoom-slider" min="30" max="200" step="1" value="100" aria-label="书架缩放 %" />
+        <button id="btn-zoom-in" class="zoom-btn" title="放大">＋</button>
+        <span id="zoom-label" class="zoom-label">100%</span>
+      </span>
+      <label class="topbar-jump"><input id="shelf-jump-toggle" type="checkbox" />开启书架跳转</label>
+      <select id="shelf-quick-jump" aria-label="快速跳转书架"><option value="">快速跳转</option></select>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Empty state -->
+    <section id="empty-state" class="empty-state">
+      <div class="empty-icon">📚</div>
+      <h1>把书放进书架</h1>
+      <p>请选择书籍位置以上架图书，支持格式：PDF、EPUB、TXT、MOBI、MD。</p>
+      <div class="empty-actions">
+        <button id="btn-add-2" class="btn btn-primary btn-lg">上架书籍</button>
+      </div>
+    </section>
+
+    <!-- Bookshelf -->
+    <section id="bookshelf" class="bookshelf hidden">
+      <div id="shelf-stage" class="shelf-stage">
+        <div id="shelf-frame" class="shelf-frame">
+          <div id="shelves" class="shelves"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="theme-foreground"></div>
+
+  <!-- Cover overlay (A5) -->
+  <div id="cover-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="cover"></div>
+    <div id="cover-stage" class="cover-stage">
+      <button class="overlay-close" data-close="cover" title="返回书架">✕</button>
+      <div id="cover" class="cover" title="点击封面打开书籍">
+        <div class="cover-binding"></div>
+        <div id="cover-content" class="cover-content"></div>
+      </div>
+      <div class="cover-hint">点击封面打开书籍</div>
+      <div class="cover-meta">
+        <h2 id="cover-title"></h2>
+        <p id="cover-author"></p>
+        <p id="cover-publisher"></p>
+        <button id="btn-settings" class="btn btn-secondary cover-settings" title="书脊样式设置">书脊样式</button>
+        <button id="btn-md-cover" class="btn btn-secondary" hidden>选择封面图片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings overlay（书脊样式设置：预览在最左，颜色列表 + 自定义颜色 + 宽度/页数） -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="settings"></div>
+    <div class="settings-panel settings-panel-wide">
+      <button class="overlay-close" data-close="settings" title="关闭">✕</button>
+      <h2 id="spine-settings-title">书脊样式设置</h2>
+      <div class="settings-body settings-body-row">
+        <div class="settings-preview-col">
+          <div class="spine-preview-stage"><div id="spine-preview" class="spine"></div></div>
+          <span class="settings-preview-label">预览</span>
+        </div>
+        <div class="settings-fields">
+          <div id="spine-text-row" class="spine-text-settings">
+            <label for="spine-text-input">书脊文字</label>
+            <input id="spine-text-input" type="text" autocomplete="off" />
+            <label class="spine-extension-option"><input id="spine-show-extension" type="checkbox" checked />显示拓展名</label>
+            <span class="muted">仅修改显示文字；图片内的文字请通过「制作书脊」修改。</span>
+          </div>
+          <div class="settings-row settings-modes">
+            <label class="settings-option btn btn-secondary">
+              <input type="radio" name="spine-mode" value="color" />
+              <span>主题书脊</span>
+            </label>
+            <label class="settings-option btn btn-secondary">
+              <input type="radio" name="spine-mode" value="image" />
+              <span>自定义样式</span>
+            </label>
+            <button id="btn-auto-spine-style" class="btn btn-secondary">恢复默认</button>
+          </div>
+          <div class="settings-row" id="spine-color-row">
+            <span class="settings-preview-label">样式代号</span>
+            <div id="spine-color-list" class="color-swatches"></div>
+            <input type="color" id="spine-color-picker" hidden disabled />
+          </div>
+          <div class="settings-row" id="spine-upload-row">
+            <button id="btn-upload-spine" class="btn btn-secondary">自定义书脊</button>
+            <button id="btn-make-spine" class="btn btn-secondary">制作书脊</button>
+            <span id="spine-image-name" class="muted">未选择图片</span>
+            <input type="file" id="spine-image-input" accept="image/*" hidden />
+          </div>
+          <div class="settings-row settings-height-row">
+            <span class="settings-preview-label">书脊高度</span>
+            <input type="range" id="spine-height-slider" min="126" max="398" step="1" />
+            <span id="spine-height-value" class="muted">353px</span>
+          </div>
+          <div class="settings-row settings-height-row">
+            <span class="settings-preview-label">书脊宽度</span>
+            <input type="range" id="spine-width-slider" min="18" max="1000" step="1" />
+            <span id="spine-width-value" class="muted">—</span>
+          </div>
+          <div class="settings-row settings-height-row">
+            <span class="settings-preview-label">页数</span>
+            <input type="number" id="spine-pages-input" class="num-input" min="0" max="99999" step="1" />
+            <span class="muted">按页数换算宽度</span>
+          </div>
+          <div class="settings-row settings-height-row" id="spine-volumes-row">
+            <span class="settings-preview-label">分卷</span>
+            <span id="spine-volumes-state" class="muted">未启用</span>
+            <button id="btn-spine-volumes" class="btn btn-secondary">分卷</button>
+          </div>
+        </div>
+      </div>
+      <div id="settings-hint" class="settings-hint"></div>
+      <div class="settings-actions">
+        <button id="btn-settings-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-settings-save" class="btn btn-primary">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分卷（书脊样式设置的二级页面）：把一根书脊画成多根子书脊 + 函套 -->
+  <div id="volumes-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="volumes"></div>
+    <div class="settings-panel settings-panel-wide">
+      <button class="overlay-close" data-close="volumes" title="关闭">✕</button>
+      <h2>分卷设置</h2>
+      <div class="settings-body settings-body-row">
+        <div class="settings-preview-col">
+          <div class="spine-preview-stage"><div id="vol-preview" class="spine"></div></div>
+          <span class="settings-preview-label">预览</span>
+        </div>
+        <div class="settings-fields">
+          <div class="settings-row">
+            <label class="settings-option">
+              <input type="checkbox" id="vol-enabled" />
+              <span>展示为函套分卷样式</span>
+            </label>
+          </div>
+          <div class="settings-row settings-height-row">
+            <span class="settings-preview-label">卷数</span>
+            <input type="range" id="vol-count" min="1" max="2" step="1" />
+            <input type="number" id="vol-count-number" class="num-input" min="1" max="2" step="1" aria-label="卷数" />
+            <span id="vol-count-value" class="muted">2</span>
+          </div>
+          <div class="settings-row vol-start-row">
+            <label for="vol-start-pages">请输入分卷起始页：1，</label>
+            <input id="vol-start-pages" type="text" class="vol-start-input" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="vol-start-hint" />
+            <button id="btn-vol-start-confirm" type="button" class="btn btn-secondary">确定</button>
+          </div>
+          <p id="vol-start-hint" class="muted vol-start-hint"></p>
+          <div id="vol-list" class="vol-list"></div>
+          <div class="settings-hint" id="vol-hint">
+            子书脊 + 间隙 + 函套边 合计等于原宽度（子书脊会自动缩放填满），高度等于原高度；文字与书名相同。
+          </div>
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button id="btn-vol-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-vol-save" class="btn btn-primary">确定</button>
+      </div>
+      <input type="file" id="vol-image-input" accept="image/*" hidden />
+    </div>
+  </div>
+
+  <!-- 右键本层书架的独立设置；全局设置位于主题菜单。 -->
+  <div id="shelf-settings-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="shelf-settings"></div>
+    <div class="settings-panel">
+      <button class="overlay-close" data-close="shelf-settings" title="关闭">✕</button>
+      <h2 id="shelf-settings-title">本层书架样式</h2>
+      <div class="settings-body">
+        <div class="color-row">
+          <span class="color-label">标牌位置</span>
+          <input type="range" id="plate-pos-slider" min="0" max="6" step="1" value="0" />
+          <span id="plate-pos-label" class="muted">居左</span>
+        </div>
+        <div class="color-row">
+          <span class="color-label">书脊对齐</span>
+          <div class="align-icons">
+            <button class="align-icon" data-align="left" title="向左对齐">⇤</button>
+            <button class="align-icon" data-align="center" title="居中">⇹</button>
+            <button class="align-icon" data-align="right" title="向右对齐">⇥</button>
+          </div>
+        </div>
+        <div class="color-row">
+          <span class="color-label">装饰物</span>
+          <button id="btn-add-decoration" class="btn btn-secondary">添加装饰物</button>
+          <span class="muted">装饰物与书脊相同，单击直接进入样式设置</span>
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button id="btn-shelf-style-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-shelf-style-save" class="btn btn-primary">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 框选/右键 光标菜单 -->
+  <div id="cursor-menu" class="cursor-menu hidden"></div>
+
+  <!-- 单击某层 → 放大显示所有同标牌书架 -->
+  <div id="layer-zoom-overlay" class="overlay hidden">
+    <div id="layer-zoom-view" class="layer-zoom-view">
+      <header class="zoom-header">
+        <span id="layer-zoom-title" class="actual-label">放大显示</span>
+        <button id="btn-layer-zoom-close" class="btn btn-primary" title="关闭并返回主界面">✕ 关闭</button>
+      </header>
+      <div id="layer-zoom-body" class="layer-zoom-body"></div>
+    </div>
+  </div>
+
+  <!-- 通用确认对话框（删除书架二次确认等） -->
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="confirm"></div>
+    <div class="settings-panel pick-panel">
+      <h2 id="confirm-title">确认</h2>
+      <p id="confirm-text" class="pick-hint"></p>
+      <div class="settings-actions">
+        <button id="btn-confirm-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-ok" class="btn btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="loading hidden"><span class="spinner"></span><span id="loading-text">读取中…</span><button id="loading-cancel" class="btn btn-light hidden" type="button">取消</button></div>
+
+  <!-- 放入书架：选择文件夹 / 单个文件 -->
+  <div id="put-kind-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="put-kind"></div>
+    <div class="settings-panel pick-panel">
+      <button class="overlay-close" data-close="put-kind" title="关闭">✕</button>
+      <h2>放入书架</h2>
+      <div class="settings-body">
+        <button id="btn-put-folder" class="btn btn-light btn-block">单文件夹</button>
+        <button id="btn-put-files" class="btn btn-light btn-block">多文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 放入书架：选择放到哪一层 -->
+  <div id="layer-pick-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="layer-pick"></div>
+    <div class="settings-panel pick-panel">
+      <button class="overlay-close" data-close="layer-pick" title="关闭">✕</button>
+      <h2>放入哪一层书架</h2>
+      <p class="pick-hint">同名标牌的层只显示最下方的那层</p>
+      <div id="layer-pick-list" class="pick-list"></div>
+    </div>
+  </div>
+
+  <!-- 取下书架：勾选文件 / 文件夹 -->
+  <div id="remove-pick-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="remove-pick"></div>
+    <div class="settings-panel pick-panel">
+      <button class="overlay-close" data-close="remove-pick" title="关闭">✕</button>
+      <h2>取下书架</h2>
+      <p class="pick-hint">请勾选要取下的文件或文件夹</p>
+      <div id="remove-pick-list" class="pick-list"></div>
+      <div class="settings-actions">
+        <button id="btn-remove-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-remove-confirm" class="btn btn-primary">取下所选</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 启动时发现新文件：勾选要加入书架的文件（未勾选的会记入黑名单，不再询问） -->
+  <div id="new-files-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="new-files"></div>
+    <div class="settings-panel pick-panel">
+      <button class="overlay-close" data-close="new-files" title="关闭">✕</button>
+      <h2>发现新文件 <span id="new-files-count" class="muted"></span></h2>
+      <p class="pick-hint">请选择要上架的书籍；未勾选的书籍将录入黑名单，不再重复提醒。后续需手动上架。</p>
+      <div id="new-files-list" class="pick-list newfiles-list"></div>
+      <div class="settings-actions">
+        <button id="btn-newfiles-toggle" class="btn btn-ghost">全不选</button>
+        <button id="btn-newfiles-cancel" class="btn btn-ghost">取消</button>
+        <button id="btn-newfiles-add" class="btn btn-primary">添加所选</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏到侧边：选一条屏幕边，窗口就收起到那一边 -->
+  <div id="hide-side-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="hide-side"></div>
+    <div class="settings-panel pick-panel">
+      <button class="overlay-close" data-close="hide-side" title="关闭">✕</button>
+      <h2>隐藏到哪一边</h2>
+      <p class="pick-hint">将窗口隐藏至屏幕侧边。</p>
+      <div class="settings-body">
+        <button id="btn-hide-left" class="btn btn-light btn-block" data-side="left">⬒ 左边</button>
+        <button id="btn-hide-right" class="btn btn-light btn-block" data-side="right">⬓ 右边</button>
+        <button id="btn-hide-top" class="btn btn-light btn-block" data-side="top">⬒ 上边</button>
+        <button id="btn-hide-bottom" class="btn btn-light btn-block" data-side="bottom">⬓ 下边</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角小提示条（阻止导航、拖入外部文件等） -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./pdf/pdf-lib.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+html,body {margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;}
+#frame {position:absolute;left:0;top:0;overflow:hidden;background:#fff;border-radius:7px;box-shadow:0 3px 14px #0003;will-change:transform;pointer-events:none;}
+#snapshot {position:absolute;display:block;}
+#caption {position:absolute;top:0;left:10px;right:10px;line-height:25px;font:12px/25px system-ui,sans-serif;color:#333;white-space:nowrap;overflow:hidden;}
+#confirm {position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border:0;background:none;pointer-events:none;}
+#confirm[hidden] {display:none;}
+#confirm svg {display:block;width:56px;height:56px;overflow:visible;filter:drop-shadow(0 3px 5px #0006);}
+#confirm path {fill:#f8f7f2;stroke:#dad8d0;stroke-width:1;pointer-events:visiblePainted;cursor:pointer;transition:fill .12s;}
+#confirm:hover path {fill:#fff;}
+#confirm:focus-visible {outline:none;}
+#confirm:focus-visible path {stroke:#78877a;stroke-width:2;}
