@@ -1,11 +1,51 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
+// Runs inside the Electron renderer. A frame does not imply that the editor's
+// scheduled preview has run, and an existing node may still show older inputs.
+async function waitForInstancePreview(edit, id, matches = () => true) {
+  const host = edit?.querySelector('.decoration-live-preview');
+  const error = edit?.querySelector('.decoration-preview-error');
+  const started = performance.now();
+  const timeout = 5000;
+  while (true) {
+    const item = host?.querySelector(`[data-object-id="${id}"]`);
+    const failed = error && !error.hidden;
+    if (!failed && item && matches(item)) return item;
+
+    const elapsedMs = Math.round(performance.now() - started);
+    if (failed || !edit?.isConnected || elapsedMs >= timeout) {
+      const bounds = host?.getBoundingClientRect();
+      const diagnostic = {
+        id,
+        elapsedMs,
+        error: failed ? error.textContent.trim() : null,
+        editorConnected: !!edit?.isConnected,
+        targetPresent: !!item,
+        renderedIds: [...(host?.querySelectorAll('[data-object-id]') ?? [])]
+          .map(node => node.dataset.objectId),
+        target: item ? {
+          width: item.style.width,
+          x: item.dataset.previewX,
+          edited: item.querySelector('svg')?.dataset.edited,
+          interaction: item.querySelector('svg')?.dataset.interaction,
+        } : null,
+        previewSize: bounds ? [bounds.width, bounds.height] : null,
+        windowSize: [innerWidth, innerHeight],
+        visibility: document.visibilityState,
+        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      };
+      throw new Error('Decoration editor: live shelf preview did not reach the expected state: ' + JSON.stringify(diagnostic));
+    }
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+}
+
 export async function runDecorationEditorUiRegressions(win) {
   const font=await readFile(new URL('../node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf',import.meta.url));
   const js=code=>win.webContents.executeJavaScript(code);
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   try {
-    await js(`(${async function (fontData) {
+    await js(`(${async function (fontData, waitForPreview) {
       const api=window.bookshelf,dev=window.__bookshelfDev,$=id=>document.getElementById(id);
       const assert=(ok,message)=>{if(!ok)throw new Error('Decoration editor: '+message);};
       const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -67,8 +107,7 @@ export async function runDecorationEditorUiRegressions(win) {
       const obj=document.querySelector('[data-object-id="edit-one"]');obj.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:200,clientY:200}));
       [...document.querySelectorAll('.cursor-menu-item')].find(b=>b.textContent==='编辑模式').click();
       const edit=$('decoration-edit-overlay');assert(edit,'instance editor did not open');
-      const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      await frame();
+      await waitForPreview(edit, 'edit-one');
       const live=edit.querySelector('.decoration-live-preview'),stage=edit.querySelector('.artwork-stage'),leftFields=edit.querySelector('.artwork-inputs'),rightFields=edit.querySelector('.decoration-placement');
       assert(live.querySelector('[data-object-id="edit-one"]'),'live shelf preview did not render selected decoration');
       assert(Math.abs(stage.getBoundingClientRect().top-live.getBoundingClientRect().top)<1&&Math.abs(leftFields.getBoundingClientRect().top-rightFields.getBoundingClientRect().top)<1,'image and shelf preview columns are not aligned');
@@ -79,9 +118,12 @@ export async function runDecorationEditorUiRegressions(win) {
       assert(motion&&effect&&effect.options.length===3,'instance animation controls missing');
       if(!motion.checked)motion.click();effect.value='bounce';effect.dispatchEvent(new Event('change'));
       await cropLeft(edit,8);
-      const sizeField=edit.querySelector('[aria-label="物体等比大小 %"]'),xField=edit.querySelector('[aria-label="书架水平位置"]');sizeField.value='80';sizeField.dispatchEvent(new Event('input'));xField.value='190';xField.dispatchEvent(new Event('input'));await frame();
-      const previewItem=live.querySelector('[data-object-id="edit-one"]');
-      assert(parseFloat(previewItem.style.width)===184&&previewItem.dataset.previewX==='190'&&previewItem.querySelector('svg').dataset.edited==='true'&&previewItem.querySelector('svg').dataset.interaction==='bounce','preview did not reflect crop, position, size and interaction');
+      const sizeField=edit.querySelector('[aria-label="物体等比大小 %"]'),xField=edit.querySelector('[aria-label="书架水平位置"]');sizeField.value='80';sizeField.dispatchEvent(new Event('input'));xField.value='190';xField.dispatchEvent(new Event('input'));
+      await waitForPreview(edit, 'edit-one', item => {
+        const svg = item.querySelector('svg');
+        return parseFloat(item.style.width) === 184 && item.dataset.previewX === '190'
+          && svg?.dataset.edited === 'true' && svg.dataset.interaction === 'bounce';
+      });
       assert((await api.restore()).scene.items.find(item=>item.id==='edit-one').x===150,'preview wrote changes before confirmation');
       edit.querySelector('[data-action="save"]').click();
       for(let i=0;i<150&&$('decoration-edit-overlay');i++)await sleep(20);
@@ -106,10 +148,10 @@ export async function runDecorationEditorUiRegressions(win) {
       const promoted=(await api.restore()).scene.items.find(item=>item.styleId==='D00');assert(promoted && promoted.span===1,'ordinary decoration not preserved');
       dev.applyShelf(await api.setScene({items:changed}));
       saved.ordinaryId=null;$('bookshelf').scrollTop=0;dev.setZoomIndex(0);await sleep(100);
-    }})(${JSON.stringify('data:font/ttf;base64,'+font.toString('base64'))})`);
+    }})(${JSON.stringify('data:font/ttf;base64,'+font.toString('base64'))}, ${waitForInstancePreview})`);
 
     await js(`(()=>{const object=document.querySelector('#shelves [data-object-id="edit-one"]');object.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:200,clientY:150}));[...document.querySelectorAll('.cursor-menu-item')].find(button=>button.textContent==='编辑模式').click();})()`);
-    await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    await js(`(${waitForInstancePreview})(document.getElementById('decoration-edit-overlay'), 'edit-one').then(() => true)`);
     await mkdir(new URL('../.smoke-artifacts/',import.meta.url),{recursive:true});
     await writeFile(new URL('../.smoke-artifacts/decoration-instance-editor.png',import.meta.url),(await win.webContents.capturePage()).toPNG());
     await js("document.querySelector('#decoration-edit-overlay [data-action=cancel]').click()");
