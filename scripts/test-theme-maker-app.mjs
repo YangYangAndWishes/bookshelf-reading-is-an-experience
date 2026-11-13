@@ -96,7 +96,8 @@ try{
   // Theme workspaces must be gone; no user-library files may appear there.
   for(const name of leftovers){
     assert.ok(name.startsWith('bookshelf-theme-cli-'),'Theme workspace was not cleaned');
-    assert.ok((await readdir(join(work,name),{recursive:true})).every(file=>file==='Local State'),'Unexpected data in isolated CLI profile');
+    const retained=await readdir(join(work,name),{recursive:true});
+    assert.ok(retained.every(file=>file==='Local State'),'Unexpected data in isolated CLI profile: '+JSON.stringify({name,retained}));
   }
   console.log('THEME_MAKER_APP_OK: native build, validation, export without installation, collision safety, compatibility and isolated data');
 }finally{
