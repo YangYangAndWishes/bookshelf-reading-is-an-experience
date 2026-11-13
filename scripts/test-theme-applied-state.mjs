@@ -25,7 +25,7 @@ test('vacant slots reuse same-family assets, frames and settings across restart 
 }));
 test('save, preferences, list refresh, restart and scale edits preserve the applied revision',()=>fixture(async root=>{
   let store=new ThemeStore(join(root,'themes'),{assetURLs:true});
-  let theme=await store.save({name:'Applied',background:{color:'#123456',image:png('#123456')}},true);
+  let theme=await store.save({name:'Applied',crossLayer:{X01:{span:2}},background:{color:'#123456',image:png('#123456')}},true);
   await store.setPreferences({activeId:theme.id});const original=await store.read(theme.id);
   theme.background={color:'#abcdef',image:png('#abcdef')};theme.crossLayer.X01.span=3;
   await store.save(theme);await store.save(await store.view(theme.id));
@@ -42,7 +42,7 @@ test('save, preferences, list refresh, restart and scale edits preserve the appl
   assert.deepEqual(await store.layoutChanges(await store.read(theme.id)),[]);
 }));
 test('legacy migration preserves the scene baseline and failed apply rolls back both revisions',()=>fixture(async root=>{
-  const store=new ThemeStore(join(root,'themes'));let theme=await store.save({name:'Atomic'},true);
+  const store=new ThemeStore(join(root,'themes'));let theme=await store.save({name:'Atomic',crossLayer:{X01:{span:2}}},true);
   await rm(store.appliedPath(theme.id));await rm(store.appliedBackupPath(theme.id));await store.state();assert.deepEqual(await store.layoutChanges(theme),[]);
   const tx=createLibraryTransactions({root:()=>root,capture:()=>({}),install:()=>{}});
   await store.setPreferences({activeId:theme.id});theme.crossLayer.X01.span=3;await store.save(theme);

@@ -13,10 +13,10 @@ test('native titles and repeated slots survive save, export, import and fresh st
   const store=new ThemeStore(join(root,'themes'));
   const input={name:'绑定与空槽',spines:{B01:{placeholderTitle:'湖边日记'}},decorations:{D02:{enabled:false}},crossLayer:{X03:{enabled:false}}};
   const theme=await store.save(input,true),again=await store.import(await store.export(theme.id));
-  assert.equal(again.spines.B01.placeholderTitle,'湖边日记');assert.notEqual(again.decorations.D02.enabled,false);assert.notEqual(again.crossLayer.X03.enabled,false);
-  assert(visibleDecorationSlots(again).includes('D02'));assert(visibleDecorationSlots(again).includes('D01'));
+  assert.equal(again.spines.B01.placeholderTitle,'湖边日记');assert.equal(again.decorations.D02.enabled,false);assert.equal(again.crossLayer.X03.enabled,false);
+  assert(!visibleDecorationSlots(again).includes('D02'));assert(!visibleDecorationSlots(again).includes('D01'));
   const fresh=new ThemeStore(join(root,'themes'));assert.equal((await fresh.view(again.id)).spines.B01.placeholderTitle,'湖边日记');
-  const legacy=await store.save({name:'旧主题'},true);assert(visibleDecorationSlots(legacy).includes('D02'));assert.equal(placeholderBook(legacy,{backgroundTitles:['旧书名']},0).title,'旧书名');
+  const legacy=await store.save({name:'旧主题'},true);assert(!visibleDecorationSlots(legacy).includes('D02'));assert.equal(placeholderBook(legacy,{backgroundTitles:['旧书名']},0).title,'旧书名');
  }finally{await rm(root,{recursive:true,force:true});}
 });
 test('bound title, manual override and per-layer stable identity remain independent',()=>{

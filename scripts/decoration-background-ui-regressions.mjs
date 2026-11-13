@@ -10,7 +10,7 @@ export async function runDecorationBackgroundUiRegressions(win) {
       const existingDecorations=saved.original.books.filter(b=>b.decoration).length;
       const canvas=document.createElement('canvas');canvas.width=80;canvas.height=800;canvas.getContext('2d').fillRect(10,0,60,800);
       const square=document.createElement('canvas');square.width=square.height=800;square.getContext('2d').fillRect(0,0,800,800);
-      const theme=await api.themeSave({name:'逐层装饰物验证',decorations:{D00:{backgroundLayers:[]},D02:{visual:'pothos',span:2,backgroundLayers:[2]}},crossLayer:{X01:{image:canvas.toDataURL(),span:3,backgroundLayers:[1,2,3]},X02:{image:square.toDataURL(),span:3,backgroundLayers:[1]}}},true);saved.id=theme.id;
+      const theme=await api.themeSave({name:'逐层装饰物验证',decorations:{D00:{backgroundLayers:[]},D02:{image:canvas.toDataURL(),span:2,backgroundLayers:[2]}},crossLayer:{X01:{image:canvas.toDataURL(),span:3,backgroundLayers:[1,2,3]},X02:{image:square.toDataURL(),span:3,backgroundLayers:[1]}}},true);saved.id=theme.id;
       await api.themePreferences({activeId:theme.id,showForeground:false});await dev.themeEditor.reload();
       assert(saved.original.layers.length>=3,'fixture needs three layers');
       dev.applyShelf(await api.setScene({items:[{id:'background-main',styleId:'X01',span:3,layerId:saved.original.layers[0].id,x:180,width:120,height:1200,anchorHeight:260},{id:'background-neighbor',styleId:'X01',span:3,layerId:saved.original.layers[0].id,x:900,width:120,height:1200,anchorHeight:260}]}));
@@ -102,7 +102,8 @@ export async function runDecorationBackgroundUiRegressions(win) {
       for(let i=0;i<10;i++){const next=await api.createDecoration(saved.original.layers[0].id,{pages:30,height:120,styleId:'D00',title:'列表预算 '+i});saved.ordinary.push(next.books.find(b=>b.title==='列表预算 '+i).id);dev.applyShelf(next);}
       assert($('theme-placed-decorations').querySelectorAll('.theme-placed-row').length===existingDecorations+13,'large list omitted entries');
       assert(!$('theme-placed-decorations').querySelector('svg')&&$('theme-placed-decorations').textContent.includes('省略预览'),'large list retained expensive previews');
-      const remove=$('theme-placed-decorations').querySelector('[data-placed-id="'+saved.ordinary.at(-1)+'"] .theme-placed-remove');remove.click();await sleep(150);
+      const remove=$('theme-placed-decorations').querySelector('[data-placed-id="'+saved.ordinary.at(-1)+'"] .theme-placed-remove');remove.click();
+      for(let i=0;i<400&&$('theme-placed-decorations').querySelector('[data-placed-id="'+saved.ordinary.at(-1)+'"]');i++)await sleep(25);
       assert($('theme-placed-decorations').querySelectorAll('.theme-placed-row').length===existingDecorations+12,'list removal failed to refresh');
       $('theme-placed-decorations').scrollIntoView({block:'start'});await sleep(100);
     })()`);

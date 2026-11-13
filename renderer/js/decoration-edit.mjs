@@ -167,7 +167,7 @@ export function openDecorationEditor({theme,resource,width=260,notify,confirmExi
   let interaction=['natural','sway','bounce'].includes(resource.interaction)?resource.interaction:'natural';
   const motionLabel=document.createElement('label'),motionCheck=document.createElement('input');motionCheck.type='checkbox';motionCheck.checked=useBuiltinInteraction;motionCheck.setAttribute('aria-label','使用内置动效');motionLabel.append(motionCheck,'使用内置动效');extra.append(motionLabel);
   const motionSelect=document.createElement('select');motionSelect.setAttribute('aria-label','单击动效');
-  for(const [value,title]of [['natural','示例动作 / 图片摇摆'],['sway','整体摇摆'],['bounce','轻跳']])motionSelect.add(new Option(title,value));
+  for(const [value,title]of [['natural','图片摇摆'],['sway','整体摇摆'],['bounce','轻跳']])motionSelect.add(new Option(title,value));
   motionSelect.value=interaction;motionSelect.disabled=!useBuiltinInteraction;extra.append(motionSelect);
   motionCheck.onchange=()=>{useBuiltinInteraction=motionCheck.checked;motionSelect.disabled=!useBuiltinInteraction;schedulePreview();};motionSelect.onchange=()=>{interaction=motionSelect.value;schedulePreview();};
   const collect=()=>({artwork:transform,layerId:select.value,x:Number(fields.x.value),size:Number(fields.size.value)/100,span:nextSpan,crossLayerEnabled:true,backgroundLayers:background,backgroundSpines,backgroundCount,useBuiltinInteraction,interaction});

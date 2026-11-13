@@ -22,6 +22,7 @@
     "test:ipc-ui": "node scripts/run-smoke.mjs --smoke-ui --ipc-only",
     "test:smoke": "node scripts/run-smoke.mjs --smoke",
     "test:ui": "node scripts/run-smoke.mjs --smoke-ui",
+    "test:scene-reduced-ui": "node scripts/run-smoke.mjs --smoke-ui --scene-only --force-prefers-reduced-motion",
     "test:scene-ui": "node scripts/run-smoke.mjs --smoke-ui --scene-only",
     "test:organizer-ui": "node scripts/run-smoke.mjs --smoke-ui --organizer-only",
     "check:smoke": "node scripts/check-smoke.mjs",
@@ -55,7 +56,8 @@
     "update:licenses": "node scripts/update-licenses.mjs",
     "export:source": "node scripts/export-source.mjs",
     "test:theme-applied-ui": "node scripts/test-theme-applied-ui.mjs",
-    "test:placeholder-ui": "node scripts/run-smoke.mjs --smoke-ui --placeholder-only"
+    "test:placeholder-ui": "node scripts/run-smoke.mjs --smoke-ui --placeholder-only",
+    "test:theme-cleanup-ui": "node scripts/test-theme-cleanup-ui.mjs"
   },
   "devDependencies": {
     "electron": "45.3.1",

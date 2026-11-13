@@ -13,7 +13,7 @@ export async function runInteractiveThemeUiRegressions(win) {
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     const settle=async()=>{for(let i=0;i<300&&$('theme-overlay').classList.contains('theme-busy');i++)await wait(20);assert(!$('theme-error').textContent,$('theme-error').textContent);};
     const original=await api.restore(),prefs=(await api.themeState()).preferences;
-    const theme=await api.themeSave({name:'互动编辑回归'},true);let testLayer;
+    const seed=document.createElement('canvas');seed.width=32;seed.height=64;seed.getContext('2d').fillRect(0,0,32,64);const theme=await api.themeSave({name:'互动编辑回归',crossLayer:{X01:{image:seed.toDataURL(),span:2}}},true);let testLayer;
     try {
       await api.themePreferences({activeId:theme.id});await dev.themeEditor.reload();
       const {readThemeImage}=await import('./js/theme-upload.mjs');
@@ -36,7 +36,7 @@ export async function runInteractiveThemeUiRegressions(win) {
 
       // Exercise the actual file input and checkbox, then persistence and the foreground renderer.
       await dev.themeEditor.open('foreground');
-      const upload=[...document.querySelectorAll('.theme-foreground-row button')].find(b=>b.textContent==='上传GIF图片');
+      const upload=[...document.querySelectorAll('.theme-foreground-actions button')].find(b=>b.textContent==='导入...');
       const input=$('theme-upload'),nativeClick=input.click;input.click=()=>{};upload.click();input.click=nativeClick;
       const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change'));await settle();
       const row=document.querySelector('.theme-foreground-row');
@@ -54,7 +54,7 @@ export async function runInteractiveThemeUiRegressions(win) {
       dev.applyShelf(await api.setScene({items:[{id:'span-test',styleId:'X01',layerId:original.layers[0].id,x:0,width:260,span:2}]}));
       await dev.themeEditor.open('crossLayer');
       assert(!document.querySelector('#theme-tabs [data-section="crossLayer"]'),'tabs not merged');
-      assert(document.querySelector('#theme-fields [aria-label="示例"]').options.length===3,'example dropdown missing');
+      assert(!document.querySelector('#theme-fields [aria-label="示例"]'),'retired example dropdown remains');
       assert(![...document.querySelectorAll('#theme-fields button')].some(b=>b.textContent.includes('使用内置')),'example buttons remain');
       const span=document.querySelector('[aria-label="跨层层数"]');span.value='3';span.dispatchEvent(new Event('input'));
       const background=document.querySelector('[aria-label="绘制书脊于"]');background.value='3';background.dispatchEvent(new Event('change'));

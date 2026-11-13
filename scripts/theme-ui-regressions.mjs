@@ -3,6 +3,7 @@ export async function runThemeUiRegressions(win) {
     const api = window.bookshelf, dev = window.__bookshelfDev, $ = id => document.getElementById(id);
     const assert = (ok, message) => { if (!ok) throw new Error(message); };
     const wait = async condition => { for (let i = 0; i < 150; i++) { if (await condition()) return; await new Promise(r => setTimeout(r, 30)); } throw new Error('Theme UI timed out: ' + $('theme-error').textContent); };
+    await api.themePreferences({activeId:'simple'});await dev.themeEditor.reload();
     await dev.themeEditor.open();
     assert($('theme-delete').disabled && $('theme-save').disabled, 'Builtin theme is editable');
     $('theme-create').click();
@@ -110,7 +111,7 @@ export async function runThemeUiRegressions(win) {
     $('theme-close').click();
     await dev.themeEditor.open(); $('theme-delete').click(); $('theme-delete').click();
     await wait(() => dev.getTheme().preferences.activeId === 'simple' && !dev.themeEditor.getState().list.some(t => t.id === id));
-    assert($('theme-foreground').querySelector('[data-kind="chair-cat"]'), 'Default foreground not restored after theme deletion');
+    assert(!$('theme-foreground').querySelector('.theme-foreground-object'), 'Deleted theme left foreground in simple theme');
     $('theme-close').click();
     await api.themePreferences({ showImages: true }); await dev.themeEditor.reload();
     // Leave the following unrelated regression free to change the book's width.

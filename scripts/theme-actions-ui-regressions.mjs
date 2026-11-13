@@ -14,7 +14,8 @@ export async function runThemeActionsUiRegressions(win) {
       await api.themePreferences({activeId:'simple',showForeground:true});await dev.themeEditor.reload();
       await dev.themeEditor.open('background');
       assert(!$('theme-restore-resource').hidden&&$('theme-restore-resource').getClientRects().length,'simple theme lost restore control');
-      const theme=await api.themeSave({name:'操作分离测试',background:{color:'#243b33'},foreground:[{visual:'chair-cat',useBuiltinInteraction:true,interaction:'fade-out',anchor:'viewport',x:22,y:78,width:18,opacity:1}]},true);saved.id=theme.id;
+      const picture=document.createElement('canvas');picture.width=100;picture.height=200;picture.getContext('2d').fillRect(20,20,60,180);
+      const theme=await api.themeSave({name:'操作分离测试',background:{color:'#243b33'},foreground:[{image:picture.toDataURL(),useBuiltinInteraction:true,interaction:'fade-out',anchor:'viewport',x:22,y:78,width:18,opacity:1}]},true);saved.id=theme.id;
       await dev.themeEditor.open('background');$('theme-list').value=theme.id;$('theme-list').dispatchEvent(new Event('change'));await settle();
       assert($('theme-restore-resource').hidden&&getComputedStyle($('theme-restore-resource')).display==='none','custom restore still visible');
       assert($('theme-use').textContent==='应用'&&$('theme-save').textContent==='保存'&&$('theme-window-preview').textContent==='预览','action labels incorrect');

@@ -1,3 +1,4 @@
+import {sceneTestImages} from './fixtures/scene-images.mjs';
 import { nextShelfScroll } from '../renderer/js/shelf-scroll.mjs';
 import { normalizeShelfView, shelfView, foregroundStage, foregroundRect } from '../renderer/js/shelf-view.mjs';
 import test from 'node:test';
@@ -193,7 +194,7 @@ test('cross-layer uploads trim horizontal transparency without changing vertical
   const store=new ThemeStore(dir), theme=await store.save({name:'边界',crossLayer:{X01:{image:original,width:260,span:2}}},true);
   assert.equal(theme.crossLayer.X01.imageWidth,52);
   assert.equal(theme.crossLayer.X01.width,260);
-  assert.equal((await store.save({name:'新主题'},true)).foreground[0].visual,'chair-cat');
+  assert.equal((await store.save({name:'新主题'},true)).foreground.length,0);
   const empty=await store.save({name:'无前景',foreground:[]},true);
   assert.equal(empty.foreground.length,0);
 }));
@@ -281,20 +282,20 @@ test('cross-layer resources and interactive foreground survive ZIP, copies and d
   const store = new ThemeStore(dir), canvas=createCanvas(240,1200);
   canvas.getContext('2d').fillRect(0,0,120,1200);
   const image=canvas.toDataURL('image/png');
-  const theme=await store.save({name:'互动资源',crossLayer:{X02:{image,width:320,span:3,interaction:'sway'}},foreground:[{visual:'chair-cat',interaction:'natural',x:95,y:100,width:25,opacity:1},{image,interaction:'bounce',x:10,y:90,width:12,opacity:.7}]},true);
+  const theme=await store.save({name:'互动资源',crossLayer:{X02:{image,width:320,span:3,interaction:'sway'}},foreground:[{image:sceneTestImages().foreground,interaction:'natural',x:95,y:100,width:25,opacity:1},{image,interaction:'bounce',x:10,y:90,width:12,opacity:.7}]},true);
   assert.deepEqual(theme.crossLayer.X01,theme.crossLayer.X02);
   assert.equal(theme.crossLayer.X02.span,3);
   assert.equal(theme.crossLayer.X02.width,320);
   const config=JSON.parse(await readFile(join(dir,theme.id,'theme.json'),'utf8'));
   assert.ok(config.crossLayer.X02.asset);
   assert.equal(config.crossLayer.X02.image,undefined);
-  assert.equal(config.foreground[0].visual,'chair-cat');
+  assert.ok(config.foreground[0].asset);assert.equal(config.foreground[0].visual,undefined);
   const imported=await store.import(await store.export(theme.id));
   await store.remove(theme.id);
   const restored=await new ThemeStore(dir).view(imported.id);
   assert.deepEqual(restored.crossLayer,theme.crossLayer);
   assert.deepEqual(restored.foreground,theme.foreground);
-  assert.equal((await store.view('simple')).foreground[0].visual,'chair-cat');
+  assert.equal((await store.view('simple')).foreground.length,0);
 }));
 
 test('invalid theme images and unsafe imported paths cannot replace saved themes', () => fixture(async dir => {
@@ -594,7 +595,7 @@ test('theme artwork, hidden foreground, shelf width and imported font survive ZI
   const store=new ThemeStore(dir);
   const font=await readFile(new URL('../node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf',import.meta.url));
   const fontData='data:font/ttf;base64,'+font.toString('base64');
-  const theme=await store.save({name:'编辑主题',shelf:{widthScale:.8},decorations:{D01:{visual:'pothos',span:3,defaultSize:.7,defaultX:20,artwork:{left:10,right:15,x:3,scale:1.2},backgroundTitles:['自定义一','自定义二']}},foreground:[{visual:'chair-cat',hidden:true}],typography:{family:'serif',fontData,fontName:'测试字体'}},true);
+  const theme=await store.save({name:'编辑主题',shelf:{widthScale:.8},decorations:{D01:{image:sceneTestImages().decoration,span:3,defaultSize:.7,defaultX:20,artwork:{left:10,right:15,x:3,scale:1.2},backgroundTitles:['自定义一','自定义二']}},foreground:[{image:sceneTestImages().foreground,hidden:true}],typography:{family:'serif',fontData,fontName:'测试字体'}},true);
   const imported=await store.import(await store.export(theme.id));
   assert.deepEqual(imported.decorations,theme.decorations);assert.deepEqual(imported.typography,theme.typography);
   assert.equal(imported.shelf.widthScale,.8);assert.equal(imported.foreground[0].hidden,true);
@@ -612,7 +613,7 @@ test('theme artwork, hidden foreground, shelf width and imported font survive ZI
 
 test('single-layer and D00 background books survive saving and theme packages',()=>fixture(async dir=>{
   const store=new ThemeStore(dir);
-  const theme=await store.save({name:'单层背景',decorations:{D00:{color:'#ffffff',visual:'pothos',span:4,backgroundLayer:3,backgroundTitles:['透明背景'],defaultX:30},D36:{span:1,backgroundLayer:1,backgroundTitles:['末尾背景']}}},true);
+  const theme=await store.save({name:'单层背景',decorations:{D00:{color:'#ffffff',image:sceneTestImages().decoration,span:4,backgroundLayer:3,backgroundTitles:['透明背景'],defaultX:30},D36:{span:1,backgroundLayer:1,backgroundTitles:['末尾背景']}}},true);
   assert.equal(theme.decorations.D00.color,'transparent');assert.equal(theme.decorations.D00.visual,undefined);
   assert.equal(theme.decorations.D00.span,1);assert.equal(theme.decorations.D00.backgroundLayer,1);
   assert.deepEqual(theme.decorations.D00.backgroundTitles,['透明背景']);assert.equal(theme.decorations.D00.defaultX,30);
@@ -667,7 +668,7 @@ test('uniform shelf view uses one scale for both axes and keeps safe margins out
 test('more than twelve foreground pieces and shared view settings survive save, copy, ZIP and reopen',()=>fixture(async dir=>{
   const store=new ThemeStore(dir);
   const shelf={widthScale:.8,visibleRows:3,safeInsets:{top:6,right:4,bottom:8,left:5}};
-  const foreground=Array.from({length:40},(_,i)=>({visual:'chair-cat',anchor:i%2?'shelf':'viewport',width:6,x:i===1?-4:i%100,y:i===1?120:100,hidden:i===39,useBuiltinInteraction:true,interaction:i===0?'fade-out':'natural'}));
+  const foreground=Array.from({length:40},(_,i)=>({image:sceneTestImages().foreground,anchor:i%2?'shelf':'viewport',width:6,x:i===1?-4:i%100,y:i===1?120:100,hidden:i===39,useBuiltinInteraction:true,interaction:i===0?'fade-out':'natural'}));
   const theme=await store.save({name:'四十景片',shelf,foreground},true);
   assert.equal(theme.foreground.length,40);assert.equal(theme.foreground[39].hidden,true);
   assert.equal(theme.foreground[1].anchor,'shelf');assert.deepEqual(theme.shelf.safeInsets,shelf.safeInsets);assert.equal(theme.shelf.visibleRows,3);

@@ -29,7 +29,7 @@ function paintPreviewResource(el, resource={}) {
 }
 
 export function mountThemeEditor(api, onChange, toast, shelf = {}) {
-  let appliedBaseline;
+  let appliedBaseline,savedBaseline,savedForeground=new WeakMap();
   let draftBaseline='',namesControl;
   let state, draft, section = 'spines', selected = 'B01', busy = false, deleteArmed = false;
   const overlay = document.createElement('div');
@@ -121,6 +121,8 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       if(result.problem){const index=state.list.findIndex(t=>t.id===id);if(index>=0)state.list[index]=copy(result.problem);}
     }
     if(!draft.damaged)fillDecorationSlots(draft);
+    savedBaseline=copy(draft);
+    savedForeground=new WeakMap((draft.foreground||[]).map((item,i)=>[item,copy(savedBaseline.foreground[i])]));
     deleteArmed=false;render();draftBaseline=JSON.stringify(draft);
   };
   const refreshList = () => {
@@ -277,16 +279,17 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     input.oninput = () => { change(type === 'number' || type === 'range' ? Number(input.value) : input.value); schedulePreview(); };
     wrapper.append(input); parent.append(wrapper); return input;
   }
-  function editResource(resource, replace, fallback) {
-    field('颜色', 'color', /^#/.test(resource.color) ? resource.color : '#ffffff', color => { resource.color = color; delete resource.visual; replace(resource); });
+  function editResource(resource, replace, saved) {
+    field('颜色', 'color', /^#/.test(resource.color) ? resource.color : '#ffffff', color => { resource.color = color; resource.enabled=true; delete resource.visual; replace(resource); });
 
     const label = document.createElement('label'); label.className = 'theme-field'; label.textContent = '图片适配 ';
     const fit = document.createElement('select'); for (const [value, title] of [['stretch', '拉伸'], ['contain', '完整显示'], ['cover', '裁剪填充'], ['tile', '平铺']]) fit.add(new Option(title, value));
     fit.value = resource.fit || (section === 'decorations' ? 'contain' : section === 'spines' ? 'stretch' : 'cover'); fit.disabled = draft.builtin;
     fit.onchange = () => { resource.fit = fit.value; replace(resource); preview(); }; label.append(fit); $('theme-fields').append(label);
     const actions=document.createElement('div');actions.className='theme-resource-actions';$('theme-fields').append(actions);
-    button('上传GIF图片', () => upload(false, images => replace({ ...resource, color: 'transparent', ...images[0], animation: images[0].animation, asset: undefined, visual: undefined })),actions);
+    button('导入...', () => upload(false, images => replace({ ...resource, enabled:true,color: 'transparent', ...images[0], animation: images[0].animation, asset: undefined, visual: undefined })),actions);
     button('移除', () => { replace({ ...resource, image: undefined, asset: undefined, animation: undefined }); render(); },actions);
+    button('恢复默认', () => { namesControl=undefined;replace(copy(saved)); render(); },actions);
   }
   function check(label, value, action, parent = $('theme-fields')) {
     const wrapper=document.createElement('label'); wrapper.className='theme-field';
@@ -300,17 +303,10 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     select.value=String(value); select.disabled=draft.builtin; select.onchange=()=>action(select.value);
     wrapper.append(select); parent.append(wrapper); return select;
   }
-  const examples = [['','上传的图片 / 纯色'],['pothos','绿萝'],['chair-cat','椅子与小猫']];
   function objectOptions(item, parent = $('theme-fields'), foreground = false) {
-    choices('示例',examples,item.visual || '',value=>{
-      if (!value) { delete item.visual; } else {
-        Object.assign(item,{visual:value,image:undefined,asset:undefined,animation:undefined,useBuiltinInteraction:true,interaction:'natural'});
-      }
-      render();
-    },parent);
     const builtin=item.useBuiltinInteraction ?? (!!item.interaction && item.interaction!=='none');
     check('使用内置互动',builtin,value=>{item.useBuiltinInteraction=value; if(value && (!item.interaction || item.interaction==='none'))item.interaction='natural'; render();},parent);
-    const interaction=choices('单击互动',[['natural','示例动作 / 图片摇摆'],['sway','整体摇摆'],['bounce','轻跳'],...(foreground?[['fade-out','点击淡出']]:[])],item.interaction || 'natural',value=>{item.interaction=value;preview();},parent);
+    const interaction=choices('单击互动',[['natural','图片摇摆'],['sway','整体摇摆'],['bounce','轻跳'],...(foreground?[['fade-out','点击淡出']]:[])],item.interaction || 'natural',value=>{item.interaction=value;preview();},parent);
     interaction.disabled=draft.builtin || !builtin;
     const hint=document.createElement('p'); hint.className='muted'; hint.textContent='未勾选时：GIF 静止显示首帧，单击播放一次后复位；普通图片保持静止。'; parent.append(hint);
     if(foreground){const fadeHint=document.createElement('p');fadeHint.className='muted';fadeHint.textContent='点击以淡出。再次点击顶部“还原”恢复。';parent.append(fadeHint);}
@@ -433,7 +429,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       const current=[...$('theme-grid').children].find(el=>el.dataset.slot===selected);if(current)paintResource(current,resources[selected]);
       if (selected !== 'D00') {
         const category=selected.startsWith('X')?'crossLayer':section;
-        editResource(draft[category][selected], value => { draft[category][selected] = value; }, SIMPLE_THEME[category][selected]);
+        editResource(draft[category][selected], value => { draft[category][selected] = value; }, savedBaseline[category][selected]);
       }
       if(section==='spines')field('默认书名','text',resources[selected].placeholderTitle||'',value=>{if(value.trim())resources[selected].placeholderTitle=value.trim().slice(0,80);else delete resources[selected].placeholderTitle;preview();});
       if(section==='decorations'&&resources[selected].enabled!==false) decorationOptions(decorationResource());
@@ -443,7 +439,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       const show=document.createElement('input'); show.id='theme-foreground-visible'; show.type='checkbox'; show.checked=state.preferences.showForeground;
       show.onchange=()=>act(async()=>{await publish(await api.themePreferences({showForeground:show.checked})); render();});
       visibility.append(show,'显示书架当前主题的前景（立即生效）'); $('theme-fields').append(visibility);
-      const hint=document.createElement('p'); hint.className='muted'; hint.textContent=draft.builtin ? '简洁主题默认包含椅子与小猫，可直接使用上方开关显示。更换图片或调整位置，请复制主题后编辑。' : '修改前景后，可先预览，再保存；点击“使用”应用已保存的主题。如果没有前景物体，可恢复默认前景或上传图片。'; $('theme-fields').append(hint);
+      const hint=document.createElement('p'); hint.className='muted'; hint.textContent=draft.builtin ? '简洁主题不包含装饰物或景片。添加图片前，请新建或复制主题。' : '修改前景后，可先预览，再保存；点击“使用”应用已保存的主题。如果没有前景物体，可导入图片。'; $('theme-fields').append(hint);
       if(draft.builtin) {
         const edit=button('复制主题并编辑前景',()=>act(async()=>{const theme=await api.themeSave({...draft,name:uniqueName('我的书房')},true);await publish(await api.themePreferences({activeId:theme.id,showForeground:true}));await selectDraft(theme.id);})); edit.disabled=false;
       }
@@ -456,18 +452,16 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
         const metrics=document.createElement('div');metrics.className='theme-foreground-metrics';controls.append(metrics);
         for (const [key, label, limit] of [['x', '水平 %', 100], ['y', '垂直 %', 100], ['width', '宽度 %', 100], ['opacity', '不透明度', 1]]) { const attached=item.anchor==='shelf' && ['x','y'].includes(key),min=attached?-100:key==='width'?2:0,max=attached?200:limit; const input = field(label, 'number', item[key], value => { item[key] = Math.max(min, Math.min(max, value)); }, metrics); input.min=String(min);input.max=String(max); input.step = key === 'opacity' ? '0.05' : '1'; }
         const actions=document.createElement('div');actions.className='theme-foreground-item-actions';controls.append(actions);
-        button('上传GIF图片', () => upload(false, images => { Object.assign(item, {...images[0],animation:images[0].animation,asset:undefined,visual:undefined}); }), actions);
+        button('导入...', () => upload(false, images => { Object.assign(item, {...images[0],animation:images[0].animation,asset:undefined,visual:undefined}); }), actions);
         check('显示此景片',!item.hidden,value=>{item.hidden=!value;preview();},actions);
         button('移除', () => { draft.foreground.splice(index, 1); render(); }, actions);
+        const restore=button('恢复默认',()=>{const saved=savedForeground.get(item);if(!saved)return;for(const key of Object.keys(item))delete item[key];Object.assign(item,copy(saved));render();},actions);
+        restore.disabled=draft.builtin||!savedForeground.has(item);
       });
       const actions=document.createElement('div');actions.className='theme-foreground-actions';$('theme-fields').append(actions);
-      button('上传GIF图片', () => upload(true, images => { draft.foreground.push(...images.map(image => ({ ...image, interaction:'natural', useBuiltinInteraction:false, anchor:'viewport', x:100, y:100, width:20, opacity:1 }))); }),actions);
-      choices('添加前景示例',[['','选择示例…'],...examples.slice(1)],'',visual=>{
-        if(!visual)return;
-        draft.foreground.push({visual,useBuiltinInteraction:true,interaction:'natural',x:98,y:100,width:26,opacity:1});render();
-      },actions);
-
+      button('导入...', () => upload(true, images => { draft.foreground.push(...images.map(image => ({ ...image, interaction:'natural', useBuiltinInteraction:false, anchor:'viewport', x:100, y:100, width:20, opacity:1 }))); }),actions);
       button('清空前景', () => { draft.foreground = []; render(); },actions);
+      button('恢复默认',()=>{draft.foreground=copy(savedBaseline.foreground);savedForeground=new WeakMap(draft.foreground.map((item,i)=>[item,copy(savedBaseline.foreground[i])]));render();},actions);
     } else if (section === 'typography') {
       const name=document.createElement('p');name.textContent=draft.typography.fontName||'使用系统字体';$('theme-fields').append(name);
       const actions=document.createElement('div');actions.className='theme-font-actions';$('theme-fields').append(actions);
@@ -488,7 +482,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       field('书脊文字颜色', 'color', draft.typography.color === 'auto' ? '#333333' : draft.typography.color, color => { draft.typography.color = color; });
       button('自动对比度', () => { draft.typography.color = 'auto'; preview(); });
     } else {
-      editResource(draft[section], value => { draft[section] = value; }, SIMPLE_THEME[section]);
+      editResource(draft[section], value => { draft[section] = value; }, savedBaseline[section]);
       if(section==='shelf') {
         globalShelfPlacement();
         const options=normalizeShelfView(draft.shelf);draft.shelf.safeInsets={...options.safeInsets};
@@ -516,7 +510,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
   $('theme-restore-resource').onclick=()=>{
     if(section==='decorations') {
       const category=selected.startsWith('X')?'crossLayer':'decorations';
-      draft[category][selected]=copy(SIMPLE_THEME[category][selected]);
+      draft[category][selected]=copy(savedBaseline[category][selected]);
     } else if(section==='spines')draft.spines[selected]=copy(SIMPLE_THEME.spines[selected]);
     else draft[section]=copy(SIMPLE_THEME[section]);
     render();

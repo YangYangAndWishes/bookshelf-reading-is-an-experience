@@ -377,7 +377,10 @@ async function runUiSmoke() {
       const previewBg = document.getElementById('spine-preview').style.backgroundColor;
       const saveBtn = document.getElementById('btn-settings-save');
       if (saveBtn) saveBtn.click();
-      await new Promise((r) => setTimeout(r, 700));
+      // Saving can outlast a fixed delay on CI; closing this dialog happens
+      // only after the persisted result has been applied to the shelf.
+      for(let i=0;i<400&&!document.getElementById('settings-overlay').classList.contains('hidden');i++)await new Promise(r=>setTimeout(r,25));
+      if(!document.getElementById('settings-overlay').classList.contains('hidden'))throw Error('Spine color save did not complete: '+document.getElementById('settings-hint').textContent);
       const colorSpineEl = [...document.querySelectorAll('.shelf-books .spine')].find(
         (el) => el.dataset.spineId === colorBook.id,
       );
@@ -443,6 +446,10 @@ async function runUiSmoke() {
       );
 
       // --- 问题4：装饰物不显示任何文字，且有「全透明」选项 ---
+      // Simple intentionally contains no decorations. Supply an editable test
+      // theme before testing its transparent D00 placement and style controls.
+      const decorationTheme=await window.bookshelf.themeSave({name:'基础界面装饰物测试',decorations:{D01:{color:'#718579'}}},true);
+      await window.bookshelf.themePreferences({activeId:decorationTheme.id});await dev.themeEditor.reload();
       const decoLayerId = targetShelf ? targetShelf.dataset.layerId : null;
       const decoResult = await window.bookshelf.createDecoration(decoLayerId, {
         mode: 'color',

@@ -22,11 +22,11 @@ export async function runSceneUiRegressions(win) {
     await api.themePreferences({activeId:'simple',showForeground:false});
     window.__sceneTestStage='open foreground';await dev.themeEditor.open('foreground');
     window.__sceneTestStage='toggle foreground';
-    assert(document.querySelectorAll('.theme-foreground-row').length===1,'simple theme has no default foreground');
+    assert(document.querySelectorAll('.theme-foreground-row').length===0,'simple theme contains a default foreground');
     const toggle=$('theme-foreground-visible'); assert(toggle && !toggle.disabled,'foreground toggle disabled in simple theme');
     toggle.click();
-    for(let i=0;i<100 && !document.querySelector('#theme-foreground [data-kind="chair-cat"]');i++) await new Promise(r=>setTimeout(r,20));
-    assert(document.querySelector('#theme-foreground [data-kind="chair-cat"]'),'theme toggle did not show default chair');
+    for(let i=0;i<100 && !(await api.themeState()).preferences.showForeground;i++) await new Promise(r=>setTimeout(r,20));
+    assert(!document.querySelector('#theme-foreground .theme-foreground-object'),'simple theme still shows an example');
     assert((await api.themeState()).preferences.showForeground,'foreground visibility was not persisted');
     window.__sceneTestStage='copy foreground';
     const edit=[...document.querySelectorAll('#theme-fields button')].find(b=>b.textContent==='复制主题并编辑前景');
@@ -39,7 +39,7 @@ export async function runSceneUiRegressions(win) {
     window.__sceneTestStage='first scene frame';
     const plant = snapshot.scene.items[0];
     assert(plant.layerId === snapshot.layers[1].id, 'example did not start on second shelf');
-    assert((await api.themeState()).theme.foreground[0].visual === 'chair-cat', 'foreground not stored in theme');
+    assert((await api.themeState()).theme.foreground[0].image, 'foreground not stored in theme');
     assert(!$('btn-scene-editor') && !$('scene-editor'), 'standalone scene menu remains');
     dev.setZoomIndex(0); await frame();
     const beforeIds = snapshot.books.map(book => book.id).join('|');
@@ -81,10 +81,18 @@ export async function runSceneUiRegressions(win) {
     window.__sceneTestStage='initial animation';
     let svg = verify();
     const transformBefore = document.querySelector('#shelves .scene-cross-object').style.cssText;
+    const parts=[...svg.querySelectorAll('[data-motion]')];
+    const resting=parts.map(part=>({opacity:getComputedStyle(part).opacity,transform:getComputedStyle(part).transform}));
     svg.dispatchEvent(new MouseEvent('click', {bubbles:true}));
     assert(svg.dataset.playing === 'true', 'click did not start plant animation');
-    await new Promise(r=>setTimeout(r,350));
-    assert([...svg.querySelectorAll('[data-motion]')].some(part=>getComputedStyle(part).transform!=='none' && getComputedStyle(part).transform!=='matrix(1, 0, 0, 1, 0, 0)'), 'plant animation has no visible motion');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Sample a known point on the running timeline, independent of CI timing.
+    for(const animation of svg.getAnimations({subtree:true})){
+      const timing=animation.effect.getTiming();animation.currentTime=Number(timing.delay)+Number(timing.duration)*.3;
+    }
+    assert(parts.some(part=>reduced?Number(getComputedStyle(part).opacity)<.95:getComputedStyle(part).transform!=='none'&&getComputedStyle(part).transform!=='matrix(1, 0, 0, 1, 0, 0)'), 'image animation has no visible '+(reduced?'opacity feedback':'motion'));
+    if(reduced)assert(parts.every(part=>['none','matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(part).transform)),'reduced motion moved the image');
+    console.log('SCENE_ANIMATION_MODE',reduced?'reduced':'normal');
     const count = svg.getAnimations({subtree:true}).length;
     svg.dispatchEvent(new MouseEvent('click', {bubbles:true}));
     assert(svg.getAnimations({subtree:true}).length === count, 'repeated clicks stacked animations');
@@ -93,6 +101,7 @@ export async function runSceneUiRegressions(win) {
     assert($('settings-overlay').classList.contains('hidden'), 'animation opened decoration settings');
     await Promise.all(svg.getAnimations({subtree:true}).map(animation => animation.finished)); await frame();
     assert(!svg.dataset.playing, 'plant did not return to idle');
+    assert(parts.every((part,i)=>getComputedStyle(part).opacity===resting[i].opacity&&getComputedStyle(part).transform===resting[i].transform),'image animation did not restore its appearance');
     assert(document.querySelector('#shelves .scene-cross-object').style.cssText === transformBefore, 'animation changed placement');
 
     const chair = document.querySelector('.theme-foreground-object').getBoundingClientRect();
@@ -149,7 +158,7 @@ export async function runSceneUiRegressions(win) {
     const themed = await api.themeState();
     const geometry = JSON.stringify(snapshot.scene);
     await api.themePreferences({activeId:'simple'}); await dev.themeEditor.reload();
-    assert(document.querySelector('#theme-foreground [data-kind="chair-cat"]'), 'default theme foreground missing');
+    assert(!document.querySelector('#theme-foreground .theme-foreground-object'), 'simple theme still has foreground');
     assert(JSON.stringify((await api.restore()).scene)===geometry,'theme switch changed cross-layer geometry');
     await api.themePreferences({activeId:themed.theme.id}); await dev.themeEditor.reload();
     assert(document.querySelector('.theme-foreground-object'), 'foreground not restored with theme');
@@ -184,7 +193,7 @@ export async function runSceneUiRegressions(win) {
     for(let i=0;i<incoming.length;i++) {
       const source=[...document.querySelectorAll('#shelves .spine')].find(el=>el.dataset.spineId===incoming[i].id);
       const dataTransfer=new DataTransfer(); source.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer}));
-      const dropTarget=i ? object.querySelector('path') : targetRow;
+      const dropTarget=i ? object.querySelector('image') : targetRow;
       dropTarget.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer,clientX:objectBox.left+10,clientY:rowBox.bottom-30}));
       assert([...document.querySelectorAll('#shelves .spine')].some(el=>el.dataset.spineId===incoming[i].id),'optimistic render hid moved book before placement was computed');
     }
@@ -220,9 +229,10 @@ export async function runSceneUiRegressions(win) {
     const chair = document.querySelector('.theme-foreground-object').getBoundingClientRect();
     const top = first.querySelector('.shelf-board').getBoundingClientRect().top;
     const bottom = first.nextElementSibling.querySelector('.shelf-board').getBoundingClientRect().top;
-    const blankHit = document.elementFromPoint(chair.left + 2, chair.top + 2);
+    // Raster resources use an image hit box; test its outer boundary, not retired SVG paths.
+    const blankHit = document.elementFromPoint(chair.left - 2, chair.top + 2);
     return { viewport: innerWidth, chairWidth:chair.width, potError:Math.abs(object.top + object.width / 260 * 180 - top), leafError:Math.abs(object.bottom - bottom),
-      blankPassesThrough:!blankHit?.closest('.theme-foreground-object'),
+      outsidePassesThrough:!blankHit?.closest('.theme-foreground-object'),
       books:dev.getBooks().map(book=>[book.id,book.layer,book.spineRealWidth]),
       hit:{x:Math.round(object.left+object.width*.5),y:Math.round(object.top+object.width/260*135)} };
   }} )()`);
@@ -232,7 +242,7 @@ export async function runSceneUiRegressions(win) {
   await new Promise(resolve=>setTimeout(resolve,450));
   const resized = await measure();
   if (resized.viewport === before.viewport || resized.potError > 2 || resized.leafError > 2 || JSON.stringify(resized.books) !== JSON.stringify(before.books)) throw new Error('Scene resize changed layout or detached the plant');
-  if (Math.abs(resized.chairWidth / before.chairWidth - resized.viewport / before.viewport) > .02 || !resized.blankPassesThrough) throw new Error('Foreground resize / transparent hit area failed');
+  if (Math.abs(resized.chairWidth / before.chairWidth - resized.viewport / before.viewport) > .02 || !resized.outsidePassesThrough) throw new Error('Foreground resize / image hit boundary failed');
   win.setSize(...size); await new Promise(resolve=>setTimeout(resolve,450));
   const restored = await measure();
   const settledScene=async(predicate,label)=>{
@@ -294,6 +304,6 @@ export async function runSceneUiRegressions(win) {
   const shelfView=await step('shelf view',runShelfViewUiRegressions);
   const decorationBackground=await step('decoration background',runDecorationBackgroundUiRegressions);
   const themeActions=await step('theme actions',runThemeActionsUiRegressions);
-  return {...result, themeActions, decorationBackground, shelfView, themePerformance, shelfScroll, artworkPreview, foregroundEditing, interactiveThemes, decorationEditing, resize:true, transparentHitTest:true, mouseClick:true, drag:true, verticalDrag:true, cancelDrag:true};
+  return {...result, themeActions, decorationBackground, shelfView, themePerformance, shelfScroll, artworkPreview, foregroundEditing, interactiveThemes, decorationEditing, resize:true, imageBoundaryHitTest:true, mouseClick:true, drag:true, verticalDrag:true, cancelDrag:true};
   }finally{clearInterval(diagnostic)}
 }

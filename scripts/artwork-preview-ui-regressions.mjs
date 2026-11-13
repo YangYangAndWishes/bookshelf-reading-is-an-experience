@@ -14,7 +14,7 @@ export async function runArtworkPreviewUiRegressions(win) {
       [...$('theme-grid').children].find(el=>el.textContent==='D02').click();
       const canvas=document.createElement('canvas');canvas.width=120;canvas.height=240;const ctx=canvas.getContext('2d');ctx.fillStyle='#ff0000';ctx.fillRect(0,0,60,240);ctx.fillStyle='#0000ff';ctx.fillRect(60,0,60,240);
       const blob=await new Promise(r=>canvas.toBlob(r));const file=new File([blob],'two-colors.png',{type:'image/png'});
-      const input=$('theme-upload'),click=input.click;input.click=()=>{};[...$('theme-fields').querySelectorAll('button')].find(el=>el.textContent==='上传GIF图片').click();input.click=click;
+      const input=$('theme-upload'),click=input.click;input.click=()=>{};[...$('theme-fields').querySelectorAll('button')].find(el=>el.textContent==='导入...').click();input.click=click;
       const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change'));await settle();
       assert($('theme-preview').querySelector('[data-style-id="D02"] image'),'uploaded D02 did not replace preview');
       assert($('theme-preview').querySelector('image').getAttribute('href').startsWith('data:image/png'),'preview not using uploaded image');

@@ -9,14 +9,29 @@ export const visibleDecorationSlots = theme => Object.entries(theme?.decorations
 export const SIMPLE_THEME = {
   version: 1, id: 'simple', name: '简洁', builtin: true,
   spines: Object.fromEntries(slotIds().map((id, i) => [id, { color: SPINE_PALETTE[i] }])),
-  decorations: { D00: { color: 'transparent' }, ...Object.fromEntries(slotIds(true).map((id, i) => [id, { color: SPINE_PALETTE[i] }])) },
+  decorations: Object.fromEntries(['D00',...slotIds(true)].map(id=>[id,{color:'transparent',enabled:false}])),
   shelf: { color: '#656565', fit: 'tile' },
   background: { color: '#fdf9ee', fit: 'cover' },
-  crossLayer: Object.fromEntries(CROSS_SLOTS.map(id => [id, { visual: 'pothos', interaction: 'natural', backgroundBooks: true, width: 260, span: 2 }])),
-  foreground: [{ visual: 'chair-cat', interaction: 'natural', x: 98, y: 100, width: 26, opacity: 1 }],
+  crossLayer: Object.fromEntries(CROSS_SLOTS.map(id => [id, {color:'transparent',enabled:false,width:260,span:2}])),
+  foreground: [],
   plaque: { color: '#e8d6b2', textColor: '#3a3428' },
   typography: { family: 'sans-serif', color: 'auto' },
 };
+
+// Retired built-in artwork is removed from legacy themes, never user images.
+export function removeExampleResources(theme) {
+  const retired=r=>['pothos','chair-cat'].includes(r?.visual),removed=[];
+  for(const category of ['decorations','crossLayer'])for(const [id,r] of Object.entries(theme[category]||{}))if(retired(r)){
+    if(r.image||r.asset)delete r.visual;
+    else {theme[category][id]={color:'transparent',enabled:false};removed.push(id);}
+  }
+  if(Array.isArray(theme.foreground))theme.foreground=theme.foreground.filter(r=>{
+    if(!retired(r))return true;
+    if(r.image||r.asset){delete r.visual;return true;}
+    return false;
+  });
+  return removed;
+}
 
 // Resolve vacant legacy slots deterministically within their semantic family.
 // Copies are independent so replacing one repeated slot never edits its donor.

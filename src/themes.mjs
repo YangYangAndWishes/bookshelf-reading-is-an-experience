@@ -8,7 +8,7 @@ import {parseProcesses} from './parse-process.mjs';
 import AdmZip from 'adm-zip';
 import { writeAtomic as writeFileAtomic,removeAtomic } from './atomic-file.mjs';
 import { CROSS_SLOTS, isCrossLayerDecoration } from '../renderer/js/scene-model.mjs';
-import { SIMPLE_THEME, slotIds, fillDecorationSlots } from '../renderer/js/theme-model.mjs';
+import { SIMPLE_THEME, slotIds, fillDecorationSlots,removeExampleResources } from '../renderer/js/theme-model.mjs';
 import { normalizeShelfView } from '../renderer/js/shelf-view.mjs';
 import { decorationBackgroundLayers, setDecorationBackgroundLayers } from '../renderer/js/decoration-background.mjs';
 import {THEME_RESOURCE_POLICY, themeImageCategory, themeImageLimits, assertThemeAnimation, assertThemeImageInput} from '../renderer/js/theme-resource-limits.mjs';
@@ -116,6 +116,22 @@ export class ThemeStore {
   backupPath(id) { this.directory(id);return join(this.root,'.recovery',id+'.json'); }
   appliedPath(id) { this.directory(id);return join(this.root,'.applied',id+'.json'); }
   appliedBackupPath(id) { this.directory(id);return join(this.root,'.recovery','applied-'+id+'.json'); }
+  async removeExampleResources() {
+    await mkdir(this.root,{recursive:true});const removed={};
+    for(const id of await readdir(this.root))if(idPattern.test(id)){
+      let saved=[],applied;
+      for(const file of [join(this.directory(id),'theme.json'),this.backupPath(id),this.appliedPath(id),this.appliedBackupPath(id)]){
+        let bytes;try{bytes=await readFile(file,'utf8');}catch(error){if(error.code==='ENOENT')continue;throw error;}
+        let theme;try{theme=parseConfig(bytes,id);}catch{continue;}
+        const before=JSON.stringify(theme),slots=removeExampleResources(theme);
+        if(file===join(this.directory(id),'theme.json'))saved=slots;
+        if(file===this.appliedPath(id))applied=slots;
+        if(JSON.stringify(theme)!==before)await writeFileAtomic(file,JSON.stringify(theme,null,2));
+      }
+      removed[id]=applied??saved;
+    }
+    return removed;
+  }
   async validConfig(file,id) {
     const bytes=await readFile(file),theme=parseConfig(bytes.toString('utf8'),id);
     await this.checkResources(theme,id);return {bytes,theme};
@@ -335,7 +351,7 @@ export class ThemeStore {
     });
   }
   save(input, create = false) {
-    input=fillDecorationSlots(clone(input));
+    input=clone(input);removeExampleResources(input);input=fillDecorationSlots(input);
     return this.run(async () => {
       const id = create ? `theme-${randomUUID()}` : input.id;
       const dir = this.directory(id);

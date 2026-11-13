@@ -1,9 +1,9 @@
 export async function runForegroundUiRegressions(win) {
   const js = code => win.webContents.executeJavaScript(code);
   const previous = await js('window.bookshelf.themeState()');
-  await js("window.bookshelf.themePreferences({activeId:'simple',showForeground:true}).then(()=>window.__bookshelfDev.themeEditor.reload())");
+  const fixture=await js(`(async()=>{const t=await window.bookshelf.themeView(${JSON.stringify(previous.theme.id)});t.name='景片编辑测试';t.foreground[0].x=98;const created=await window.bookshelf.themeSave(t,true);await window.bookshelf.themePreferences({activeId:created.id,showForeground:true});await window.__bookshelfDev.themeEditor.reload();return created;})()`);
   const box = () => js(`(()=>{const r=document.querySelector('.theme-foreground-object').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`);
-  const open = () => js(`(()=>{const object=document.querySelector('.theme-foreground-object'); const r=object.getBoundingClientRect();object.querySelector('path').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.x+30,clientY:r.y+30}));const button=[...document.querySelectorAll('.cursor-menu-item')].find(b=>b.textContent==='编辑模式');if(!button)throw new Error('No foreground edit context action');button.click();if(document.getElementById('foreground-edit-toolbar').hidden)throw new Error('Editor did not open');})()`);
+  const open = () => js(`(()=>{const object=document.querySelector('.theme-foreground-object'); const r=object.getBoundingClientRect();object.querySelector('image').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.x+30,clientY:r.y+30}));const button=[...document.querySelectorAll('.cursor-menu-item')].find(b=>b.textContent==='编辑模式');if(!button)throw new Error('No foreground edit context action');button.click();if(document.getElementById('foreground-edit-toolbar').hidden)throw new Error('Editor did not open');})()`);
   const drag = async (from,to) => {
     win.focus();
     win.webContents.sendInputEvent({type:'mouseDown',button:'left',modifiers:['leftButtonDown'],clickCount:1,x:Math.round(from.x),y:Math.round(from.y)});
@@ -28,11 +28,11 @@ export async function runForegroundUiRegressions(win) {
   await drag(handle,{x:handle.x+90,y:handle.y+90});
   const resized=await box();
   if(resized.width<=moved.width || Math.abs(resized.width/resized.height-before.width/before.height)>.002 || Math.abs(resized.x-moved.x)>2 || Math.abs(resized.y-moved.y)>2)throw new Error('Resize lost aspect ratio or moved its fixed corner');
-  const untouched=await js("window.bookshelf.themeView('simple')");
-  if(untouched.foreground[0].x!==98)throw new Error('Dragging mutated simple theme before confirmation');
+  const untouched=await js(`window.bookshelf.themeView(${JSON.stringify(fixture.id)})`);
+  if(untouched.foreground[0].x!==98)throw new Error('Dragging committed changes before confirmation');
   await confirm();
   const saved=await js('window.bookshelf.themeState()');
-  if(saved.theme.builtin || saved.preferences.activeId==='simple')throw new Error('Editing simple foreground did not create a custom theme');
+  if(saved.theme.id!==fixture.id)throw new Error('Foreground editing changed the selected theme');
   await js('window.__bookshelfDev.themeEditor.reload()');
   const restored=await box();
   if(Math.abs(restored.x-resized.x)>2 || Math.abs(restored.y-resized.y)>2 || Math.abs(restored.width-resized.width)>2)throw new Error('Foreground geometry did not persist');
@@ -49,5 +49,5 @@ export async function runForegroundUiRegressions(win) {
   if(Math.abs(cancelled.x-last.x)>2 || Math.abs(cancelled.y-last.y)>2)throw new Error('Cancel kept unconfirmed placement');
   await js(`window.bookshelf.themeDelete(${JSON.stringify(saved.theme.id)})`);
   await js(`window.bookshelf.themePreferences(${JSON.stringify(previous.preferences)}).then(()=>window.__bookshelfDev.themeEditor.reload())`);
-  return {contextMenu:true,move:true,proportionalResize:true,titleBarBoundary:true,save:true,builtinCopy:true,cancel:true};
+  return {contextMenu:true,move:true,proportionalResize:true,titleBarBoundary:true,save:true,customPersistence:true,cancel:true};
 }

@@ -382,7 +382,9 @@ async function installSceneExamples() {
   await ensureDefaultLayer();
   while (layers.length < 3) await createLayer(null, layers.at(-1).id, groupKeyOf(layers.at(-1)));
   const state = await themeStore.state();
-  const example = await themeStore.save({ ...state.theme, name: '互动主题示例', foreground: [{ visual: 'chair-cat', interaction: 'natural', x: 98, y: 100, width: 26, opacity: 1 }] }, true);
+  const {sceneTestImages}=await import('../scripts/fixtures/scene-images.mjs');
+  const images=sceneTestImages();
+  const example = await themeStore.save({ ...state.theme, name: '互动测试主题',decorations:{D01:{color:'#718579'}},crossLayer:{X01:{image:images.decoration,span:2,backgroundLayers:[2],interaction:'natural',useBuiltinInteraction:true}}, foreground: [{ image:images.foreground, interaction: 'natural', x: 98, y: 100, width: 26, opacity: 1 }] }, true);
   await themeStore.setPreferences({ activeId: example.id });
   shelfScene = normalizeScene({ items: [{ id: 'example-cross', styleId: 'X01', width: 260, span: 2, layerId: layers[1].id, x: 1040 }] }, layers);
   await reflowAll();
@@ -1138,12 +1140,18 @@ async function restoreShelf() {
   for (const d of spines) {
     d.group = migrated.spineGroups.get(d.path) || groupKeyOf(layers[0]) || null;
   }
-  if (shelfScene.chairCat) {
-    const state = await themeStore.state();
-    const migrated = await themeStore.save({ ...state.theme, name: state.theme.builtin ? '我的书房' : state.theme.name,
-      foreground: state.theme.foreground.some(item => item.visual === 'chair-cat') ? state.theme.foreground : [...state.theme.foreground, { visual: 'chair-cat', interaction: 'natural', x: 98, y: 100, width: 26, opacity: 1 }] }, state.theme.builtin);
-    await themeStore.setPreferences({ activeId: migrated.id });
-  }
+  // Retire bundled examples and their occupied shelf space in this same startup
+  // transaction. Personal images and ordinary books keep their original data.
+  const retired=await themeStore.run(()=>themeStore.removeExampleResources());
+  const active=(await themeStore.preferences()).activeId;
+  // Slot IDs alone cannot identify retired art: a placement may belong to a
+  // user image theme that is temporarily inactive while simple is selected.
+  const removed=new Set(retired[active]||[]);
+  shelfScene.items=(shelfScene.items||[]).filter(item=>item.image||(!removed.has(item.styleId)&&item.kind!=='pothos'));
+  spines=spines.filter(item=>{
+    const remove=item.decoration&&removed.has(styleIdOf(item))&&!item.spineImageFile&&!item.spineDataUrl&&!item.volumes?.items?.some(v=>v.imageFile);
+    if(remove)books.delete(item.path);return !remove;
+  });
   shelfScene = normalizeScene({ items: shelfScene.items || [] }, layers);
   await organizerStore.finish(); // Recover durable tray contents after an interrupted session.
   await reflowAll(); // 派生 layer：不落盘，每次启动重算

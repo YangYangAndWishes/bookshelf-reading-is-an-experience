@@ -73,7 +73,7 @@ export async function prepareSource(file){
       if(r.safeInsets!==undefined){keys(r.safeInsets,['top','right','bottom','left'],label+'.safeInsets');for(const[k,v]of Object.entries(r.safeInsets))number(v,0,35,label+'.safeInsets.'+k)}
     }
     if(isInteractive){
-      if(r.visual!==undefined)ensure(['pothos','chair-cat'].includes(r.visual),label+'.visual 无效');
+      ensure(r.visual===undefined,label+' 内置示例已移除，请使用 file 导入图片');
       if(r.interaction!==undefined)ensure(['none','natural','sway','bounce',...(category==='foreground'?['fade-out']:[])].includes(r.interaction),label+'.interaction 无效');
       if(r.defaultSize!==undefined)number(r.defaultSize,.1,2,label+'.defaultSize');if(r.defaultX!==undefined)number(r.defaultX,0,100,label+'.defaultX');
       if(r.artwork!==undefined){keys(r.artwork,['x','y','scale','left','top','right','bottom'],label+'.artwork');for(const[k,v]of Object.entries(r.artwork))number(v,k==='scale'?.1:['x','y'].includes(k)?-100:0,k==='scale'?4:['x','y'].includes(k)?100:95,label+'.artwork.'+k);ensure((r.artwork.left||0)+(r.artwork.right||0)<=95&&(r.artwork.top||0)+(r.artwork.bottom||0)<=95,label+' 裁剪至少保留原尺寸5%')}

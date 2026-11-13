@@ -9,7 +9,7 @@ const electron = createRequire(import.meta.url)('electron');
 const mode = process.argv.includes('--smoke-ui') ? '--smoke-ui' : '--smoke';
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
-const child = spawn(electron, ['.', mode, ...['--placeholder-only','--scene-only','--reader-only','--reader-missing','--startup-only','--edge-only','--volumes-only','--theme-maker-only','--navigation-only','--organizer-only','--ipc-only','--parse-only'].filter(flag=>process.argv.includes(flag))], { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(electron, ['.', mode, ...['--force-prefers-reduced-motion','--placeholder-only','--scene-only','--reader-only','--reader-missing','--startup-only','--edge-only','--volumes-only','--theme-maker-only','--navigation-only','--organizer-only','--ipc-only','--parse-only'].filter(flag=>process.argv.includes(flag))], { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let output = '';
 child.stdout.on('data', (chunk) => { output += chunk; process.stdout.write(chunk); });
 child.stderr.on('data', (chunk) => process.stderr.write(chunk));

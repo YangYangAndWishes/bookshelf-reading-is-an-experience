@@ -22,7 +22,8 @@ export async function runDecorationEditorUiRegressions(win) {
       };
       window.__decorationEditorTest={original:await api.restore(),preferences:(await api.themeState()).preferences};
       const saved=window.__decorationEditorTest;
-      const theme=await api.themeSave({name:'装饰物编辑回归',decorations:{D01:{visual:'pothos',span:1}},typography:{family:'serif',fontData,fontName:'Liberation Sans'}},true);saved.themeId=theme.id;
+      const picture=document.createElement('canvas');picture.width=100;picture.height=300;picture.getContext('2d').fillRect(0,0,100,300);
+      const theme=await api.themeSave({name:'装饰物编辑回归',foreground:[{image:picture.toDataURL(),x:98,y:100,width:20}],decorations:{D01:{image:picture.toDataURL(),span:1}},typography:{family:'serif',fontData,fontName:'Liberation Sans'}},true);saved.themeId=theme.id;
       await api.themePreferences({activeId:theme.id,showForeground:true});await dev.themeEditor.reload();
       await dev.themeEditor.open('decorations');
       assert(!document.querySelector('[aria-label="跨层层数"]') && document.querySelector('[aria-label="绘制书脊于"]').options.length===2,'single-row settings not collapsed');

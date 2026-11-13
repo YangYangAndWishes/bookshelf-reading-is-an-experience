@@ -51,7 +51,7 @@ test('native build preserves layout, full animation frames and stable import; re
 }));
 test('source mistakes fail before implicit native fallback or clamping',()=>withWorkspace(async work=>{
   const {source,path}=await fixture(work);
-  const mutations=[s=>s.spines.pop(),s=>s.shelf.widthScale=2.01,s=>s.foreground[0].width=101,s=>s.decorations[0].direction='reverse',s=>s.spines[0].file='../escape.png',s=>s.spines[0].file='missing.png',s=>s.crossLayer[0].crossLayerEnabled=false,s=>s.d00={color:'#ffffff'},s=>s.decorations[0].animation.frames[0].file='second.png',s=>s.shelf.safeInsets.left=36];
+  const mutations=[s=>s.spines.pop(),s=>s.shelf.widthScale=2.01,s=>s.foreground[0].width=101,s=>s.decorations[0].direction='reverse',s=>s.spines[0].file='../escape.png',s=>s.spines[0].file='missing.png',s=>s.crossLayer[0].crossLayerEnabled=false,s=>s.d00={color:'#ffffff'},s=>s.decorations[0].animation.frames[0].file='second.png',s=>s.shelf.safeInsets.left=36,s=>s.decorations[0].visual='pothos',s=>s.foreground[0].visual='chair-cat'];
   for(const mutate of mutations){const s=structuredClone(source);mutate(s);await writeFile(path,JSON.stringify(s));await assert.rejects(prepareSource(path));}
   await assert.rejects(access(join(work,'theme.zip')));
 }));

@@ -133,7 +133,7 @@ test('backup write is part of the theme commit and missing-config deletion still
 }));
 
 for(const active of [true,false])test(`corrupt applied snapshot restores its own version, active=${active}`,()=>fixture(async root=>{
-  const store=new ThemeStore(join(root,'themes'));const theme=await store.save({name:'Applied recovery',background:{color:'#123456'}},true);
+  const store=new ThemeStore(join(root,'themes'));const theme=await store.save({name:'Applied recovery',crossLayer:{X01:{span:2}},background:{color:'#123456'}},true);
   if(active)await store.setPreferences({activeId:theme.id});
   const applied=await readFile(store.appliedPath(theme.id));
   theme.background.color='#abcdef';theme.crossLayer.X01.span=3;await store.save(theme);
@@ -187,4 +187,25 @@ test('restoration validates scene before changing saved or applied files',()=>fi
   await writeFile(store.appliedPath(theme.id),'broken');
   await assert.rejects(store.restore(theme.id,()=>{throw Error('scene invalid');}),/scene invalid/);
   assert.equal(await readFile(store.appliedPath(theme.id),'utf8'),'broken');
+}));
+
+test('retiring examples migrates both revisions and backups atomically, preserving personal images',()=>fixture(async root=>{
+  const store=new ThemeStore(join(root,'themes')),canvas=createCanvas(8,16);canvas.getContext('2d').fillRect(1,1,6,15);
+  const theme=await store.save({name:'Legacy examples',foreground:[{image:canvas.toDataURL()}]},true);
+  const files=[join(store.directory(theme.id),'theme.json'),store.backupPath(theme.id),store.appliedPath(theme.id),store.appliedBackupPath(theme.id)],before=[];
+  for(const file of files){
+    const raw=JSON.parse(await readFile(file,'utf8'));raw.crossLayer.X01={visual:'pothos',span:2};raw.decorations.D01={visual:'chair-cat',span:1};
+    raw.foreground[0].visual='chair-cat';raw.foreground.push({visual:'chair-cat'});
+    const bytes=JSON.stringify(raw);await writeFile(file,bytes);before.push(bytes);
+  }
+  const tx=createLibraryTransactions({root:()=>root,capture:()=>({}),install:()=>{}});
+  await assert.rejects(tx.run(async()=>{await store.removeExampleResources();throw Error('rollback cleanup');}),/rollback cleanup/);
+  for(let i=0;i<files.length;i++)assert.equal(await readFile(files[i],'utf8'),before[i]);
+  const removed=await tx.run(()=>store.removeExampleResources());assert.deepEqual(removed[theme.id],['D01','X01']);
+  const after=[];
+  for(const file of files){const bytes=await readFile(file,'utf8'),raw=JSON.parse(bytes);after.push(bytes);assert(!bytes.includes('chair-cat'));assert(!bytes.includes('pothos'));assert.equal(raw.foreground.length,1);assert.ok(raw.foreground[0].asset);assert.equal(raw.crossLayer.X01.enabled,false);}
+  await tx.run(()=>store.removeExampleResources());for(let i=0;i<files.length;i++)assert.equal(await readFile(files[i],'utf8'),after[i]);
+  const empty=await store.save({name:'Old imported examples',crossLayer:{X01:{visual:'pothos'}},foreground:[{visual:'chair-cat'}]},true);
+  assert.equal(empty.foreground.length,0);assert.ok(Object.values(empty.crossLayer).every(r=>r.enabled===false));
+  const simple=await store.view('simple');assert.equal(simple.foreground.length,0);assert.ok(Object.values(simple.decorations).every(r=>r.enabled===false));assert.ok(Object.values(simple.crossLayer).every(r=>r.enabled===false));
 }));
