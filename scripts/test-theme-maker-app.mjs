@@ -92,12 +92,14 @@ try{
   await node(join(kit,'tools/check-environment.mjs'),[],{ok:false});
   assert.equal((await node(join(kit,'tools/check-environment.mjs'),['--app',appIndex<0?root:executable])).passed,true);
   const leftovers=(await readdir(work)).filter(name=>name.startsWith('bookshelf-theme-cli-')||name.startsWith('bookshelf-theme-maker-'));
-  // Windows Chromium can retain its empty profile/Local State until shutdown.
+  // Chromium can retain Local State and its shader disk cache at shutdown.
   // Theme workspaces must be gone; no user-library files may appear there.
+  const runtimeProfileEntry=file=>/^(?:Local State|GrShaderCache(?:\/(?:index|data_[0-3]))?)$/.test(file.replaceAll('\\','/'));
+  for(const file of ['bookshelf-shelf.json','themes/theme.json','spine/image.png','GrShaderCache/bookshelf-shelf.json','other/Local State'])assert.equal(runtimeProfileEntry(file),false,'Business or unknown files must not pass the CLI isolation check');
   for(const name of leftovers){
     assert.ok(name.startsWith('bookshelf-theme-cli-'),'Theme workspace was not cleaned');
     const retained=await readdir(join(work,name),{recursive:true});
-    assert.ok(retained.every(file=>file==='Local State'),'Unexpected data in isolated CLI profile: '+JSON.stringify({name,retained}));
+    assert.ok(retained.every(runtimeProfileEntry),'Unexpected data in isolated CLI profile: '+JSON.stringify({name,retained}));
   }
   console.log('THEME_MAKER_APP_OK: native build, validation, export without installation, collision safety, compatibility and isolated data');
 }finally{
