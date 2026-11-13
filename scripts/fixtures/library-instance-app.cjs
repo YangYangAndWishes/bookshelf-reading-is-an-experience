@@ -39,7 +39,14 @@ app.on('browser-window-created',(_event,win)=>{
   report({event:'window-created'});
   win.webContents.on('did-finish-load',async()=>{
     if(win.webContents.getURL()!==page)return;
-    try{await win.webContents.executeJavaScript('window.__bookshelfDev.startupReady');report({event:'ready'});}catch(error){report({event:'fixture-error',error:error.message});}
+    try{await win.webContents.executeJavaScript(`(async()=>{
+      const started=performance.now();
+      while(!window.__bookshelfDev?.startupReady){
+        if(performance.now()-started>10000)throw Error('Instance fixture: development startup bridge was not installed');
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      await window.__bookshelfDev.startupReady;
+    })()`);report({event:'ready'});}catch(error){report({event:'fixture-error',error:error.message});}
   });
 });
 app.on('second-instance',()=>report({event:'second-instance'}));

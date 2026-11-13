@@ -35,7 +35,14 @@ fs.rm=async(file,options)=>{await before(file);const result=await remove(file,op
 syncBuiltinESMExports();
 app.on('browser-window-created',(_event,win)=>win.webContents.on('did-finish-load',async()=>{
   if(win!==main())return;
-  try{await win.webContents.executeJavaScript('window.__bookshelfDev.startupReady');report({event:'ready'});}catch(error){report({event:'fixture-error',error:error.message});}
+  try{await win.webContents.executeJavaScript(`(async()=>{
+    const started=performance.now();
+    while(!window.__bookshelfDev?.startupReady){
+      if(performance.now()-started>10000)throw Error('Transaction fixture: development startup bridge was not installed');
+      await new Promise(resolve=>setTimeout(resolve,25));
+    }
+    await window.__bookshelfDev.startupReady;
+  })()`);report({event:'ready'});}catch(error){report({event:'fixture-error',error:error.message});}
 }));
 process.on('message',async message=>{
   try {
