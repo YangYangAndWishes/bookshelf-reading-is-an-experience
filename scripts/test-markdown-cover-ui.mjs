@@ -56,11 +56,16 @@ try {
   await js(`window.__measureSpine=${measureSpineWidth.toString()};window.__probeSpine=[...document.querySelectorAll('#shelves .spine')].find(el=>el.dataset.spineId===${id});window.__probeSpine.scrollIntoView({block:'center'});true`);
   await actor.call('input',{input:{type:'mouseMove',x:2,y:2}});
   await js('new Promise(r=>setTimeout(r,250))');
-  const before=await js('window.__measureSpine(window.__probeSpine)');
+  const before=await js('({...window.__measureSpine(window.__probeSpine),visualHeight:window.__probeSpine.getBoundingClientRect().height})');
   const point=await js('(()=>{const b=window.__probeSpine.getBoundingClientRect();return {x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}})()');
   await actor.call('input',{input:{type:'mouseMove',...point}});await js('new Promise(r=>setTimeout(r,250))');
   const hover=await js('window.__measureSpine(window.__probeSpine)');
-  assert.equal(hover.hovered,true);assert.ok(Math.abs(hover.width-before.width)<.1);assert.ok(hover.visualWidth-before.visualWidth>5);
+  assert.equal(hover.hovered,true);assert.ok(Math.abs(hover.width-before.width)<.1);
+  // Rotation's bounding-box growth scales with the rendered shelf. A fixed
+  // five-pixel threshold rejects correct behavior on smaller CI displays.
+  const expectedVisual=await js(`(()=>{const m=new DOMMatrix(${JSON.stringify(hover.transform)});return Math.abs(m.a)*${before.visualWidth}+Math.abs(m.c)*${before.visualHeight};})()`);
+  assert.ok(expectedVisual>before.visualWidth,'Hover must visibly rotate the spine');
+  assert.ok(Math.abs(hover.visualWidth-expectedVisual)<1,JSON.stringify({before,hover,expectedVisual}));
   const shrunk=await js('(()=>{const el=window.__probeSpine,original=el.style.width;el.style.width=(parseFloat(getComputedStyle(el).width)*.8)+"px";const result=window.__measureSpine(el);el.style.width=original;return result;})()');
   assert.ok(before.width-shrunk.width>before.width*.15);
   console.log('SPINE_WIDTH_HOVER_PROBE',JSON.stringify({before,hover,shrunk}));
