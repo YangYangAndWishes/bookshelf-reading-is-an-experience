@@ -99,8 +99,15 @@ try{
   const leftovers=(await readdir(work)).filter(name=>name.startsWith('bookshelf-theme-cli-')||name.startsWith('bookshelf-theme-maker-'));
   // Chromium can retain Local State and its shader disk cache at shutdown.
   // Theme workspaces must be gone; no user-library files may appear there.
-  const runtimeProfileEntry=file=>/^(?:Local State|GrShaderCache(?:\/(?:index|data_[0-3]))?)$/.test(file.replaceAll('\\','/'));
-  for(const file of ['bookshelf-shelf.json','themes/theme.json','spine/image.png','GrShaderCache/bookshelf-shelf.json','other/Local State'])assert.equal(runtimeProfileEntry(file),false,'Business or unknown files must not pass the CLI isolation check');
+  const shaderCache=/^(?:GrShaderCache|ShaderCache)(?:\/(?:index|data_[0-3]))?$/;
+  const graphiteCache=/^GPUPersistentCache(?:\/DawnGraphiteCache(?:\/[A-Z2-7]{32}(?:\/(?:cache\.db(?:-wal)?|cache\.journal))?)?)?$/;
+  function runtimeProfileEntry(file){
+    const path=file.replaceAll('\\','/');
+    return path==='Local State'||shaderCache.test(path)||graphiteCache.test(path);
+  }
+  const graphiteDir='GPUPersistentCache/DawnGraphiteCache/4W3ZQHJBCX2Q64K2BK6LMR5E5ZRMOQ46';
+  for(const file of ['ShaderCache/data_3',graphiteDir+'/cache.db-wal'])assert.ok(runtimeProfileEntry(file));
+  for(const file of ['bookshelf-shelf.json','themes/theme.json','spine/image.png','GrShaderCache/bookshelf-shelf.json','other/Local State','ShaderCache/theme.json',graphiteDir+'/bookshelf-shelf.json','GPUPersistentCache/unknown/cache.db'])assert.equal(runtimeProfileEntry(file),false,'Business or unknown files must not pass the CLI isolation check');
   for(const name of leftovers){
     assert.ok(name.startsWith('bookshelf-theme-cli-'),'Theme workspace was not cleaned');
     const retained=await readdir(join(work,name),{recursive:true});
