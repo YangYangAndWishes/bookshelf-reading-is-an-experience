@@ -1682,7 +1682,7 @@ get updateShelfStage(){return updateShelfStage;}
       if (event.button!==0||sceneDrag) return;
       event.stopPropagation(); suppressClick=false;object.focus({preventScroll:true});
       const box=object.getBoundingClientRect();
-      const grab=decorationGrab(rows.get(item.layerId),event.clientX,item.x,(event.clientX-box.left)/scale-(item.display?.frame.left??0));
+      const grab=decorationGrab(rows.get(item.layerId),event.clientX,item.x);
       sceneDrag={object,pointer:event.pointerId,x:event.clientX,y:event.clientY,grab,offsetY:event.clientY-box.top,moved:false,plate};
       object.setPointerCapture(event.pointerId);
     };
@@ -2314,8 +2314,10 @@ get updateShelfStage(){return updateShelfStage;}
     return (clientX-rect.left-rect.width/2)/displayLayout.scale+SCENE_WIDTH/2;
   }
   function decorationGrab(row,clientX,accurateX,grabbedX) {
-    // On the source row, subtracting this offset adds just the pointer's travel to accurateX.
-    return {layerId:row.dataset.layerId,sourceOffset:logicalDropX(row,clientX)-accurateX,grabbedX,lastClientX:clientX,direction:0};
+    const sourceOffset=logicalDropX(row,clientX)-accurateX;
+    // Scene items have a saved logical origin on every row. Only ordinary
+    // spines supply a distinct visual grab offset when leaving their flow.
+    return {layerId:row.dataset.layerId,sourceOffset,grabbedX:grabbedX??sourceOffset,lastClientX:clientX,direction:0};
   }
   function dropCoordinates(row,clientX,grab) {
     const pointer=logicalDropX(row,clientX),x=clamp(pointer,0,SCENE_WIDTH);

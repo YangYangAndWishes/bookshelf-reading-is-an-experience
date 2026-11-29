@@ -107,7 +107,7 @@ export async function verifyLastRowDecoration({launch,root,snapshot}){
     const [item]=shelf.scene.items;assert.equal(shelf.scene.items.length,1);
     assert.equal(item.layerId,original.layers[1].id);assert.equal(item.span,2);
     assert.deepEqual(item.coreLayers,[1,2]);assert.equal(item.display.frame.width,102);
-    assert.ok(Math.abs(item.x-212)<.001);return item.x;
+    assert.ok(Math.abs(item.x-212)<.001,`Expected left edge 212; measured ${item.x}`);return item.x;
   }
   async function checkRestart(dir){
     const saved=await state(),x=placement(saved);await quit();
