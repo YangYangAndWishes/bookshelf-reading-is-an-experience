@@ -15,3 +15,5 @@ npm run test:reader-ui
 `renderer/pdf/entry.js` 是 PDF bundle 入口；`pdf-lib.js` 由根项目锁定的 PDF 依赖生成，生成物由 `check:generated` 检查。`integration/source-manifest.json` 保留接入时的基准摘要，`rendering-patch.mjs` 明确应用宿主所需的修改；基准中的旧 PDF 摘要不作为当前依赖版本，实际版本由根目录锁文件与生成物检查确定。
 
 宿主只通过 `integration/reader-module.mjs` 加载本模块。目录内保留实际使用的阅读器源码、集成层及生成物，不含旧独立应用的启动器、安装配置、重复编辑器或私人数据。
+
+阅读器构建通过 [build-pdf.mjs](../../scripts/build-pdf.mjs) 将[旧字体字形转换](../../scripts/pdf-legacy-glyphs.mjs)接入固定版本 PDF.js 的绘制和提取入口。修改后运行 `npm run build:pdf`、`npm run test:pdf-encoding` 和 `npm run check:generated`。原页只绘制一次，选择与高亮复用透明文字层。

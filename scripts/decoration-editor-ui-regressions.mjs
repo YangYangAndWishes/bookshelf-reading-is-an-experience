@@ -80,11 +80,12 @@ export async function runDecorationEditorUiRegressions(win) {
       $('theme-save').click();await settle();$('theme-use').click();await settle();
       $('theme-close').click();await sleep(20);assert($('theme-overlay').classList.contains('hidden'),'saved theme close prompted after section '+document.querySelector('#theme-tabs .active')?.textContent);
       dev.applyShelf(await api.setScene({items:[{id:'edit-one',styleId:'D01',layerId:saved.original.layers[0].id,span:2,width:230,x:150},{id:'edit-two',styleId:'D01',layerId:saved.original.layers[0].id,span:2,width:230,x:800}]}));
-      const geometry=JSON.stringify(dev.getScene());
+      const canonical=v=>v&&typeof v==='object'?(Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))):v;
+      const geometry=JSON.stringify(canonical(dev.getScene()));
       await dev.themeEditor.open('decorations');
       await cropLeft($('theme-fields'),15);
       $('theme-save').click();await settle();$('theme-use').click();await settle();
-      assert(JSON.stringify(dev.getScene())===geometry,'theme default edit changed placed geometry');
+      assert(JSON.stringify(canonical(dev.getScene()))===geometry,'theme default edit changed placed geometry');
       assert(!document.querySelector('[data-object-id="edit-one"] svg').dataset.edited,'theme crop changed existing instance');
       $('theme-close').click();await sleep(20);assert($('theme-overlay').classList.contains('hidden'),'saved theme close prompted after section '+document.querySelector('#theme-tabs .active')?.textContent);
       const fontElement=document.querySelector('.decorative-spine .spine-title');
@@ -132,7 +133,7 @@ export async function runDecorationEditorUiRegressions(win) {
       assert(changed[0].width===184 && changed[0].x===190 && Math.abs(changed[0].artwork.left-8)<.01,'instance crop/size/move not persisted');
       assert(changed[0].useBuiltinInteraction===true&&changed[0].interaction==='bounce'&&document.querySelector('[data-object-id="edit-one"] svg').dataset.interaction==='bounce','instance motion not persisted or rendered');
       assert(changed[1].interaction===undefined&&(await api.themeView(theme.id)).decorations.D01.interaction!=='bounce','instance motion changed theme or neighbor');
-      assert(changed[1].width===230 && !changed[1].artwork,'neighbor was edited');
+      assert(changed[1].width===230 && changed[1].artwork.left===0,'neighbor was edited');
       assert(Math.abs((await api.themeView(theme.id)).decorations.D01.artwork.left-15)<.01,'instance edit modified theme');
       saved.beforeDrag=JSON.stringify((await api.restore()).scene);
       // Existing ordinary decorations can enter the same editor, including D00.

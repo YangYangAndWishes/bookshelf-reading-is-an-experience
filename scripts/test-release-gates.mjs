@@ -71,6 +71,10 @@ test('actual ASAR audit detects stale source, missing runtime and a shipped test
       for(const file of ['package.json',...Object.keys(reference.files)])await copy(join(projectRoot,record.location,file),join(app,record.location,file));
     }
     await build();const report=await auditPayload(resources);assert.equal(report.dependencies.length,closure.length);
+    const debugMap='node_modules/pdfjs-dist/build/pdf.mjs.map';
+    await copy(join(projectRoot,debugMap),join(app,debugMap));
+    await build();await assert.rejects(auditPayload(resources),/PDF\.js debug source maps/);
+    await rm(join(app,debugMap));await build();
     await rm(join(resources,'legal','LICENSE'));await assert.rejects(auditPayload(resources),/Unexpected external resource files/,'Missing shipped legal notice must fail');
     await copy(join(projectRoot,'legal','LICENSE'),join(resources,'legal','LICENSE'));
     await writeFile(join(resources,'legal','LICENSE'),'truncated');await assert.rejects(auditPayload(resources),/External resource mismatch/,'Changed shipped legal notice must fail');

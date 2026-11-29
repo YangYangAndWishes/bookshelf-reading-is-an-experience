@@ -34,11 +34,38 @@ test('v2 requires semantic inventory, unique decoration images and 16 bound titl
  source.decorations[0]={file:'first.png',span:2};source.crossLayer[0]={file:'second.png',span:1};
  source.metadata={decorationInventory:[{slot:'D01',name:'高摆件',kind:'standing',reason:'底座可摆放'},{slot:'X01',name:'短挂件',kind:'hanging',reason:'顶部悬挂'}]};
  await writeFile(path,JSON.stringify(source));const prepared=await prepareSource(path);
+ assert.ok(prepared.warnings.some(w=>w.label==='X01'&&w.message.includes('hanging')));
  assert.equal(prepared.native.decorations.D02.enabled,false);assert.equal(prepared.native.spines.B36.placeholderTitle,'测试书名35');
  const report=await buildTheme(path,join(work,'v2.zip'));assert(report.passed);assert.equal(report.enabledSlots.decorations.length,36);assert.equal(report.enabledSlots.crossLayer.length,12);
  for(const mutate of [s=>s.spines.forEach(r=>r.placeholderTitle='同名'),s=>delete s.spines[0].placeholderTitle,s=>s.metadata.decorationInventory[0].kind='hanging',s=>s.crossLayer[0].file='first.png',s=>s.decorations[1]={file:'first.png'}]){
   const copy=structuredClone(source);mutate(copy);await writeFile(path,JSON.stringify(copy));await assert.rejects(prepareSource(path));
  }
+}));
+test('visible mount descriptions follow suspension rather than slot prefix or span',()=>withWorkspace(async work=>{
+  const {source,path}=await fixture(work);
+  source.authoringVersion=2;
+  source.spines.forEach((r,i)=>r.placeholderTitle='测试书名'+i);
+  source.decorations=Array.from({length:36},()=>({enabled:false}));
+  source.crossLayer=Array.from({length:12},()=>({enabled:false}));
+  const inventory=source.metadata={decorationInventory:[]};
+  for(const [category,slot,span] of [['decorations','D01',1],['crossLayer','X01',1],['crossLayer','X01',2]]){
+    const item={slot,name:'挂件',kind:'suspended',reason:'重量由顶部挂钩承受'};
+    source[category][0]={file:'first.png',span};
+    inventory.decorationInventory=[item];
+    await writeFile(path,JSON.stringify(source));
+    await assert.rejects(prepareSource(path),new RegExp(slot+'.*mountPoint'));
+    item.mountPoint='顶部短链连到固定钩';
+    await writeFile(path,JSON.stringify(source));
+    const result=await prepareSource(path);
+    assert.deepEqual(result.suspensionReview,[{slot,name:item.name,mountPoint:item.mountPoint}]);
+    assert.ok(!('mountPoint' in result.native[category][slot]));
+    source[category][0]={enabled:false};
+  }
+  source.crossLayer[0]={file:'first.png'};
+  inventory.decorationInventory=[{slot:'X01',kind:'draping',name:'层板垂布',reason:'布搭在板上，边缘垂落'}];
+  await writeFile(path,JSON.stringify(source));
+  const report=await buildTheme(path,join(work,'drape.zip'));
+  assert.deepEqual(report.suspensionReview,[]);
 }));
 test('native build preserves layout, full animation frames and stable import; refuses overwrite',()=>withWorkspace(async work=>{
   const {path}=await fixture(work),out=join(work,'theme.zip'),report=await buildTheme(path,out,join(work,'report.json'));

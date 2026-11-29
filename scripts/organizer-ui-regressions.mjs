@@ -24,7 +24,7 @@ export async function runOrganizerUiRegressions(win) {
     const drag=(from,to,x,y)=>{
       assert(from&&to,'missing drag endpoint');const transfer=new DataTransfer();
       from.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:transfer}));
-      const box=to.getBoundingClientRect(),init={bubbles:true,cancelable:true,dataTransfer:transfer,clientX:x??box.left+box.width/2,clientY:y??box.top+box.height/2};
+      const box=to.getBoundingClientRect(),init={bubbles:true,cancelable:true,dataTransfer:transfer,clientX:typeof x==='function'?x(box):x??box.left+box.width/2,clientY:y??box.top+box.height/2};
       to.dispatchEvent(new DragEvent('dragover',init));to.dispatchEvent(new DragEvent('drop',init));
       from.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:transfer}));
     };
@@ -66,7 +66,7 @@ export async function runOrganizerUiRegressions(win) {
     const imageURL=dev.getBooks().find(book=>book.id===b).spineDataUrl;
     const imageBytes=async url=>Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer())).join(',');
     assert(slot(b).querySelector('.spine').style.backgroundImage.includes(imageURL)&&await imageBytes(imageURL)===await imageBytes(canvas.toDataURL()),'personal image missing');
-    const target=source(c),rect=target.getBoundingClientRect();drag(slot(b),target,rect.left+1,rect.top+20);await wait(()=>!slot(b)&&source(b));
+    const target=source(c),rect=target.getBoundingClientRect();drag(slot(b),target,box=>box.left+1,rect.top+20);await wait(()=>!slot(b)&&source(b));
     const moved=(await api.restore()).books.find(book=>book.id===b);assert(moved.layer===destination&&!moved.organizerOrder,'drop did not release pending state');unchanged(moved,original.books.find(book=>book.id===b));
     const order=dev.getBooks().filter(book=>book.layer===destination).map(book=>book.id);assert(order.indexOf(b)+1===order.indexOf(c),'target insertion ignored');assert(slot(a)&&!source(a),'moving one released another pending book');
     drag(source(c),bar);await wait(()=>slot(c)&&!source(c));drag(slot(c),document.body,1,1);assert(!$('confirm-overlay').classList.contains('hidden'),'outside drop did not ask to take off');$('btn-confirm-cancel').click();await frame();assert(slot(c)&&!source(c),'cancel lost pending book');

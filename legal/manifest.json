@@ -182,7 +182,7 @@
         "embedded/react-18.3.1/LICENSE"
       ],
       "bundleHashes": {
-        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "eae0acee38a7f7c10d79e0f303c92001477b0485962b2ffff22d9526ede0f69d"
       },
       "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
     },
@@ -196,7 +196,7 @@
         "embedded/react-dom-18.3.1/LICENSE"
       ],
       "bundleHashes": {
-        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "eae0acee38a7f7c10d79e0f303c92001477b0485962b2ffff22d9526ede0f69d"
       },
       "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
     },
@@ -210,7 +210,7 @@
         "embedded/scheduler-0.23.2/LICENSE"
       ],
       "bundleHashes": {
-        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "432d0b573e5d956895d085550780d7763652036f6a9af979d9683c02bff9ef0c"
+        "modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js": "eae0acee38a7f7c10d79e0f303c92001477b0485962b2ffff22d9526ede0f69d"
       },
       "versionEvidence": "Locked modules/bookspine-maker/package-lock.json and verified source rebuild; React/React DOM/Scheduler production notices retained."
     }
@@ -413,8 +413,8 @@
     "THIRD_PARTY_NOTICES.md": {
       "file": "THIRD_PARTY_NOTICES.md",
       "offset": 0,
-      "bytes": 4593,
-      "sha256": "170510df03dfbe97293db8fa78f3649076c70892a4d5579bfb585e252a032536"
+      "bytes": 4568,
+      "sha256": "78c71eacd71d4b1aa87d975b640ec574ec5cf0909788f1352eb18fa3ce828038"
     },
     "embedded/react-18.3.1/LICENSE": {
       "file": "notices/javascript.txt",
@@ -1705,7 +1705,7 @@
     "reference/native-evidence.json": "b96aa8526e7b972cce7fefdf9ac851972f9114c1b6f77db11f1df3b112ba253e",
     "reference/native-extra.json": "3b03d3e21971d7dfdd86fd5accff6e24783a3b3715c0bd613692d21e73741c99",
     "reference/native-review.json": "5fdc5a98db3ac9eb40003690f7d105c861d3ceb58cd66f19cae943b6a3f716e8",
-    "THIRD_PARTY_NOTICES.md": "170510df03dfbe97293db8fa78f3649076c70892a4d5579bfb585e252a032536",
+    "THIRD_PARTY_NOTICES.md": "78c71eacd71d4b1aa87d975b640ec574ec5cf0909788f1352eb18fa3ce828038",
     "notices/javascript.txt": "50eaca8a50f75a06ac176e88355688d7ce8bc49dc7885bd721d55eebaf92f46d",
     "notices/runtime.txt": "d74deb5b84985257638f213e937e83c55025c41f3125c631c54ce45e3132e648",
     "notices/rust-crates.txt": "23b7852adde3cd07c5c88b1a7b15fc8ee310a94ecb0834cad7a8b76fe4927bed",

@@ -1,3 +1,4 @@
+import {sceneForStorage} from '../renderer/js/scene-model.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
@@ -72,9 +73,10 @@ try {
   const expected=await layout();assert.equal(expected.decorations.length,1);assert.equal(expected.scene.items.length,1);
   const restart=async()=>{await actor.call('quit').catch(()=>{});assert.equal(await bounded(actor.exit,'layout restart'),0);actor=launch();await actor.wait('ready');};
   await restart();assert.deepEqual(await layout(),expected);
+  const savedPlacement=value=>({scene:sceneForStorage(value.scene),decorations:value.decorations.map(({decorationBounds,...book})=>book)});
   await js("window.bookshelf.themePreferences({activeId:'simple'})");
-  await restart();assert.deepEqual(await layout(),expected);
-  await restart();assert.deepEqual(await layout(),expected);
+  await restart();assert.deepEqual(savedPlacement(await layout()),savedPlacement(expected));
+  await restart();assert.deepEqual(savedPlacement(await layout()),savedPlacement(expected));
   await js(`window.bookshelf.themePreferences({activeId:${JSON.stringify(own)}})`);
   await js('window.__bookshelfDev.themeEditor.reload()');
   assert.deepEqual(await layout(),expected);

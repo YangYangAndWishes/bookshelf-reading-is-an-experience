@@ -1,18 +1,22 @@
+import {resizeCoreLayers,coreLayers} from './scene-model.mjs';
+import {decorationFootprint,decorationDisplayBoxes} from './decoration-footprint.mjs';
 import {placeholderBook} from './placeholder-spines.mjs';
-import { mountArtworkControls, mountBackgroundLayerSelect, mountRenderTitles } from './decoration-edit.mjs';
-import { decorationBackgroundLayers, setDecorationBackgroundLayers, backgroundSpinePlan } from './decoration-background.mjs';
+import { mountArtworkControls, mountCoreLayers, mountBackgroundLayerSelect, mountRenderTitles } from './decoration-edit.mjs';
+import { selectedBackgroundLayers, decorationBackgroundLayers, setDecorationBackgroundLayers, backgroundSpinePlan,sceneBackgroundWidths,sceneBackgroundHeight } from './decoration-background.mjs';
 import { themeFont } from './theme-font.mjs';
 import { readThemeImage } from './theme-upload.mjs';
-import {themeImageCategory} from './theme-resource-limits.mjs';
+import {THEME_RESOURCE_POLICY, themeImageCategory} from './theme-resource-limits.mjs';
+import {SPINE_METRICS} from './spine-metrics.mjs';
 import { decorationGeometry } from './scene-model.mjs';
-import { themeObjectArt, fitCrossArtwork, updateArtwork } from './scene-art.mjs';
-import { SIMPLE_THEME, slotIds, fillDecorationSlots } from './theme-model.mjs';
+import { themeObjectArt, fitCrossArtwork, updateArtwork, clipShelfArtwork, displayShelfFrame, defaultDecorationRows } from './scene-art.mjs';
+import { SIMPLE_THEME, slotIds, fillDecorationSlots, resolveCrossSize } from './theme-model.mjs';
 import { normalizeShelfView, shelfView, foregroundStage, foregroundRect, SHELF_CANVAS_WIDTH } from './shelf-view.mjs';
 import { mountPlacedDecorations } from './placed-decorations.mjs';
 import { foregroundRatio } from './foreground-editor.mjs';
 
 const $ = id => document.getElementById(id);
 const copy = value => structuredClone(value);
+const toMiB = bytes => bytes / (1024 * 1024);
 export function paintResource(el, resource = {}) {
   el.style.backgroundColor = resource.color || 'transparent';
   el.style.backgroundImage = resource.image ? `url("${resource.image}")` : 'none';
@@ -29,7 +33,8 @@ function paintPreviewResource(el, resource={}) {
 }
 
 export function mountThemeEditor(api, onChange, toast, shelf = {}) {
-  let appliedBaseline,savedBaseline,savedForeground=new WeakMap();
+  let savedBaseline,savedForeground=new WeakMap();
+  let decorationLayerId;
   let draftBaseline='',namesControl;
   let state, draft, section = 'spines', selected = 'B01', busy = false, deleteArmed = false;
   const overlay = document.createElement('div');
@@ -45,18 +50,18 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
         <thead><tr><th scope="col">素材</th><th scope="col">准备数量</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr><th scope="row">书脊</th><td>0–36 张</td><td>对应 B01–B36，可为各样式绑定默认假书脊书名。建议准备窄、中、宽等不同宽高比，便于自动匹配。</td></tr>
-          <tr><th scope="row">层板摆件</th><td>0–36 张</td><td>D01–D36 用于放置在层板上的物体；未使用槽位可停用并隐藏，不必重复填满。D00 保持透明，可添加假书脊背景。</td></tr>
+          <tr><th scope="row">层板摆件</th><td>0–36 张</td><td>D01–D36 对应层板摆件。数量是需准备的独立图片数。只要 D 类有可用样式，空槽会循环复用同类样式；各槽可独立更换。D00 保持透明，可添加假书脊背景。</td></tr>
           <tr><th scope="row">书架</th><td>0–1 张</td><td>用于书架层板，适合横向纹理；未设置时使用简洁主题。</td></tr>
           <tr><th scope="row">背景</th><td>0–1 张</td><td>用于书架背后的背景；未设置时使用简洁主题，也可在编辑器中移除图片、设置底色。</td></tr>
-          <tr><th scope="row">悬挂或垂落物</th><td>0–12 张</td><td>X01–X12 用于悬挂或具有垂落部分的物体。D/X 均可独立选择占用层数与动效；假书脊默认使用对应 B 样式书名，单击可调整样式。</td></tr>
+          <tr><th scope="row">悬挂或垂落物</th><td>0–12 张</td><td>X01–X12 对应悬挂或垂落物。只要 X 类有可用样式，空槽会循环复用 X 类样式；各槽可独立更换。D、X 分别补齐，没有可用样式的类别保持为空。</td></tr>
           <tr><th scope="row">前景物体</th><td>按需准备</td><td>总数受主题包体积和配置预算约束。结构景片最多四片，上下左右各一整片；物体景片须为具体物体，不能包含真实书架、书脊或架上装饰物。支持透明图片、大小、透明度和单击动画；位置固定，不随滚动移动，可选窗口或书架零滚动参照。</td></tr>
           <tr><th scope="row">标牌</th><td>0–1 张</td><td>用于书架名称标牌；未设置时使用简洁主题。文字样式在编辑器中设置，也可导入 TTF、OTF 或 WOFF2 字体。</td></tr>
         </tbody>
       </table></div>
-      <p><strong>图片要求：</strong>支持 PNG、JPEG、WebP、GIF，每张不超过 24 MB、4000 万像素；装饰物和前景支持 GIF 单击播放（最多 240 帧、60 秒），其他分类使用首帧。透明素材推荐 PNG，书脊图片尽量裁去多余的透明边缘。应用只保存处理后的 PNG 或 PNG 动画帧及时间信息，不保留上传原图。</p>
+      <p><strong>图片要求：</strong>支持 PNG、JPEG、WebP、GIF，每张文件不超过 ${toMiB(THEME_RESOURCE_POLICY.maxImageBytes)} MiB，原图不超过 ${THEME_RESOURCE_POLICY.maxSourcePixels / 10000} 万像素，输出尺寸按分类限制；装饰物和前景支持 GIF 单击播放（最多 ${THEME_RESOURCE_POLICY.animation.maxFrames} 帧、${THEME_RESOURCE_POLICY.animation.maxDuration / 1000} 秒），其他分类使用首帧。透明素材推荐 PNG，书脊图片尽量裁去多余的透明边缘。应用只保存处理后的 PNG 或 PNG 动画帧及时间信息，不保留上传原图。</p>
       <details><summary>导出的 ZIP 内包含哪些文件？</summary>
         <ul><li><code>theme.json</code>：必需，由应用生成，包含主题名称、样式代号和资源配置。</li><li><code>64 位哈希文件名.png</code>：主题实际使用的图片，由应用自动命名；纯色样式无需图片文件。</li></ul>
-        <p>导入的字体也会以哈希文件名存入主题包。这些文件都位于 ZIP 根目录，不要再套一层文件夹，也不要改动图片文件名或删除配置引用的图片。导入的 ZIP 不能超过 80 MB。</p>
+        <p>导入的字体也会以哈希文件名存入主题包。这些文件都位于 ZIP 根目录，不要再套一层文件夹，也不要改动图片文件名或删除配置引用的图片。导入的 ZIP 不能超过 ${toMiB(THEME_RESOURCE_POLICY.archive.maxBytes)} MiB。</p>
         <p>请使用本应用的“导出”功能生成主题包；只把原始图片压缩成 ZIP 无法直接导入。为某一本书单独上传的书脊图片不属于主题包。</p>
       </details>
     </section>
@@ -69,7 +74,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       <aside><div id="theme-preview" class="theme-preview"></div><div id="theme-placement" class="theme-placement"></div><p id="theme-preview-hint" class="muted">预览当前主题效果。装饰物默认位置与大小用于新放入的物体。</p></aside></div>
     <div class="theme-panel-footer">
     <p id="theme-error" role="status"></p>
-    <div class="settings-actions"><button id="theme-restore-resource" class="btn">恢复简洁资源</button><div class="theme-save-actions"><button id="theme-window-preview" title="预览修改" class="btn">预览</button><button id="theme-use" title="保存并应用于书架" class="btn">应用</button><button id="theme-save" title="保存修改" class="btn btn-primary">保存</button></div></div>
+    <div class="settings-actions"><button id="theme-restore-resource" class="btn">恢复简洁资源</button><div class="theme-save-actions"><button id="theme-window-preview" title="预览当前草稿" class="btn">预览</button><button id="theme-use" title="保存当前草稿并应用于书架" class="btn">应用</button><button id="theme-save" title="仅保存编辑版" class="btn btn-primary">保存</button></div></div>
     </div>
     <input id="theme-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
   </section>`;
@@ -103,34 +108,48 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     const button = document.createElement('button'); button.className = 'btn'; button.textContent = label; button.dataset.section = id;
     button.onclick = () => { section = id; selected = id === 'decorations' ? 'D01' : id === 'crossLayer' ? 'X01' : 'B01'; render(); }; $('theme-tabs').append(button);
   }
+  let selection=0,selecting=false,canSwitch=false;
+  const draftAreas=overlay.querySelectorAll('.theme-name,.theme-tabs,.theme-workspace,.theme-panel-footer,.theme-button-group,#theme-recovery');
+  const showBusy=()=>overlay.classList.toggle('theme-busy',busy||selecting);
   const act = async action => {
-    if (busy) return; busy = true; $('theme-error').textContent = ''; overlay.classList.add('theme-busy');
-    try { await action(); } catch (error) { $('theme-error').textContent = error.message; } finally { busy = false; overlay.classList.remove('theme-busy'); }
+    if (busy||selecting) return; busy = true; $('theme-error').textContent = ''; showBusy();
+    try { await action(); } catch (error) { $('theme-error').textContent = error.message; } finally { busy = false; showBusy(); }
   };
   const publish = async next => { state = next || await api.themeState(); onChange(state); return state; };
   const placedList=mountPlacedDecorations($('theme-placed-decorations'),shelf.layers,()=>shelf.placed?.(draft?.damaged?undefined:draft),act);
   const refreshPlaced=()=>placedList.render(section==='decorations'&&!overlay.classList.contains('hidden'));
   const uniqueName = base => { let name = base, suffix = 2; while (state.list.some(t => t.name === name)) name = `${base} ${suffix++}`; return name; };
-  const selectDraft = async id => {
-    const entry=state.list.find(theme=>theme.id===id);
-    if(entry?.damaged)draft=copy(entry);
-    else {
+  const selectDraft = async (id,switchable=false) => {
+    const request=++selection;
+    selecting=true;canSwitch=switchable;showBusy();
+    for(const area of draftAreas)area.inert=true;
+    overlay.classList.toggle('theme-selecting',switchable);
+    try{
       const result=await api.themeInspect(id);
+      if(!result.problem&&section==='decorations')await resolveCrossSize(result.theme.crossLayer?.[selected]);
+      if(request!==selection)return;
+      namesControl=undefined;
       draft=copy(result.problem||result.theme);
-      appliedBaseline=result.problem?undefined:fillDecorationSlots(copy(result.applied||result.theme));
       if(result.problem){const index=state.list.findIndex(t=>t.id===id);if(index>=0)state.list[index]=copy(result.problem);}
+      if(!draft.damaged)fillDecorationSlots(draft);
+      savedBaseline=copy(draft);
+      savedForeground=new WeakMap((draft.foreground||[]).map((item,i)=>[item,copy(savedBaseline.foreground[i])]));
+      deleteArmed=false;render();draftBaseline=JSON.stringify(draft);
+    }catch(error){if(request===selection)throw error;}
+    finally{
+      if(request===selection){
+        selecting=false;canSwitch=false;
+        for(const area of draftAreas)area.inert=false;
+        overlay.classList.remove('theme-selecting');showBusy();
+      }
     }
-    if(!draft.damaged)fillDecorationSlots(draft);
-    savedBaseline=copy(draft);
-    savedForeground=new WeakMap((draft.foreground||[]).map((item,i)=>[item,copy(savedBaseline.foreground[i])]));
-    deleteArmed=false;render();draftBaseline=JSON.stringify(draft);
   };
-  const refreshList = () => {
+  const refreshList = (id=draft.id) => {
     $('theme-list').replaceChildren();
     for (const theme of state.list) { const option = new Option(theme.name+(theme.damaged?'（配置损坏）':''), theme.id); $('theme-list').add(option); }
-    $('theme-list').value = draft.id;
+    $('theme-list').value = id;
   };
-  let previewState, previewFrame=0, gridDraft, gridSection;
+  let artworkControls,previewState, previewFrame=0, gridDraft, gridSection;
   const sameArt = (a,b) => a && b && ['image','visual','imageWidth','imageHeight','fit','interaction','useBuiltinInteraction','animation','color'].every(k=>a[k]===b[k]);
   const schedulePreview = () => { if(!previewFrame) previewFrame=requestAnimationFrame(()=>{previewFrame=0;if(draft && !overlay.classList.contains('hidden'))preview();}); };
   function preview() {
@@ -214,6 +233,29 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     });
     host.title=`当前设置构图预览：内容区域 ${viewport.width} × ${viewport.height}；书架显示比例 ${view.scale.toFixed(3)}。${foregroundOnly?'虚线框表示书架位置与大小。':'示例书籍仅供构图参考。'}景片读取本主题当前编辑的位置、大小和外观。`;
   }
+  function decorationSample(item,span,art) {
+    const rows=shelf.decorationRows?.(decorationLayerId||shelf.layers?.()?.[0]?.id,span) || defaultDecorationRows(span);
+    const view=art.viewBox.baseVal;
+    let geometry;
+    try {geometry=decorationGeometry({...item,span},rows.at(-1).boardTop-rows[0].boardTop,view.width/view.height);}
+    catch {geometry={height:rows.at(-1).boardBottom,width:1408,anchorHeight:353};}
+    return {rows,geometry};
+  }
+  // Draft assets can be newly imported and still exist only in this window.
+  // Keep decoded alpha data for the selected style only.
+  async function samplePixels(urls,current){
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    for(const [i,url] of urls.entries()){
+      const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();
+      if(!current())return;
+      if(i===0){canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;}
+      // Theme animation frames have identical dimensions. Compositing them
+      // retains their alpha union using one canvas regardless of frame count.
+      ctx.drawImage(img,0,0);
+    }
+    const {width,height}=canvas;
+    return {width,height,bitmap:ctx.getImageData(0,0,width,height).data};
+  }
   function previewCross(host,item) {
     const p=previewState,span=item.span || (selected.startsWith('X')?2:1),width=Math.max(200,host.clientWidth-20);
     if(!p.scene) {
@@ -222,33 +264,54 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     }
     const scene=p.scene;scene.className=span>1?'theme-cross-preview':'theme-single-preview';scene.dataset.styleId=selected;
     if(!sameArt(p.source,item)) {
-      p.art=themeObjectArt(item);p.source={...item};p.object.replaceChildren(p.art);
+      p.art=themeObjectArt(item,620,280,{shelfViewport:true});p.source={...item};p.object.replaceChildren(p.art);
+      const source=p.source;
+      p.rasters=[];
+      const builtin=item.useBuiltinInteraction??(!!item.interaction&&item.interaction!=='none');
+      const urls=item.image?[item.image,...(builtin?[]:(item.animation?.frames||[]).map(f=>f.image))]:[];
+      const current=()=>p.source===source&&previewState===p;
+      if(urls.length)samplePixels([...new Set(urls)],current).then(raster=>{
+        if(raster&&current()){p.rasters=[raster];schedulePreview();}
+      }).catch(()=>{if(p.source===source&&previewState===p)toast('无法读取主题图片的可见边界');});
     } else updateArtwork(p.art,item.artwork);
-    const art=p.art;fitCrossArtwork(art);const view=art.viewBox.baseVal,ratio=view.width/view.height;
-    let geometry;
-    try {geometry=decorationGeometry({...item,span},(span-1)*419,ratio);}catch {geometry={height:span*419,width:1408,anchorHeight:353};}
+    const art=p.art;fitCrossArtwork(art);
+    const {rows,geometry}=decorationSample(item,span,art);
     const countInput=$('theme-background-count');
     if(countInput && document.activeElement!==countInput)countInput.value=item.backgroundCount??backgroundSpinePlan(geometry.width).count;
-    const zoom=Math.min(width/Math.max(600,geometry.width+40),150/419),pitch=419*zoom,boardHeight=22*zoom;
-    const height=geometry.height*zoom,w=geometry.width*zoom,headroom=Math.max(0,geometry.anchorHeight*zoom-(pitch-boardHeight));
-    scene.style.height=`${span*pitch+headroom}px`;
+    const first=rows[0],last=rows.at(-1);
+    const origin=(SPINE_METRICS.shelfWidth-(item.artwork?.frameWidth??geometry.width))*(item.defaultX??100)/100;
+    const extent={},sample={...item,...geometry,x:origin,styleId:selected,span};
+    const parts=decorationFootprint(sample,item,p.rasters,rows,extent);
+    const display=decorationDisplayBoxes(sample,parts,extent,rows);
+    const frame=display.frame;
+    const zoom=Math.min(width/Math.max(600,geometry.width+40,frame.width+40),150/419);
+    const height=geometry.height*zoom,w=geometry.width*zoom;
+    const boardBottom=last.boardBottom*zoom;
+    scene.style.height=`${boardBottom}px`;
     while(p.rows.length>span)p.rows.pop().remove();
     while(p.rows.length<span) {
       const row=document.createElement('div');row.className='theme-preview-row';row.append(`第 ${p.rows.length+1} 层`);
       const board=document.createElement('div');board.className='theme-preview-board';paintPreviewResource(board,draft.shelf);row.append(board);scene.insertBefore(row,p.object);p.rows.push(row);
     }
-    p.rows.forEach(row=>{row.style.height=`${pitch}px`;row.style.top=`${headroom}px`;row.querySelector('.theme-preview-board').style.height=`${boardHeight}px`;});
-    const left=(width-w)*(item.defaultX??100)/100,top=headroom+pitch-boardHeight-geometry.anchorHeight*zoom;
+    p.rows.forEach((row,i)=>{
+      const {top,boardTop,boardBottom}=rows[i];
+      row.style.top=`${top*zoom}px`;
+      row.style.height=`${(boardBottom-top)*zoom}px`;
+      row.querySelector('.theme-preview-board').style.height=`${(boardBottom-boardTop)*zoom}px`;
+    });
+    const left=(width-frame.width*zoom)*(item.defaultX??100)/100-frame.left*zoom,top=(first.boardTop-geometry.anchorHeight)*zoom;
     p.backgrounds ||= new Map();const backgroundLayers=decorationBackgroundLayers(item,span);
     for(const [layer,entry]of p.backgrounds)if(!backgroundLayers.includes(layer)){entry.el.remove();p.backgrounds.delete(layer);}
     for(const background of backgroundLayers) {
       let entry=p.backgrounds.get(background);
       if(!entry){const el=document.createElement('div');el.className='theme-preview-background';el.dataset.backgroundLayer=background;scene.insertBefore(el,p.object);entry={el};p.backgrounds.set(background,entry);}
-      const backdrop=entry.el;backdrop.style.cssText=`top:${headroom+background*pitch-boardHeight}px;left:${left}px;width:${w}px;`;
+      const backdrop=entry.el;backdrop.style.cssText=`top:${rows[background-1].boardTop*zoom}px;left:${left}px;width:${w}px;`;
       const titles=slotIds().map(id=>draft.spines[id]?.placeholderTitle||'').concat(item.backgroundTitles||[]);
-      const plan=item.backgroundCount===undefined?null:backgroundSpinePlan(geometry.width,item.backgroundCount);
-      const count=plan?.count??Math.max(1,Math.round(geometry.width/43)),key=JSON.stringify([draft.id,selected,count,titles,item.renderTitles,item.backgroundSpines]);
-      if(plan)Object.assign(backdrop.style,{left:`${left+zoom}px`,width:`${w-2*zoom}px`,gap:`${plan.gap*zoom}px`});
+      const widths=sceneBackgroundWidths(sample,item,background),count=widths.length;
+      const key=JSON.stringify([draft.id,selected,count,titles,item.renderTitles,item.backgroundSpines]);
+      Object.assign(backdrop.style,{left:`${left+zoom}px`,width:`${w-2*zoom}px`,gap:`${SPINE_METRICS.gap*zoom}px`});
+      const relativeLeft=(frame.left-1)*zoom;
+      backdrop.style.clipPath=`inset(-${(rows[background-1].boardTop-rows[background-1].top)*zoom}px ${w-2*zoom-relativeLeft-frame.width*zoom}px 0 ${relativeLeft}px)`;
       if(entry.key!==key) {
         backdrop.replaceChildren();entry.key=key;
         for(let i=0;i<count;i++) {
@@ -256,9 +319,31 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
           shelf.paintSpine?.(spine,placeholderBook(draft,{...item,placeholderSeed:`${draft.id}/${selected}`},i,background),353*zoom,draft);backdrop.append(spine);
         }
       }
-      for(const spine of backdrop.children){spine.style.width=`${plan?Math.max(1,plan.width)*zoom:(w-(count-1)*2)/count}px`;spine.style.height=`${353*zoom}px`;}
+      Array.from(backdrop.children).forEach((spine,i)=>{
+        spine.style.width=`${widths[i]*zoom}px`;spine.style.height=`${sceneBackgroundHeight(item,background,i)*zoom}px`;
+      });
     }
-    p.object.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${height}px;`;art.setAttribute('preserveAspectRatio','xMidYMid meet');
+    p.object.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${height}px;`;
+    displayShelfFrame(p.object,frame,geometry.width,top/zoom-first.top,zoom,true);
+    for(const hit of p.object.querySelectorAll('.scene-object-hit'))hit.remove();
+    for(const n of item.noOccupation?[]:coreLayers(item,span)){
+      const row=rows[n-1],hit=document.createElement('div');hit.className='scene-object-hit';
+      hit.style.cssText=`left:${frame.left*zoom}px;top:${row.top*zoom-top}px;width:${frame.width*zoom}px;height:${(row.boardBottom-row.top)*zoom}px`;p.object.append(hit);
+    }
+    clipShelfArtwork(p.object,top,height,first.top*zoom,boardBottom);
+    const boards=rows.map((row,i)=>({element:p.rows[i].querySelector('.theme-preview-board').cloneNode(false),
+      top:row.boardTop-first.top,left:0,width:geometry.width,height:row.boardBottom-row.boardTop}));
+    if(artworkControls)for(const [layer,{el}] of p.backgrounds){
+      const clone=el.cloneNode(true);clone.style.clipPath=`inset(-${rows[layer-1].boardTop-rows[layer-1].top}px 0 0)`;
+      clone.style.gap=SPINE_METRICS.gap+'px';
+      Array.from(clone.children).forEach(child=>{
+        child.style.width=parseFloat(child.style.width)/zoom+'px';child.style.height=parseFloat(child.style.height)/zoom+'px';
+      });
+      boards.push({element:clone,left:1,top:rows[layer-1].boardTop-first.top,width:geometry.width-2,height:0});
+    }
+    artworkControls?.setRegion({coreBands:(item.noOccupation?[]:coreLayers(item,span)).map(n=>({top:rows[n-1].top-first.top,height:rows[n-1].boardBottom-rows[n-1].top})),maxWidth:1408-origin,width:geometry.width,height:last.boardBottom-first.top,artTop:top/zoom-first.top,
+      artHeight:geometry.height,display,boards});
+    art.setAttribute('preserveAspectRatio','xMidYMid meet');
   }
   let uploadAction;
   function upload(multiple, action) { uploadAction = action; $('theme-upload').multiple = multiple; $('theme-upload').value = ''; $('theme-upload').click(); }
@@ -312,10 +397,6 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     if(foreground){const fadeHint=document.createElement('p');fadeHint.className='muted';fadeHint.textContent='点击以淡出。再次点击顶部“还原”恢复。';parent.append(fadeHint);}
   }
   function decorationResource() { return selected.startsWith('X') ? draft.crossLayer[selected] : draft.decorations[selected]; }
-  function changedStyles() {
-    return new Set(['decorations','crossLayer'].flatMap(category=>Object.keys(draft[category]||{}).filter(id=>
-      (draft[category][id].span||(id.startsWith('X')?2:1))!==(appliedBaseline?.[category]?.[id]?.span||(id.startsWith('X')?2:1)))));
-  }
   async function saveDraft() {
     namesControl?.commit();
     const theme = await api.themeSave(draft,false);
@@ -326,8 +407,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     namesControl?.commit();
     // Refresh the scene before measuring; the host validates it again in one transaction.
     await shelf.refresh?.();
-    const changed=changedStyles(),layout=changed.size?shelf.prepare?.(draft,changed):undefined;
-    const next=await api.themeApply(draft,layout);
+    const next=await api.themeApply(draft);
     await shelf.refresh?.();await publish(next);await selectDraft(draft.id);
   }
   function globalSpinePreferences() {
@@ -348,15 +428,24 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
   function decorationOptions(item) {
     if(selected!=='D00') objectOptions(item);
     const span=Number(item.span) || (selected.startsWith('X') ? 2 : 1);
-    const resizeSpan=value=>{const before=item.span||span,current=decorationBackgroundLayers(item,before);item.span=value;setDecorationBackgroundLayers(item,current.length===before?Array.from({length:value},(_,i)=>i+1):current.filter(n=>n<=value),value);};
+    const resizeSpan=value=>{const before=item.span||span,current=selectedBackgroundLayers(item,before);item.coreLayers=resizeCoreLayers(item.coreLayers,before,value);item.span=value;setDecorationBackgroundLayers(item,current.length===before?Array.from({length:value},(_,i)=>i+1):current.filter(n=>n<=value),value);};
     const crossEnabled=span>1;
     if(selected!=='D00') check('是否跨层展示',crossEnabled,value=>{item.crossLayerEnabled=true;resizeSpan(value?Math.max(2,span):1);render();});
     if(crossEnabled) {
       const input=field('跨层层数（2–4）','number',span,value=>{
-        const count=Math.max(2,Math.min(4,Math.round(value)||2));resizeSpan(count);input.value=count; renderBackground();
+        const count=Math.max(2,Math.min(4,Math.round(value)||2));resizeSpan(count);input.value=count; renderCore();renderBackground();
       }); input.min=2; input.max=4; input.setAttribute('aria-label','跨层层数');
     }
-    const geometryWidth=()=>{const art=previewState?.scene?.dataset.styleId===selected?previewState.art:themeObjectArt(item);updateArtwork(art,item.artwork);fitCrossArtwork(art);const view=art.viewBox.baseVal;try{return decorationGeometry(item,((item.span||span)-1)*419,view.width/view.height).width;}catch{return 1408;}};
+    const corePanel=document.createElement('div');$('theme-fields').append(corePanel);
+    const renderCore=()=>mountCoreLayers(corePanel,item,item.span||span,(selection,off)=>{
+      item.coreLayers=selection;item.noOccupation=off;renderCore();renderBackground();schedulePreview();
+    },draft.builtin);
+    renderCore();
+    const geometryWidth=()=>{
+      const art=previewState?.scene?.dataset.styleId===selected?previewState.art:themeObjectArt(item);
+      updateArtwork(art,item.artwork);fitCrossArtwork(art);
+      return decorationSample(item,item.span||span,art).geometry.width;
+    };
     const background=document.createElement('div');background.className='theme-background-controls'; $('theme-fields').append(background);
     function renderBackground() {
       background.replaceChildren(); const count=item.span||span;
@@ -377,14 +466,16 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     namesControl=mountRenderTitles($('theme-fields'),draft,()=>({resource:{...item,placeholderSeed:`${draft.id}/${selected}`},width:geometryWidth(),span:item.span||span}),value=>{item.backgroundSpines=value;schedulePreview();},toast,draft.builtin);
     const size=field('默认物体大小 %','number',(item.defaultSize||1)*100,value=>{item.defaultSize=Math.max(.1,Math.min(2,value/100));});size.min=10;size.max=200;
     const position=field('默认书架位置 %','number',item.defaultX ?? 100,value=>{item.defaultX=Math.max(0,Math.min(100,value));});position.min=0;position.max=100;
-    if(item.image || item.visual) {
-      const editor=document.createElement('details');editor.style.width='100%';const summary=document.createElement('summary');summary.textContent='编辑图片：移动、裁剪和等比缩放';editor.append(summary);
+    {
+      const editor=document.createElement('details');editor.style.width='100%';const summary=document.createElement('summary');summary.textContent='编辑图片与显示框';editor.append(summary);
       const controls=document.createElement('div');editor.append(controls);$('theme-fields').append(editor);
-      mountArtworkControls(controls,item,item.artwork,value=>{item.artwork=value;schedulePreview();},draft.builtin);
+      artworkControls=mountArtworkControls(controls,item,item.artwork,value=>{item.artwork=value;schedulePreview();},draft.builtin,toast);
     }
-    const hint=document.createElement('p'); hint.className='muted'; hint.textContent='按图片比例和层数自动调整占位。图片编辑、默认位置和大小仅用于以后放置的物体；修改层数会更新同款物体，单独设过层数的物体保留自己的设置。D 为层板上的摆放物，X 为悬挂或垂落物；分类不决定层数。旧主题保留原槽位。'; $('theme-fields').append(hint);
     const target=document.createElement('select'); target.setAttribute('aria-label','跨层装饰物起始层');
     (shelf.layers?.()||[]).forEach((layer,i)=>target.add(new Option(`第 ${i+1} 层 · ${layer.name || '书架'}`,layer.id))); $('theme-placement').append(target);
+    if([...target.options].some(option=>option.value===decorationLayerId))target.value=decorationLayerId;
+    decorationLayerId=target.value;
+    target.onchange=()=>{decorationLayerId=target.value;preview();};
     const place=button('保存并放置到此层',()=>act(async()=>{
       const styleId=selected,layerId=target.value;
       if(!draft.builtin) await saveDraft();
@@ -394,7 +485,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
   }
   function closeAfterPlacement() { overlay.classList.add('hidden'); toast('已放置，可直接拖动；单击播放互动'); }
   function render() {
-    namesControl?.commit();namesControl=undefined;
+    namesControl?.commit();namesControl=undefined;artworkControls=undefined;
     const damaged=!!draft.damaged;
     $('theme-recovery').hidden=!damaged;
     overlay.querySelector('.theme-workspace').style.display=damaged?'none':'';
@@ -409,7 +500,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       $('theme-recover').disabled=!draft.recoverable;
       return;
     }
-    $('theme-notice').textContent = draft.builtin ? '简洁主题为内置资源。请新建或复制主题后编辑。' : '保存仅记录修改；使用将应用已保存的主题。预览可查看未保存的修改。图片转换为主题所需的格式，不保存原图。切换主题或关闭会放弃未保存修改。';
+    $('theme-notice').textContent = draft.builtin ? '简洁主题为内置资源。请新建或复制主题后编辑。' : '预览显示当前草稿；保存只更新编辑版；应用会保存当前草稿并在书架生效。';
     $('theme-tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.section === section));
     $('theme-fields').replaceChildren(); $('theme-placement').replaceChildren();
     refreshPlaced();
@@ -422,7 +513,16 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       $('theme-grid').replaceChildren();gridDraft=draft;gridSection=section;
       for (const [id, resource] of Object.entries(resources)) {
         const el = document.createElement('button'); el.className = `theme-slot ${id === selected ? 'active' : ''}`; el.textContent = id; el.title = id === 'D00' ? '永久透明占位，不参与重复分配' : id; paintResource(el, resource);
-        el.dataset.slot=id;el.onclick = () => { selected = id; render(); }; $('theme-grid').append(el);
+        el.dataset.slot=id;el.onclick = () => {
+          const pick=resources[id];
+          if(!pick.crossSizePending){selected=id;render();return;}
+          act(async()=>{
+            await resolveCrossSize(pick);
+            const saved=savedBaseline.crossLayer[id];
+            if(saved.image===pick.image){saved.imageWidth=pick.imageWidth;saved.imageHeight=pick.imageHeight;delete saved.crossSizePending;draftBaseline=JSON.stringify(savedBaseline);}
+            selected=id;render();
+          });
+        }; $('theme-grid').append(el);
       }
       }
       for(const el of $('theme-grid').children)el.classList.toggle('active',el.dataset.slot===selected);
@@ -439,7 +539,7 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
       const show=document.createElement('input'); show.id='theme-foreground-visible'; show.type='checkbox'; show.checked=state.preferences.showForeground;
       show.onchange=()=>act(async()=>{await publish(await api.themePreferences({showForeground:show.checked})); render();});
       visibility.append(show,'显示书架当前主题的前景（立即生效）'); $('theme-fields').append(visibility);
-      const hint=document.createElement('p'); hint.className='muted'; hint.textContent=draft.builtin ? '简洁主题不包含装饰物或景片。添加图片前，请新建或复制主题。' : '修改前景后，可先预览，再保存；点击“使用”应用已保存的主题。如果没有前景物体，可导入图片。'; $('theme-fields').append(hint);
+      const hint=document.createElement('p'); hint.className='muted'; hint.textContent=draft.builtin ? '简洁主题不包含装饰物或景片。添加图片前，请新建或复制主题。' : '前景属于当前主题草稿，应用后在书架生效。'; $('theme-fields').append(hint);
       if(draft.builtin) {
         const edit=button('复制主题并编辑前景',()=>act(async()=>{const theme=await api.themeSave({...draft,name:uniqueName('我的书房')},true);await publish(await api.themePreferences({activeId:theme.id,showForeground:true}));await selectDraft(theme.id);})); edit.disabled=false;
       }
@@ -516,9 +616,15 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     render();
   };
   $('theme-name').oninput = () => { draft.name = $('theme-name').value; };
-  $('theme-list').onchange = () => act(() => selectDraft($('theme-list').value));
+  $('theme-list').onchange = () => {
+    if(busy&&!canSwitch)return;
+    $('theme-error').textContent='';
+    return selectDraft($('theme-list').value,true).catch(error=>{$('theme-error').textContent=error.message;});
+  };
   $('theme-recover').onclick = () => act(async()=>{
-    const id=draft.id,next=await api.themeRestore(id);await publish(next);await selectDraft(id);
+    const id=draft.id,next=await api.themeRestore(id);
+    if(next.preferences.activeId===id)await shelf.refresh?.();
+    await publish(next);await selectDraft(id);
     if(draft.damaged||next.list.find(theme=>theme.id===id)?.damaged)throw new Error('主题仍无法读取，请检查恢复文件');
     const paths=next.preservedPaths||[next.preservedPath].filter(Boolean);
     toast(paths.length?`主题已恢复，原件保存在 ${paths.join('、')}`:'主题已恢复');
@@ -529,14 +635,26 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
   $('theme-use').onclick = () => act(async () => { await useSavedTheme(); toast('已使用主题'); });
   $('theme-window-preview').onclick = () => act(async () => {
     namesControl?.commit();
-    const changed=changedStyles();
-    await api.openThemePreview({theme:copy(draft),layout:changed.size?shelf.prepare?.(draft,changed):undefined,zoom:shelf.zoom?.()});
+    await api.openThemePreview({theme:copy(draft),zoom:shelf.zoom?.()});
   });
-  $('theme-delete').onclick = () => { if (!deleteArmed) { deleteArmed = true; $('theme-delete').textContent = '确认永久删除'; $('theme-error').textContent = draft.damaged?'将移除主题和其图片；现有损坏配置会另存保留。文件书脊图片不受影响。':'将删除此主题的配置和全部主题图片，无法撤销。文件书脊图片不受影响。'; return; } act(async () => { const next=await api.themeDelete(draft.id);await publish(next);await selectDraft(state.preferences.activeId);if(next.preservedPath)toast(`已移除主题，原配置保存在 ${next.preservedPath}`); }); };
+  $('theme-delete').onclick = () => {
+    if (!deleteArmed) {
+      deleteArmed=true;
+      $('theme-delete').textContent='确认永久删除';
+      $('theme-error').textContent=draft.damaged?'将移除主题和其图片；现有损坏配置会另存保留。文件书脊图片不受影响。':'将删除此主题的配置和全部主题图片，无法撤销。文件书脊图片不受影响。';
+      return;
+    }
+    act(async()=>{
+      const active=state.preferences.activeId===draft.id,next=await api.themeDelete(draft.id);
+      if(active)await shelf.refresh?.();
+      await publish(next);await selectDraft(state.preferences.activeId);
+      if(next.preservedPath)toast(`已移除主题，原配置保存在 ${next.preservedPath}`);
+    });
+  };
   $('theme-export').onclick = () => act(async () => { if (await api.themeExport(draft.id)) toast('已导出保存的主题'); });
   $('theme-import').onclick = () => act(async () => { const theme = await api.themeImport(); if (theme) { await publish(); await selectDraft(theme.id); } });
   let closing=false;
-  async function close() { if(busy||closing)return;closing=true;try{namesControl?.commit();if(JSON.stringify(draft)!==draftBaseline && !await shelf.confirmExit?.())return;overlay.classList.add('hidden');}finally{closing=false;} }
+  async function close() { if(busy||selecting||closing)return;closing=true;try{namesControl?.commit();if(JSON.stringify(draft)!==draftBaseline && !await shelf.confirmExit?.())return;overlay.classList.add('hidden');}finally{closing=false;} }
   $('theme-close').onclick = close; overlay.querySelector('.overlay-backdrop').onclick = close;
   overlay.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape') close(); });
   let previewWidth=0;
@@ -545,7 +663,21 @@ export function mountThemeEditor(api, onChange, toast, shelf = {}) {
     const width=entries[0].contentRect.width;
     if(width>0 && Math.abs(width-previewWidth)>.5) {previewWidth=width;if(draft && !overlay.classList.contains('hidden'))preview();}
   }).observe($('theme-preview'));
-  return { open: (category) => act(async () => { await shelf.flushView?.(); if (categories[category] || category==='crossLayer') { section=category==='crossLayer'?'decorations':category; selected=category==='crossLayer'?'X01':category==='decorations'?'D01':'B01'; } overlay.classList.remove('hidden'); state=await api.themeState(); await selectDraft(state.list.some(t=>t.id===state.requestedActiveId&&t.damaged)?state.requestedActiveId:state.preferences.activeId); }), openPackageHelp, refreshPlaced, reload: async next => publish(next), getState: () => state,
+  async function open(category,layerId){
+    await shelf.flushView?.();
+    if(layerId!==undefined)decorationLayerId=layerId;
+    if(categories[category]||category==='crossLayer'){
+      section=category==='crossLayer'?'decorations':category;
+      selected=category==='crossLayer'?'X01':category==='decorations'?'D01':'B01';
+    }
+    overlay.classList.remove('hidden');
+    state=await api.themeState('list');
+    const requested=layerId===undefined?state.requestedActiveId:state.theme.id;
+    const id=state.list.some(entry=>entry.id===requested)?requested:state.preferences.activeId;
+    refreshList(id);
+    await selectDraft(id,true);
+  }
+  return { open:(category,layerId)=>act(()=>open(category,layerId)), openPackageHelp, refreshPlaced, reload: async next => publish(next), getState: () => state,
     syncShelfScale:(id,value)=>{
       if(draft?.id!==id)return;draft.shelf.widthScale=value;
       if(!overlay.classList.contains('hidden')){

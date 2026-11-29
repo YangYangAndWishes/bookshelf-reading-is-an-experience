@@ -86,6 +86,7 @@ export function parseRenderingStyles(text,count) {
   return values.map(s=>`B${s.slice(1).padStart(2,'0')}`);
 }
 
-export function mergePlaceholderSpines(defaults={},overrides={}) {
+export function mergePlaceholderSpines(defaults={},overrides={},clearedLayers=[]) {
+  if(clearedLayers.length)defaults=Object.fromEntries(Object.entries(defaults).filter(([key])=>!clearedLayers.includes(Number(key.split(':')[0]))));
   return Object.fromEntries([...new Set([...Object.keys(defaults),...Object.keys(overrides)])].map(key=>[key,{...defaults[key],...overrides[key]}]));
 }

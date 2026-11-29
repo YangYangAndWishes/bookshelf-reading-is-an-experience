@@ -1,5 +1,6 @@
 import { SPINE_PALETTE, spineColor } from './book-appearance.mjs';
-import { CROSS_SLOTS } from './scene-model.mjs';
+import { CROSS_SLOTS, isCrossLayerDecoration } from './scene-model.mjs';
+import {mergePlaceholderSpines} from './placeholder-spines.mjs';
 import { volumeLayout } from './volume-layout.mjs';
 
 export const SLOT_COUNT = 36;
@@ -17,6 +18,16 @@ export const SIMPLE_THEME = {
   plaque: { color: '#e8d6b2', textColor: '#3a3428' },
   typography: { family: 'sans-serif', color: 'auto' },
 };
+
+export function sceneObjectResource(theme,item) {
+  const category=item.styleId.startsWith('D')?'decorations':'crossLayer';
+  const style=theme?.[category]?.[item.styleId]||SIMPLE_THEME[category][item.styleId];
+  return {...style,...item,placeholderSeed:item.placeholderSeed||item.id,
+    crossLayerEnabled:isCrossLayerDecoration(item),artwork:item.artwork,coreLayers:item.coreLayers,noOccupation:!!item.noOccupation,
+    backgroundSpines:mergePlaceholderSpines(style?.backgroundSpines,item.backgroundSpines,item.clearedBackgroundLayers),
+    ...(item.image?{visual:undefined,animation:undefined}:{}),
+    ...item.imageSize};
+}
 
 // Retired built-in artwork is removed from legacy themes, never user images.
 export function removeExampleResources(theme) {
@@ -67,6 +78,11 @@ export function themeStyle(theme, book) {
   const id = styleIdOf(book);
   const resource=theme?.[category]?.[id] || SIMPLE_THEME[category][id];
   return resource.enabled===false?{color:'transparent',enabled:false}:resource;
+}
+
+export function ordinaryDecorationResource(theme,book) {
+  const image=Object.hasOwn(book,'spineDataUrl')?book.spineDataUrl:book.spineImageData;
+  return {...themeStyle(theme,book),...(book.backgroundLayers?{backgroundLayers:book.backgroundLayers}:{}),...(image?{image,visual:undefined,animation:undefined}:{}),artwork:book.artwork,coreLayers:book.coreLayers??[1],noOccupation:!!book.noOccupation};
 }
 
 export function manualStyle(book) {
@@ -120,4 +136,14 @@ export function bookAppearance(book, theme, showImages = true) {
 export function cycleSlots(resources, decoration = false) {
   if (!resources.length) return structuredClone(decoration ? SIMPLE_THEME.decorations : SIMPLE_THEME.spines);
   return { ...(decoration ? { D00: { color: 'transparent' } } : {}), ...Object.fromEntries(slotIds(decoration).map((id, i) => [id, structuredClone(resources[i % resources.length])])) };
+}
+// Dimensions in old configs can include transparent margins trimmed by the
+// cross-layer image protocol. Resolve the rendered size when that slot is used.
+export async function resolveCrossSize(resource) {
+  if(!resource?.crossSizePending)return resource;
+  const image=new Image();image.src=resource.image;
+  await image.decode();
+  resource.imageWidth=image.naturalWidth;resource.imageHeight=image.naturalHeight;
+  delete resource.crossSizePending;
+  return resource;
 }

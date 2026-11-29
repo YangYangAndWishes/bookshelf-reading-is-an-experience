@@ -624,11 +624,6 @@ export default function ComposeModule(props: Props): JSX.Element {
                 <span className="v">{doc.layers.length}</span>
               </div>
               <div className="divider" />
-              <div className="adjust-hint">
-                在画布上点击即可选中图层；选中后可拖动移动、拖角点缩放、拖顶部圆点旋转。
-                <br />
-                方向键微调位置（Shift 加速）· Delete 删除 · Ctrl+D 复制 · 空格拖动画布。
-              </div>
             </div>
           ) : (
             <LayerProps
@@ -682,7 +677,6 @@ export default function ComposeModule(props: Props): JSX.Element {
               className="btn block"
               onClick={() => void uploadToShelf()}
               disabled={!!busy}
-              title="把这个书脊直接上传给「书架」app，作为当前那本书的书脊"
             >
               📚 上传到书架
             </button>
@@ -890,7 +884,6 @@ function TextProps(props: {
       />
       <Slider
         label="字间距"
-        hint="竖排时同样生效"
         min={-20}
         max={60}
         value={layer.letterSpacing}

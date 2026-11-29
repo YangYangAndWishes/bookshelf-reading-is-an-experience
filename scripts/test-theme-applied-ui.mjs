@@ -29,6 +29,19 @@ const result={};
 const restart=async()=>{await actor.call('quit');await actor.exit;actor=launch();await actor.wait('ready');};
 try {
   actor=launch();await actor.wait('ready');
+  const evidence=join(project,'.smoke-artifacts');await mkdir(evidence,{recursive:true});
+  result.packageHelp=await js(`(async()=>{
+    const {THEME_RESOURCE_POLICY: policy}=await import('./js/theme-resource-limits.mjs');
+    const entry=document.getElementById('btn-theme-package-help');
+    entry.closest('details').open=true;entry.click();
+    const dialog=document.getElementById('theme-package-help-overlay');
+    const sharedLimits=[policy.maxImageBytes, policy.archive.maxBytes].every(n=>dialog.textContent.includes(String(n/1048576)+' MiB'));
+    const slotReuse=dialog.textContent.includes('循环复用同类样式')&&dialog.textContent.includes('循环复用 X 类样式');
+    return {visible:!dialog.classList.contains('hidden'),sharedLimits,slotReuse};
+  })()`);
+  assert.deepEqual(result.packageHelp,{visible:true,sharedLimits:true,slotReuse:true});
+  await actor.call('capture',{width:1280,file:join(evidence,'pm1118-theme-package-help.png')});
+  await click('theme-package-help-close');
   const theme=await js(`(async()=>{
     const api=window.bookshelf,dev=window.__bookshelfDev;
     let shelf=await api.restore();while(shelf.layers.length<4)shelf=await api.createLayer('测试层');
@@ -38,6 +51,7 @@ try {
     return t;
   })()`);
   await js(`window.__bookshelfDev.themeEditor.open('background')`);
+  assert.match(await js("document.getElementById('theme-notice').textContent"),/应用会保存当前草稿/);
   await js(`(()=>{const c=document.querySelector('#theme-fields input[type=color]');c.value='#abcdef';c.dispatchEvent(new Event('input'));})()`);
   await click('theme-save');
   assert.equal(await js('window.__bookshelfDev.getTheme().theme.background.color'),'#123456');
@@ -61,35 +75,37 @@ try {
   assert.equal((await js('window.bookshelf.themeState()')).theme.background.color,'#123456');
   await click('theme-use');assert.equal(await js(`document.getElementById('theme-error').textContent`),'');
   let scene=(await js('window.bookshelf.restore()')).scene;
-  assert.equal(scene.items.find(x=>x.id==='follow').span,3);assert.equal(scene.items.find(x=>x.id==='override').span,2);
+  assert.equal(scene.items.find(x=>x.id==='follow').span,2);assert.equal(scene.items.find(x=>x.id==='override').span,2);
   assert.equal(await js('window.__bookshelfDev.getTheme().theme.background.color'),'#abcdef');
   result.savedRestartApplied=true;result.overridePreserved=true;result.failedWriteRollback=true;
   await click('theme-close');
   // Interrupted commit must restore the already-saved edit, applied snapshot and scene together.
-  await js(`(async()=>{const api=window.bookshelf,t=await api.themeView(${JSON.stringify(theme.id)});t.crossLayer.X01.span=4;await api.themeSave(t);await window.__bookshelfDev.themeEditor.open('decorations');})()`);
-  await actor.call('arm',{mode:'crash',at:2});
-  await click('theme-use').catch(()=>{});assert.equal(await actor.exit,93);
+  await js(`(async()=>{const api=window.bookshelf,t=await api.themeView(${JSON.stringify(theme.id)});t.crossLayer.X01.span=4;t.crossLayer.X01.backgroundLayers=[1,4];await api.themeSave(t);await window.__bookshelfDev.themeEditor.open('decorations');})()`);
+  await actor.call('arm',{mode:'crash',at:2,themeSnapshot:true});
+  await click('theme-use').catch(()=>{});assert.equal(await bounded(actor.exit,'applying saved theme'),93);
   actor=launch();await actor.wait('ready');
   assert.equal((await js('window.bookshelf.themeState()')).theme.crossLayer.X01.span,3);
   assert.equal((await js(`window.bookshelf.themeView(${JSON.stringify(theme.id)})`)).crossLayer.X01.span,4);
-  assert.equal((await js('window.bookshelf.restore()')).scene.items.find(x=>x.id==='follow').span,3);
+  assert.equal((await js('window.bookshelf.restore()')).scene.items.find(x=>x.id==='follow').span,2);
   result.interruptedCommitRecovery=true;
-  // Expansion into a fourth-layer object is rejected without applying the pending version.
-  await js(`(async()=>{const api=window.bookshelf,s=await api.restore();s.scene.items.push({id:'blocker',styleId:'D01',span:1,width:100,x:0,layerId:s.layers[3].id});window.__bookshelfDev.applyShelf(await api.setScene(s.scene));await window.__bookshelfDev.themeEditor.open('decorations');})()`);
-  await click('theme-use');assert.match(await js(`document.getElementById('theme-error').textContent`),/重叠/);
-  assert.equal((await js('window.bookshelf.themeState()')).theme.crossLayer.X01.span,3);
-  result.overlapRollback=true;
+  // A fourth-layer neighbour is unaffected by a new four-layer default.
+  await js(`(async()=>{const api=window.bookshelf,s=await api.restore();s.scene.items.push({id:'blocker',styleId:'D00',span:1,width:100,x:0,layerId:s.layers[3].id});window.__bookshelfDev.applyShelf(await api.setScene(s.scene));await window.__bookshelfDev.themeEditor.open('decorations');})()`);
+  await click('theme-use');assert.equal(await js(`document.getElementById('theme-error').textContent`),'');
+  assert.equal((await js('window.bookshelf.themeState()')).theme.crossLayer.X01.span,4);
+  assert.equal((await js('window.bookshelf.restore()')).scene.items.find(x=>x.id==='follow').span,2);
+  result.existingSpanIndependent=true;
   await click('theme-close');
   await js(`(async()=>{const api=window.bookshelf,s=await api.restore();s.scene.items=s.scene.items.filter(x=>x.id!=='blocker');window.__bookshelfDev.applyShelf(await api.setScene(s.scene));await window.__bookshelfDev.themeEditor.open('decorations');})()`);
-  // A pending four-layer edit cannot apply to an item on the third layer.
+  // The same default also leaves an instance near the last row alone.
   await click('theme-close');
   await js(`(async()=>{const api=window.bookshelf,s=await api.restore();s.scene.items.find(x=>x.id==='follow').layerId=s.layers[1].id;window.__bookshelfDev.applyShelf(await api.setScene(s.scene));const t=await api.themeView(${JSON.stringify(theme.id)});t.crossLayer.X01.span=4;await api.themeSave(t);await window.__bookshelfDev.themeEditor.open('decorations');})()`);
-  await click('theme-use');assert.match(await js(`document.getElementById('theme-error').textContent`),/连续|书层/);
-  assert.equal((await js('window.bookshelf.themeState()')).theme.crossLayer.X01.span,3);
+  await click('theme-use');assert.equal(await js(`document.getElementById('theme-error').textContent`),'');
+  assert.equal((await js('window.bookshelf.themeState()')).theme.crossLayer.X01.span,4);
   assert.equal((await js(`window.bookshelf.themeView(${JSON.stringify(theme.id)})`)).crossLayer.X01.span,4);
-  result.insufficientLayersRollback=true;
+  assert.equal((await js('window.bookshelf.restore()')).scene.items.find(x=>x.id==='follow').span,2);
+  result.lastRowInstancePreserved=true;
   await click('theme-close');
-  await js(`(async()=>{const api=window.bookshelf,t=await api.themeView(${JSON.stringify(theme.id)});t.crossLayer.X01.span=3;await api.themeSave(t);await window.__bookshelfDev.themeEditor.reload();})()`);
+  await js(`(async()=>{const api=window.bookshelf,t=await api.themeView(${JSON.stringify(theme.id)});t.crossLayer.X01.span=3;t.crossLayer.X01.backgroundLayers=[1];await api.themeSave(t);await window.__bookshelfDev.themeEditor.reload();})()`);
   result.defaultTitle=await js(`(async()=>{
     const $=id=>document.getElementById(id),sel='#shelves [data-placeholder-owner="follow"][data-placeholder-key="1:0"]';
     document.querySelector(sel).click();if($('placeholder-default-title').checked)throw Error('local title missing');
@@ -111,7 +127,6 @@ try {
     if(resource.backgroundSpines['1:0'].useDefaultTitle!==false||resource.backgroundSpines['1:0'].spineText!=='手动改名')throw Error('bulk title cannot override default choice');return true;
   })()`);
   await js(`window.__bookshelfDev.themeEditor.open('spines')`);
-  const evidence=join(project,'.smoke-artifacts');await mkdir(evidence,{recursive:true});
   result.spacing={};
   for(const width of [1280,375]){
     await actor.call('capture',{width,file:join(evidence,`theme-spacing-${width}.png`)});

@@ -6,7 +6,7 @@ export const organizingSpines=spines=>spines.filter(isOrganizing).sort((a,b)=>a.
 // Persist the marker so a closed/crashed renderer cannot lose the tray contents.
 export function createOrganizerStore({read,writeSpines,createLayer,reflow,persist,groupOf}) {
   let tail=Promise.resolve();
-  const positionKeys=['group','layer','flowRegion','organizerOrder'];
+  const positionKeys=['group','layer','flowRegion','flowX','placement','organizerOrder'];
   function run(action) {
     const task=tail.then(async()=>{
       const original=read().spines.slice(),snapshots=original.map(book=>structuredClone(Object.fromEntries(positionKeys.filter(key=>key in book).map(key=>[key,book[key]]))));
@@ -28,7 +28,7 @@ export function createOrganizerStore({read,writeSpines,createLayer,reflow,persis
       let order=Math.max(0,...organizingSpines(spines).map(book=>book.organizerOrder));
       for(const id of new Set(ids)) {
         const book=known.get(id);if(isOrganizing(book))continue;
-        book.organizerOrder=++order;delete book.layer;delete book.flowRegion;
+        book.organizerOrder=++order;delete book.layer;delete book.flowRegion;delete book.flowX;delete book.placement;
       }
       await reflow();await persist();
   }

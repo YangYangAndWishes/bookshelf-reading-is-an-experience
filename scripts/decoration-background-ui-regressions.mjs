@@ -71,12 +71,19 @@ export async function runDecorationBackgroundUiRegressions(win) {
       const commit=async edit=>{edit.querySelector('[data-action="save"]').click();for(let i=0;i<150&&$('decoration-edit-overlay');i++)await sleep(20);assert(!$('decoration-edit-overlay'),'save failed: '+edit.querySelector('[role="status"]').textContent);};
       let edit=open('background-main');assert(edit.querySelector('[aria-label="绘制假书脊"]').checked&&edit.querySelector('[aria-label="跨层显示"]').checked,'missing instance settings');
       const choice=edit.querySelector('[aria-label="作用于"]');choice.value='2';choice.dispatchEvent(new Event('change'));
-      const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      await frame();assert(edit.querySelectorAll('.decoration-live-preview [data-object-id="background-main"] .scene-painted-background').length===1,'live preview did not update background layers');await commit(edit);
+      const waitPreview=async(test,message)=>{
+        for(let i=0;i<150;i++){
+          if(!edit.querySelector('.decoration-live-preview').hasAttribute('aria-busy')&&test())return;
+          await sleep(20);
+        }
+        throw Error(message+': '+edit.querySelector('.decoration-preview-error').textContent);
+      };
+      await waitPreview(()=>edit.querySelectorAll('.decoration-live-preview [data-object-id="background-main"] .scene-painted-background').length===1,'live preview did not update background layers');await commit(edit);
       assert(count('background-main')===1&&count('background-neighbor')===3,'instance change affected neighbor');
       assert(JSON.stringify((await api.restore()).scene.items[0].backgroundLayers)==='[2]','instance override not stored');
       assert((await api.themeView(theme.id)).crossLayer.X01.backgroundLayers.length===3,'instance edit modified theme');
-      edit=open('background-main');edit.querySelector('[aria-label="跨层显示"]').click();assert(getComputedStyle(edit.querySelector('[aria-label="跨层层数"]').parentElement).display==='none','cross settings did not collapse visually');await frame();assert(edit.querySelector('.decoration-live-preview [data-object-id="background-main"]').dataset.previewSpan==='1','live preview did not update occupied shelves');await commit(edit);
+      edit=open('background-main');edit.querySelector('[aria-label="跨层显示"]').click();assert(getComputedStyle(edit.querySelector('[aria-label="跨层层数"]').parentElement).display==='none','cross settings did not collapse visually');
+      await waitPreview(()=>edit.querySelector('.decoration-live-preview [data-object-id="background-main"]')?.dataset.previewSpan==='1','live preview did not update occupied shelves');await commit(edit);
       let item=(await api.restore()).scene.items.find(i=>i.id==='background-main');assert(item.span===1,'cross-layer toggle did not change occupied layers');
       const ratio=item.width/item.height;
       edit=open('background-main');edit.querySelector('[aria-label="跨层显示"]').click();const span=edit.querySelector('[aria-label="跨层层数"]');span.value='3';span.dispatchEvent(new Event('input'));edit.querySelector('[aria-label="绘制假书脊"]').click();await commit(edit);
@@ -88,11 +95,13 @@ export async function runDecorationBackgroundUiRegressions(win) {
       assert(single.classList.contains('scene-single-cross')&&Number(getComputedStyle(single).zIndex)>2,'single-shelf cross-layer object not above book row');
       assert(Math.abs(singleRect.bottom-parseFloat(single.style.getPropertyValue('--scene-bottom-clip'))*displayScale-board.bottom)<.1,'single-shelf cross-layer clipping did not stop at board lower edge');
       edit=open('background-main');let one=edit.querySelector('[aria-label="跨层层数"]');assert(!edit.querySelector('[aria-label="跨层显示"]').checked&&one.min==='2'&&one.parentElement.hidden,'reopening editor presents one shelf as cross-layer');edit.querySelector('[aria-label="跨层显示"]').click();one.value='3';one.dispatchEvent(new Event('input'));await commit(edit);
-      const protectedScene=JSON.stringify((await api.restore()).scene);
+      const beforeCancel=await api.restore();
       edit=open('background-main');const target=edit.querySelector('[aria-label="放置书层"]');target.value=target.options[target.options.length-1].value;
-      edit.querySelector('[data-action="save"]').click();await sleep(120);
-      assert($('decoration-edit-overlay')&&edit.querySelector('[role="status"]').textContent.includes('连续'),'invalid cross-layer edit did not report missing shelves');
-      assert(JSON.stringify((await api.restore()).scene)===protectedScene,'invalid edit changed saved placements');edit.querySelector('[data-action="cancel"]').click();if(!$('confirm-overlay').classList.contains('hidden'))$('btn-confirm-ok').click();await sleep(20);
+      target.dispatchEvent(new Event('change'));
+      await waitPreview(()=>edit.querySelectorAll('.decoration-preview-canvas > [data-layer-id^="drop-row:"]').length===2,'missing projected shelves');
+      edit.querySelector('[data-action="cancel"]').click();if(!$('confirm-overlay').classList.contains('hidden'))$('btn-confirm-ok').click();await sleep(20);
+      const afterCancel=await api.restore();
+      assert(!$('decoration-edit-overlay')&&JSON.stringify(afterCancel.layers)===JSON.stringify(beforeCancel.layers)&&JSON.stringify(afterCancel.scene)===JSON.stringify(beforeCancel.scene),'cancel changed shelves or saved placements');
       await dev.themeEditor.open('decorations');$('theme-placed-decorations').querySelector('[data-placed-id="'+id+'"] .theme-placed-edit').click();
       edit=$('decoration-edit-overlay');if(!edit.querySelector('[aria-label="绘制假书脊"]').checked)edit.querySelector('[aria-label="绘制假书脊"]').click();edit.querySelector('[aria-label="书架水平位置"]').value='1200';await commit(edit);
       const promoted=(await api.restore()).scene.items.find(i=>i.styleId==='D00');assert(promoted&&promoted.backgroundLayers[0]===1&&count(promoted.id)===1,'ordinary decoration fake books not applied');
@@ -111,7 +120,7 @@ export async function runDecorationBackgroundUiRegressions(win) {
     await writeFile(new URL('../.smoke-artifacts/decoration-background-list.png',import.meta.url),(await win.webContents.capturePage()).toPNG());
     await js(`document.querySelector('#theme-grid [data-slot="X01"]').click();document.querySelector('.theme-background-controls').scrollIntoView({block:'center'});document.getElementById('toast').classList.add('hidden');`);
     await writeFile(new URL('../.smoke-artifacts/decoration-background-controls.png',import.meta.url),(await win.webContents.capturePage()).toPNG());
-    return {backgroundCount:true,countLimits:true,d00Count:true,separateRow:true,singleShelfCrossMode:true,singleShelfLowerEdge:true,everyLayer:true,themePreview:true,instanceOverride:true,spanToggle:true,proportionalSpan:true,invalidEditPreserved:true,ordinaryBackground:true,placedList:true,stablePreview:true,previewBudget:true,removeRefresh:true};
+    return {backgroundCount:true,countLimits:true,d00Count:true,separateRow:true,singleShelfCrossMode:true,singleShelfLowerEdge:true,everyLayer:true,themePreview:true,instanceOverride:true,spanToggle:true,proportionalSpan:true,canceledTailRows:true,ordinaryBackground:true,placedList:true,stablePreview:true,previewBudget:true,removeRefresh:true};
   } finally {
     await js(`(async()=>{const saved=window.__backgroundTest;if(!saved)return;document.getElementById('decoration-edit-overlay')?.remove();document.getElementById('theme-close').click();window.__bookshelfDev.applyShelf(await window.bookshelf.setScene(saved.original.scene));if(saved.ordinary.length)window.__bookshelfDev.applyShelf(await window.bookshelf.removeSpines(saved.ordinary));await window.bookshelf.themePreferences(saved.preferences);if(saved.id)await window.bookshelf.themeDelete(saved.id);await window.__bookshelfDev.themeEditor.reload();delete window.__backgroundTest;})()`);
   }

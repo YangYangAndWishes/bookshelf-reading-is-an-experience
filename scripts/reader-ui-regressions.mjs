@@ -1,15 +1,45 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import {app} from 'electron';
+import {makeTurnBooks,verifyReaderTurns} from './reader-turn-ui-regressions.mjs';
+import {verifyReaderEntry} from './reader-entry-ui-regressions.mjs';
 
 export async function runReaderUiRegressions(win,{missing=false}={}) {
   const js=code=>win.webContents.executeJavaScript(code),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const wait=async(check,label)=>{for(let i=0;i<400;i++){const value=await check();if(value)return value;await sleep(30);}const stage=guest()?await Promise.race([guest().executeJavaScript('window.__mountedReaderStage'),sleep(1000).then(()=>'(unresponsive)')]):'(no reader view)';throw new Error('Reader UI timed out: '+label+'; stage='+stage+'; '+await js("document.getElementById('toast').textContent"));};
   const guest=()=>win.contentView.children.find(view=>view.webContents?.getURL().replaceAll('\\','/').includes('/modules/bookshelf/renderer/index.html'))?.webContents;
-  const leave=async(kind='cover')=>{
+  const leave=async(control='back',{checkCover=false,bookmark=false}={})=>{
     const contents=guest();if(!contents)return;
-    await contents.executeJavaScript(`setTimeout(()=>document.getElementById(${JSON.stringify(kind==='shelf'?'book-overlay':'btn-back-cover')})${kind==='shelf'?'.querySelector("[data-close=book]")':''}.click(),0);true`);
-    await wait(()=>!guest(),'reader detached');
+    const title=await contents.executeJavaScript("document.getElementById('book-title').textContent");
+    const matches=`!document.getElementById('cover-overlay').classList.contains('hidden') &&
+      document.getElementById('cover-title').textContent===${JSON.stringify(title)} &&
+      document.querySelector('#cover-content img')===window.__readerTest.coverImage &&
+      window.__readerTest.coverImage?.naturalWidth>0`;
+    if(checkCover)await js("window.__readerTest.coverImage=document.querySelector('#cover-content img');true");
+    // Focus is handed back after pending annotation writes and native view removal.
+    const host=win.webContents,focus=host.focus;
+    let handedBack=false;
+    host.focus=function(...args){const result=focus.apply(this,args);handedBack=true;return result;};
+    try{
+      if(control==='escape'){
+        contents.sendInputEvent({type:'keyDown',keyCode:'Escape'});
+      }else{
+        const selector=control==='close'?'#book-overlay [data-close=book]':'#btn-back-cover';
+        await contents.executeJavaScript(`setTimeout(()=>{${bookmark?'window.__bookshelfDev.toggleBookmark(2);':''}document.querySelector(${JSON.stringify(selector)}).click()},0);true`);
+      }
+      await wait(()=>!guest(),'reader detached');
+      if(checkCover&&!await js(matches))throw Error('Reader did not reveal the original cover of '+title);
+      await wait(()=>handedBack,'reader cleanup and focus handoff');
+      if(checkCover){
+        await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+        if(!await js(matches))throw Error('Cover disappeared or changed after reader cleanup: '+title);
+      }
+    }finally{host.focus=focus;}
   };
+  let turnIds;
+  if(!missing){
+    const paths=await makeTurnBooks(app.getPath('userData'));
+    turnIds=await js(`(async()=>{const paths=${JSON.stringify(paths)},dev=window.__bookshelfDev;dev.applyShelf(await window.bookshelf.addFiles(paths));return paths.map(p=>dev.getBooks().find(b=>b.path===p).id);})()`);
+  }
   await js(`(${async function(){
     const api=window.bookshelf,dev=window.__bookshelfDev,$=id=>document.getElementById(id);
     const assert=(ok,message)=>{if(!ok)throw new Error('Reader UI: '+message);};
@@ -44,6 +74,8 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
   await wait(()=>js("window.bookshelf.readerState().then(s=>s.enabled)"),'reader enabled');
   await js(`if(document.title!=='书架 Plus'||document.querySelector('.brand-name').textContent!=='书架 Plus'||document.getElementById('btn-enable-reader').getAttribute('aria-checked')!=='true')throw new Error('Enabled reader did not show Plus title');`);
   const formats=await js("window.__bookshelfDev.getBooks().filter(b=>!b.decoration).filter((b,i,a)=>a.findIndex(v=>v.type===b.type)===i).map(b=>({id:b.id,type:b.type}))");
+  await verifyReaderTurns({win,js,guest,leave,wait,ids:turnIds});
+  await verifyReaderEntry({win,js,guest,leave,wait,ids:turnIds});
   // Reproduce a view whose initial compositor frame is unavailable. PDF.js
   // cover rendering must not wait for visibility that is granted after mount.
   const pdf=await js("window.__bookshelfDev.getBooks().find(book=>book.type==='pdf'&&book.pageCount===5)");
@@ -83,6 +115,7 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
   }finally{app.removeListener('web-contents-created',suspendView);}
   // Each volume starts its own target render, including the odd last page.
   for(const fraction of [0,.4,.75]) {
+    const originalSize=win.getContentSize();
     const gate=(_event,contents)=>contents.once('dom-ready',()=>{
       if(!contents.getURL().replaceAll('\\','/').includes('/modules/bookshelf/renderer/index.html'))return;
       contents.executeJavaScript(`{
@@ -98,8 +131,14 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
       const contents=await wait(()=>guest(),'PDF volume mount');
       await wait(()=>contents.executeJavaScript('window.__volumePending?.length>0'),'PDF volume target pending');
       if(await contents.executeJavaScript('window.__mountedReaderReady')||await js('window.__volumeOpenSettled'))throw Error('PDF volume completed before its target text layer');
+      if(fraction===.4)win.setContentSize(originalSize[0]-46,originalSize[1]-30);
       await contents.executeJavaScript('window.__releaseVolumeTarget();true');
       await js('window.__volumeOpen');
+      if(fraction===.4){
+        const view=win.contentView.children.find(view=>view.webContents===contents);
+        const bounds=view.getBounds(),[width,height]=win.getContentSize();
+        if(bounds.x!==0||bounds.y!==0||bounds.width!==width||bounds.height!==height)throw Error('Reader handoff used the old window size');
+      }
       await contents.executeJavaScript(`(()=>{
         const state=window.__bookshelfDev.getState(),target=Math.min(state.totalPages,Math.round(${fraction}*state.totalPages)+1),anchor=target%2?target:target-1;
         if(!window.__mountedReaderReady||state.currentPage!==anchor||window.__mountedReaderRender.page!==anchor)throw Error('Wrong PDF volume completion');
@@ -124,7 +163,7 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
         })()`);
       }
       await leave();
-    }finally{app.removeListener('web-contents-created',gate);}
+    }finally{app.removeListener('web-contents-created',gate);if(fraction===.4)win.setContentSize(...originalSize);}
   }
   console.log('SMOKE PDF volumes: first/middle/odd-last target waits and stale render suppression verified');
   // Exercise the actual shelf click -> cover click -> mounted last PDF spread.
@@ -192,10 +231,16 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
       }else{
         assert(window.__pdfRender.renderTextLayer,'PDF text layer missing');
         $('pdf-actual-checkbox').click();for(let i=0;i<200&&$('actual-overlay').classList.contains('hidden');i++)await new Promise(r=>setTimeout(r,20));assert(!$('actual-overlay').classList.contains('hidden'),'PDF actual-size view missing');
-        $('btn-actual-close').click();
+        window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+        window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',repeat:true}));
+        assert($('actual-overlay').classList.contains('hidden')&&!$('book-overlay').classList.contains('hidden'),'Escape should close only the actual-size view');
       }
-      const initial=dev.getState().currentPage;$('btn-next').click();
-      assert(dev.getState().totalPages<=2||dev.getState().currentPage>initial,'next page failed');
+      // Volume entry and font reflow can legitimately leave us on the last spread.
+      await dev.jumpTo(1);
+      const expected=dev.getState().totalPages>2?3:1;
+      $('btn-next').click();
+      for(let i=0;i<300&&dev.getState().currentPage!==expected;i++)await new Promise(r=>setTimeout(r,20));
+      assert(dev.getState().currentPage===expected,'next page failed from the first spread');
       const state=await window.bookshelf.excerptsState();
       if(!state.current)await window.bookshelf.excerptsCreate('阅读挂载测试');
       await window.bookshelf.excerptsAppendText(type+' 摘抄测试');
@@ -218,14 +263,25 @@ export async function runReaderUiRegressions(win,{missing=false}={}) {
       }})()`);
       const {readFile}=await import('node:fs/promises');if(!(await readFile(excerpt.current,'utf8')).includes('![摘抄图片]'))throw new Error('Screenshot image not recorded in excerpt');
     }
-    await leave();
-    await js("if(document.getElementById('cover-overlay').classList.contains('hidden'))throw new Error('Back did not return to host cover')");
+    await leave(type==='md'?'escape':type==='pdf'||type==='epub'||type==='txt'?'close':'back',{checkCover:true,bookmark:type==='txt'});
     if(type==='txt') {
       await js("document.getElementById('cover').click()");const again=await wait(()=>guest(),'reopen annotations');
       await wait(()=>again.executeJavaScript('window.__mountedReaderReady===true'),'reopen ready');
-      reloadedBookmark=await again.executeJavaScript("window.__bookshelfDev.annotations().bookmarks.some(b=>b.page===1)");
-      if(!reloadedBookmark)throw new Error('Bookmark lost on reopening reader');await leave('shelf');
+      reloadedBookmark=await again.executeJavaScript("[1,2].every(page=>window.__bookshelfDev.annotations().bookmarks.some(b=>b.page===page))");
+      if(!reloadedBookmark)throw new Error('Bookmark lost when closing immediately after adding it');
+      await leave('back',{checkCover:true});
     }
+    const scroll=await js("document.getElementById('bookshelf').scrollTop");
+    if(type==='md'){
+      await js("window.__readerTest.repeated=false;window.addEventListener('keydown',e=>{window.__readerTest.repeated=e.key==='Escape'&&e.repeat&&e.isTrusted;},{once:true});true");
+      win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape',modifiers:['isautorepeat']});
+      await wait(()=>js('window.__readerTest.repeated'),'repeated native Escape received by host');
+      if(await js("document.getElementById('cover-overlay').classList.contains('hidden')"))throw Error('Held Escape skipped the cover');
+      for(const type of ['keyUp','keyDown','keyUp'])win.webContents.sendInputEvent({type,keyCode:'Escape'});
+    }else await js("document.querySelector('#cover-overlay .overlay-close').click()");
+    await wait(()=>js("document.getElementById('cover-overlay').classList.contains('hidden')"),'separate cover close');
+    await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    if(await js("document.getElementById('bookshelf').scrollTop")!==scroll)throw Error('Explicit cover close changed shelf position');
     console.log('SMOKE reader format',JSON.stringify(result));
   }
   await js(`(${async function(){

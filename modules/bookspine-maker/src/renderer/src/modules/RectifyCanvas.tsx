@@ -451,7 +451,6 @@ export default function RectifyCanvas(props: Props): JSX.Element {
           +
         </button>
       </div>
-      <div className="canvas-hint">拖动 4 个角点圈出书脊 · 滚轮缩放 · 空格拖动画布</div>
     </div>
   )
 }

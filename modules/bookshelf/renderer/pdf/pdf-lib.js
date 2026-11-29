@@ -8346,7 +8346,11 @@
           continue;
         }
         let restoreNeeded = false;
-        const spacing = (glyph.isSpace ? wordSpacing : 0) + charSpacing;
+        if (glyph.readerGbkFamily) {
+          ctx.save();
+          ctx.font = ctx.font.replace(/px .+$/, "px " + glyph.readerGbkFamily);
+        }
+        const spacing = (glyph.isSpace ? wordSpacing : 0) + charSpacing * (glyph.readerGbkFamily ? 2 : 1);
         const character = glyph.fontChar;
         const accent = glyph.accent;
         let scaledX, scaledY;
@@ -8388,9 +8392,8 @@
         }
         const charWidth = vertical ? width * widthAdvanceScale - spacing * fontDirection : width * widthAdvanceScale + spacing * fontDirection;
         x += charWidth;
-        if (restoreNeeded) {
-          ctx.restore();
-        }
+        if (restoreNeeded) ctx.restore();
+        if (glyph.readerGbkFamily) ctx.restore();
       }
       if (vertical) {
         current.y -= x;
@@ -21218,6 +21221,58 @@
   __export(pdf_worker_exports, {
     WorkerMessageHandler: () => __webpack_exports__WorkerMessageHandler
   });
+
+  // scripts/pdf-legacy-glyphs.mjs
+  var gbk = new TextDecoder("gbk", { fatal: true });
+  function legacyGbkFamily(name, properties) {
+    if (properties.type !== "TrueType" || properties.composite || properties.hasIncludedToUnicodeMap || properties.baseEncodingName !== "WinAnsiEncoding" || properties.differences?.length) return null;
+    if (!/^[\x00-\xff]+$/.test(name)) return null;
+    const declaresGbk = /(?:^|[-_])GB(?:2312|K)(?:$|[-_])/i.test(name);
+    if (!/[^\x00-\x7f]/.test(name) && !declaresGbk) return null;
+    try {
+      const family = gbk.decode(Uint8Array.from(name, (c) => c.charCodeAt(0)));
+      if (/仿宋|FangSong/i.test(family)) return "FangSong, STFangsong, serif";
+      if (/楷|KaiTi/i.test(family)) return "KaiTi, STKaiti, serif";
+      if (/黑体|雅黑/.test(family)) return 'SimHei, "Microsoft YaHei", sans-serif';
+      if (/宋|明体|細明體|隶书|魏碑/.test(family) || declaresGbk) return 'SimSun, "Songti SC", serif';
+    } catch {
+    }
+    return null;
+  }
+  var repairedRuns = /* @__PURE__ */ new WeakMap();
+  function readerGlyphs(font, source) {
+    const original = font.charsToGlyphs(source);
+    if (!font.readerGbkFamily) return original;
+    if (repairedRuns.has(original)) return repairedRuns.get(original);
+    const glyphs = [];
+    for (let i = 0; i < original.length; i++) {
+      const first = original[i], second = original[i + 1];
+      const a = first.originalCharCode, b = second?.originalCharCode;
+      if (a >= 129 && a <= 254 && b >= 64 && b <= 254 && b !== 127) {
+        let char;
+        try {
+          char = gbk.decode(Uint8Array.of(a, b));
+        } catch {
+        }
+        const standardSymbol = a >= 161 && a <= 169 && b >= 161 && b <= 254 && char && !new RegExp("\\p{Co}", "u").test(char);
+        if (char && (standardSymbol || /^[\p{Script=Han}\u3000-\u303f\uff01-\uff60\u2010-\u2026]$/u.test(char))) {
+          const glyph = new first.constructor(a * 256 + b, char, char, null, first.width + second.width, void 0, void 0, false, true);
+          glyph.readerGbkFamily = font.readerGbkFamily;
+          glyphs.push(glyph);
+          i++;
+          continue;
+        }
+        glyphs.push(first, second);
+        i++;
+        continue;
+      }
+      glyphs.push(first);
+    }
+    repairedRuns.set(original, glyphs);
+    return glyphs;
+  }
+
+  // node_modules/pdfjs-dist/build/pdf.worker.mjs
   /*!
    * @licstart The following is the entire license notice for the
    * JavaScript code in this page
@@ -44421,6 +44476,7 @@
         this.defaultVMetrics = properties.defaultVMetrics;
       }
       if (!file || file.isEmpty) {
+        this.readerGbkFamily = legacyGbkFamily(name, properties);
         if (file) {
           warn2('Font file is empty in "' + name + '" (' + this.loadedName + ")");
         }
@@ -51602,7 +51658,7 @@
     }
     handleText(chars2, state) {
       const font = state.font;
-      const glyphs = font.charsToGlyphs(chars2);
+      const glyphs = readerGlyphs(font, chars2);
       if (font.data) {
         const isAddToPathSet = !!(state.textRenderingMode & TextRenderingMode2.ADD_TO_PATH_FLAG);
         if (isAddToPathSet || state.fillColorSpace.name === "Pattern" || font.disableFontFace || this.options.disableFontFace) {
@@ -52869,7 +52925,7 @@
           }
           return;
         }
-        const glyphs = font.charsToGlyphs(chars2);
+        const glyphs = readerGlyphs(font, chars2);
         const scale = textState.fontMatrix[0] * textState.fontSize;
         for (let i = 0, ii = glyphs.length; i < ii; i++) {
           const glyph = glyphs[i];
@@ -52879,7 +52935,7 @@
           if (category.isInvisibleFormatMark) {
             continue;
           }
-          let charSpacing = textState.charSpacing + (i + 1 === ii ? extraSpacing : 0);
+          let charSpacing = textState.charSpacing * (glyph.readerGbkFamily ? 2 : 1) + (i + 1 === ii ? extraSpacing : 0);
           let glyphWidth = glyph.width;
           if (font.vertical) {
             glyphWidth = glyph.vmetric ? glyph.vmetric[0] : -glyphWidth;
@@ -52887,7 +52943,7 @@
           let scaledDim = glyphWidth * scale;
           if (!keepWhiteSpace && category.isWhitespace) {
             if (!font.vertical) {
-              charSpacing += scaledDim + textState.wordSpacing;
+              charSpacing += scaledDim + (glyph.readerGbkFamily ? 0 : textState.wordSpacing);
               textState.translateTextMatrix(charSpacing * textState.textHScale, 0);
             } else {
               charSpacing += -scaledDim + textState.wordSpacing;
@@ -77218,9 +77274,9 @@
   var docs = /* @__PURE__ */ new Map();
   async function getDoc(bookId, data) {
     const cached = docs.get(bookId);
-    if (cached) return cached;
-    const bytes = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data);
-    const doc = await __webpack_exports__getDocument({
+    if (cached) return cached.promise;
+    const bytes = new Uint8Array(data);
+    const task = __webpack_exports__getDocument({
       data: bytes,
       isEvalSupported: false,
       useSystemFonts: true,
@@ -77228,166 +77284,58 @@
       cMapPacked: true,
       standardFontDataUrl: STANDARD_FONT_URL,
       verbosity: __webpack_exports__VerbosityLevel.ERRORS
-    }).promise;
-    docs.set(bookId, doc);
-    return doc;
+    });
+    docs.set(bookId, task);
+    try {
+      return await task.promise;
+    } catch (error) {
+      if (docs.get(bookId) === task) docs.delete(bookId);
+      throw error;
+    }
   }
   async function renderPage(bookId, data, pageNum, scale) {
     const doc = await getDoc(bookId, data);
     const page = await doc.getPage(pageNum);
-    let hasImages = false;
-    try {
-      const ops = await page.getOperatorList();
-      const OPS3 = __webpack_exports__OPS;
-      hasImages = ops.fnArray.some(
-        (fn) => fn === OPS3.paintImageXObject || fn === OPS3.paintInlineImageXObject || fn === OPS3.paintImageMaskXObject || fn === OPS3.paintJpegXObject
-      );
-    } catch {
-      hasImages = true;
-    }
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
-    const ctx = canvas.getContext("2d");
-    await page.render({ canvasContext: ctx, viewport }).promise;
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
     page.cleanup();
-    const dataUrl = canvas.toDataURL("image/png");
-    return { dataUrl, width: viewport.width, height: viewport.height, hasImages };
-  }
-  var REVERSE_BYTE = /* @__PURE__ */ new Map([
-    [956, 181],
-    // μ ← 0xB5（WinAnsi 的 µ）
-    [181, 181]
-    // µ
-  ]);
-  function buildBytes(s) {
-    const bytes = [];
-    const unknown = [];
-    for (let i = 0; i < s.length; i++) {
-      const c = s.charCodeAt(i);
-      if (c <= 255) {
-        bytes.push(c);
-      } else if (REVERSE_BYTE.has(c)) {
-        bytes.push(REVERSE_BYTE.get(c));
-      } else {
-        unknown.push(bytes.length);
-        bytes.push(-1);
-      }
-    }
-    return { bytes, unknown };
-  }
-  function looseGbkBytes(input, big5) {
-    const out = [];
-    let i = 0;
-    while (i < input.length) {
-      const b = input[i];
-      if (b < 128) {
-        out.push(b);
-        i += 1;
-        continue;
-      }
-      if (i + 1 >= input.length) {
-        out.push(b);
-        i += 1;
-        continue;
-      }
-      let b2 = input[i + 1];
-      const validTrail = big5 ? b2 >= 64 && b2 !== 127 && b2 !== 255 : b2 >= 64 && b2 !== 127;
-      if (!validTrail) b2 |= 128;
-      out.push(b, b2);
-      i += 2;
-    }
-    return out;
-  }
-  function tryDecode(bytes, enc, big5) {
-    try {
-      const d = new TextDecoder(enc, { fatal: false }).decode(Uint8Array.from(looseGbkBytes(bytes, big5)));
-      if (d && !d.includes("\uFFFD")) return d;
-    } catch {
-    }
-    return null;
-  }
-  function plainLatin1(bytes) {
-    let out = "";
-    for (const b of bytes) out += String.fromCharCode(b & 255);
-    return out;
-  }
-  function repairLegacyText(s) {
-    if (!s) return s;
-    let high = 0;
-    for (let i = 0; i < s.length; i++) {
-      const c = s.charCodeAt(i);
-      if (c > 255 && !REVERSE_BYTE.has(c)) return s;
-      if (c > 127) high++;
-    }
-    if (!high || high / s.length < 0.4) return s;
-    const { bytes, unknown } = buildBytes(s);
-    if (!unknown.length) {
-      for (const [enc, big5] of [["gbk", false], ["big5", true]]) {
-        const out = tryDecode(bytes, enc, big5);
-        if (out) return out;
-      }
-      return s;
-    }
-    if (unknown.length > 2) return s;
-    const candidates = [];
-    for (let b = 129; b <= 254; b++) candidates.push(b);
-    const work = bytes.slice();
-    const search = (k) => {
-      if (k === unknown.length) {
-        for (const [enc, big5] of [["gbk", false], ["big5", true]]) {
-          const out = tryDecode(work, enc, big5);
-          if (out) return out;
-        }
-        return null;
-      }
-      for (const b of candidates) {
-        work[unknown[k]] = b;
-        const r = search(k + 1);
-        if (r) return r;
-      }
-      return null;
-    };
-    const fixed = search(0);
-    if (fixed) return fixed;
-    return plainLatin1(bytes.map((b) => b < 0 ? 32 : b));
-  }
-  var LEGACY_PAGE_RATIO = 0.3;
-  function pageHighRatio(items) {
-    let total = 0;
-    let high = 0;
-    for (const it of items) {
-      const s = it && it.str;
-      if (!s) continue;
-      total += s.length;
-      for (let i = 0; i < s.length; i += 1) if (s.charCodeAt(i) > 127) high += 1;
-    }
-    return total ? high / total : 0;
+    return { dataUrl: canvas.toDataURL("image/png"), width: viewport.width, height: viewport.height };
   }
   async function renderTextLayer(bookId, data, pageNum, scale) {
     const doc = await getDoc(bookId, data);
     const page = await doc.getPage(pageNum);
     const viewport = page.getViewport({ scale });
     const tc = await page.getTextContent();
+    const measure = document.createElement("canvas").getContext("2d");
     const items = [];
-    const legacy = pageHighRatio(tc.items) >= LEGACY_PAGE_RATIO;
     for (const it of tc.items) {
-      const str = legacy ? repairLegacyText(it.str) : it.str;
-      if (!str) continue;
+      if (!it.str) continue;
       const tx = __webpack_exports__Util.transform(viewport.transform, it.transform);
-      const fontHeight = Math.hypot(tx[2], tx[3]);
-      if (!(fontHeight > 0)) continue;
+      const height = Math.hypot(tx[2], tx[3]);
+      if (!(height > 0)) continue;
+      const style = tc.styles[it.fontName];
+      const fontFamily = style?.fontFamily || "sans-serif";
+      measure.font = height + "px " + fontFamily;
+      const naturalWidth = measure.measureText(it.str).width;
+      const width = (style?.vertical ? it.height : it.width) * scale;
+      const angle = Math.atan2(tx[1], tx[0]) + (style?.vertical ? Math.PI / 2 : 0);
+      const ascent = height * (style?.ascent ?? 1 + (style?.descent ?? -0.2));
       items.push({
-        str,
-        left: tx[4],
-        top: tx[5] - fontHeight,
-        width: it.width * scale,
-        height: fontHeight
+        str: it.str,
+        fontFamily,
+        height,
+        naturalWidth,
+        left: tx[4] + ascent * Math.sin(angle),
+        top: tx[5] - ascent * Math.cos(angle),
+        angle,
+        scaleX: width > 0 && naturalWidth > 0 ? width / naturalWidth : 1
       });
     }
     page.cleanup();
-    return { items, hasText: items.length > 0, legacy, width: viewport.width, height: viewport.height };
+    return { items, hasText: items.length > 0 };
   }
   async function closeDoc(bookId) {
     const doc = docs.get(bookId);
@@ -77399,5 +77347,5 @@
       }
     }
   }
-  window.__pdfRender = { renderPage, renderTextLayer, closeDoc };
+  window.__pdfRender = { renderPage, renderTextLayer, closeDoc, pageCount: async (id, data) => (await getDoc(id, data)).numPages };
 })();

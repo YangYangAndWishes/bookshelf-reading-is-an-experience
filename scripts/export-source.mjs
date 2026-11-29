@@ -12,6 +12,10 @@ const destination=resolve(root,process.argv[2]||'release/public-source');
 const inside=relative(resolve(root,'release'),destination);
 assert.ok(inside&&!isAbsolute(inside)&&inside!=='..'&&!inside.startsWith('..'+sep),'Choose a new directory inside release/');
 const files=new Set();
+const localPdfTests=new Set([
+  'scripts/pdf-encoding-probe.mjs',
+  'scripts/test-pdf-encoding-reader-ui.mjs',
+]);
 const blocked=/(?:^|\/)(?:node_modules|\.git|\.tools|\.npm-cache|__pycache__|evaluation|theme-output|推荐主题包|打包工具测试|\.e2e|\.smoke-[^/]*)(?:\/|$)|(?:\.log|\.pyc)$/;
 async function add(file){
   assert.ok(!blocked.test(file),'Local-only content selected: '+file);
@@ -23,7 +27,7 @@ async function add(file){
 async function tree(folder){
   for(const entry of await readdir(join(root,folder),{withFileTypes:true})){
     const file=folder+'/'+entry.name;
-    if(blocked.test(file))continue;
+    if(blocked.test(file)||localPdfTests.has(file))continue;
     assert.ok(!entry.isSymbolicLink(),'Source export rejects links: '+file);
     if(entry.isDirectory())await tree(file);else await add(file);
   }

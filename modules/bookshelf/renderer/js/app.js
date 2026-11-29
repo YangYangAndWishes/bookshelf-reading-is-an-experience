@@ -126,6 +126,7 @@
   let openData = null;
   let totalPages = 0;
   let currentPage = 1;
+  let requestedPage = 1;
   let fanGroups = 0;
   let fanGroupSize = 1;
   const pdfPageCache = new Map(); // pageNum -> dataUrl
@@ -770,7 +771,7 @@
   }
 
   function loadSettings() {
-    api
+    return api
       .getSettings()
       .then((s) => {
         const sh = (s && s.shelfStyle) || {};
@@ -2068,24 +2069,32 @@
   }
 
   // --- cover ------------------------------------------------------------
-  async function openCover(book) {
-    // 记下书架滚动位置，退出二级页面后要回到这里（问题3）。
-    shelfScroll = els.bookshelf ? els.bookshelf.scrollTop : 0;
+  async function prepareBook(book) {
     // Release the previous PDF document when switching to another book.
     if (currentBook && currentBook.id !== book.id && isPdfType(currentBook.type) && window.__pdfRender) {
       window.__pdfRender.closeDoc(currentBook.id).catch(() => {});
     }
     currentBook = book;
+    ++pageRenderGeneration;
     pdfPageCache.clear();
     pdfTextCache.clear();
     pdfBytes = null;
+    openData = await api.openBook(book.id);
+    if (!openData || openData.error) throw new Error(openData?.error || '无法读取图书');
+    if (isPdfType(book.type)) {
+      const bytes = await api.getPdfFile(book.id);
+      if (!bytes?.byteLength) throw new Error(bytes?.error || '无法读取 PDF 文件');
+      pdfBytes = bytes;
+      if (!(openData.pageCount || book.pageCount)) openData.pageCount = await window.__pdfRender.pageCount(book.id, bytes);
+    }
+    await initialSettings;
+  }
+
+  async function openCover(book) {
+    shelfScroll = els.bookshelf ? els.bookshelf.scrollTop : 0;
     showLoading('正在取出图书…');
     try {
-      openData = await api.openBook(book.id);
-      if (isPdfType(book.type)) {
-        const bytes = await api.getPdfFile(book.id);
-        if (bytes && !bytes.error) pdfBytes = bytes;
-      }
+      await prepareBook(book);
     } catch (err) {
       openData = null;
       console.error(err);
@@ -2246,6 +2255,7 @@
     }
     pendingVolumeFrac = null;
     pendingVolumeBookId = null;
+    requestedPage = currentPage;
     els.fanTotal.textContent = totalPages;
     syncAnnoColor();
     buildFan();
@@ -2292,16 +2302,24 @@
   let pageRenderGeneration = 0;
   async function renderPage() {
     const generation = ++pageRenderGeneration;
-    const bookId = currentBook.id, page = currentPage;
+    if (!isPdfType(currentBook.type)) syncEpubLayout();
+    const bookId = currentBook.id, page = requestedPage;
     if (isPdfType(currentBook.type)) {
-      await Promise.all([
-        renderPdfPageInto(els.pageStage, page, generation),
-        renderPdfPageInto(els.pageStage2, page + 1, generation),
-      ]);
+      const stages = [els.pageStage, els.pageStage2];
+      const pages = await Promise.all(stages.map((_,i)=>preparePdfPage(page+i,generation)));
+      if (generation !== pageRenderGeneration) return { stale: true };
+      stages.forEach((stage,i)=>{
+        const content=pages[i];
+        if(content.matches('.pdf-page-wrap'))fitPdfImage(stage,content);
+        stage.replaceChildren(content);
+        stage.dataset.pdfPage=String(page+i);
+        stage.dataset.pdfGeneration=String(generation);
+      });
     } else {
-      renderEpubSpread();
+      renderEpubPageInto(els.pageStage, epubPages[page - 1]);
+      renderEpubPageInto(els.pageStage2, epubPages[page]);
     }
-    if (generation !== pageRenderGeneration) return { stale: true };
+    currentPage = page;
     decorateBookmark(els.pageStage, currentPage);
     decorateBookmark(els.pageStage2, currentPage + 1 <= totalPages ? currentPage + 1 : 0);
     decorateFanBookmarks();
@@ -2309,32 +2327,28 @@
     return { generation, bookId, page, totalPages };
   }
 
-  // PDF 高亮：把记录的文本层 span 背景涂成标记色
+  // PDF ink is in the image beneath the selectable spans.
   function applyPdfHighlights(layer, pageNum) {
     const marks = annoOf(currentBook).highlights.filter((h) => h.page === pageNum && Array.isArray(h.spans));
     if (!marks.length) return;
+    const tint = `color-mix(in srgb, ${annotationColor} 35%, transparent)`;
     const spans = layer.querySelectorAll('span');
     for (const h of marks) {
       for (const i of h.spans) {
         const s = spans[i];
-        if (s) s.style.background = annotationColor;
+        if (s) s.style.backgroundColor = tint;
       }
     }
   }
 
-  async function renderPdfPageInto(stage, pageNum, generation) {
+  async function preparePdfPage(pageNum, generation) {
     const active = () => generation === pageRenderGeneration;
-    stage.dataset.pdfPage = String(pageNum);
-    stage.dataset.pdfGeneration = String(generation);
-    if (pageNum > totalPages) {
-      stage.innerHTML = '<div class="muted">本页无内容</div>';
-      return;
-    }
-    const info = await getPdfPageInfo(pageNum);
+    const message=text=>{const node=document.createElement('div');node.className='muted';node.textContent=text;return node;};
+    if (pageNum > totalPages) return message('本页无内容');
+    const url = await getPdfPageUrl(pageNum);
     if (!active()) return;
-    if (!info || !info.url) {
-      stage.innerHTML = `<div class="muted">无法渲染第 ${pageNum} 页</div>`;
-      return;
+    if (!url) {
+      return message(`无法渲染第 ${pageNum} 页`);
     }
     const tl = await getPdfTextLayer(pageNum);
     if (!active()) return;
@@ -2343,75 +2357,47 @@
     wrap.dataset.pdfPage = String(pageNum);
     wrap.dataset.pdfGeneration = String(generation);
 
-    // 情况一：字体未嵌入 + 旧编码（pdf.js 只会画出乱码字形）
-    // → 用还原后的文字层直接绘制；本页若有图片，则把它作为背景保留。
-    if (tl && tl.hasText && tl.legacy) {
-      wrap.classList.add('pdf-page-textmode');
-      if (info.hasImages) {
-        const bg = document.createElement('img');
-        bg.className = 'pdf-page-bg';
-        bg.src = info.url;
-        bg.alt = '';
-        bg.draggable = false;
-        wrap.appendChild(bg);
-      }
+    const img = document.createElement('img');
+    img.className = 'pdf-page';
+    img.src = url;
+    img.alt = `第 ${pageNum} 页`;
+    img.draggable = false;
+    wrap.appendChild(img);
+    if (tl?.hasText) {
       const layer = document.createElement('div');
-      layer.className = 'pdf-text-layer pdf-text-visible';
+      layer.className = 'pdf-text-layer';
       for (const it of tl.items) {
-        const s = document.createElement('span');
-        s.textContent = it.str;
-        s.style.left = it.left + 'px';
-        s.style.top = it.top + 'px';
-        s.style.fontSize = it.height + 'px';
-        layer.appendChild(s);
+        const span = document.createElement('span');
+        span.textContent = it.str;
+        Object.assign(span.style, {
+          left: it.left + 'px', top: it.top + 'px', fontSize: it.height + 'px',
+          fontFamily: it.fontFamily, width: it.naturalWidth + 'px', height: it.height + 'px',
+          transform: `rotate(${it.angle}rad) scaleX(${it.scaleX})`,
+        });
+        layer.appendChild(span);
       }
       applyPdfHighlights(layer, pageNum);
       wrap.appendChild(layer);
-      wrap.dataset.naturalWidth = String(Math.round(tl.width));
-      wrap.dataset.naturalHeight = String(Math.round(tl.height));
     } else {
-      const img = document.createElement('img');
-      img.className = 'pdf-page';
-      img.src = info.url;
-      img.alt = `第 ${pageNum} 页`;
-      img.draggable = false;
-      wrap.appendChild(img);
-      // 有文字 → 叠加透明文本层，便于选中/复制文字；没有文字 → 整页可作为图片选中。
-      if (tl && tl.hasText) {
-        const layer = document.createElement('div');
-        layer.className = 'pdf-text-layer';
-        for (const it of tl.items) {
-          const s = document.createElement('span');
-          s.textContent = it.str;
-          s.style.left = it.left + 'px';
-          s.style.top = it.top + 'px';
-          s.style.fontSize = it.height + 'px';
-          if (it.width > 0) s.style.width = it.width + 'px';
-          layer.appendChild(s);
-        }
-        applyPdfHighlights(layer, pageNum);
-        wrap.appendChild(layer);
-      } else {
-        wrap.classList.add('pdf-page-selectall');
-      }
+      wrap.classList.add('pdf-page-selectall');
     }
 
-    stage.innerHTML = '';
-    stage.appendChild(wrap);
-    fitPdfImageWhenReady(stage);
+    try { await img.decode(); }
+    catch { return message(`无法渲染第 ${pageNum} 页`); }
+    return wrap;
   }
 
-  // Render a PDF page (cached): 数据 URL + 本页是否含图片。
-  async function getPdfPageInfo(pageNum) {
+  // Cache the painted page for the spread and actual-size views.
+  async function getPdfPageUrl(pageNum) {
     const cached = pdfPageCache.get(pageNum);
     if (cached) return cached;
     if (!pdfBytes || !window.__pdfRender) return null;
     try {
-      const r = await window.__pdfRender.renderPage(currentBook.id, pdfBytes, pageNum, PDF_RENDER_SCALE);
-      if (r && r.dataUrl) {
-        const info = { url: r.dataUrl, hasImages: !!r.hasImages, width: r.width, height: r.height };
-        pdfPageCache.set(pageNum, info);
-        return info;
+      const bookId=currentBook.id, bytes=pdfBytes;
+      const r = await window.__pdfRender.renderPage(bookId, bytes, pageNum, PDF_RENDER_SCALE);
+      if (r?.dataUrl) {
+        if(currentBook?.id===bookId&&pdfBytes===bytes)pdfPageCache.set(pageNum, r.dataUrl);
+        return r.dataUrl;
       }
     } catch (err) {
       console.error(err);
@@ -2424,14 +2410,15 @@
     if (pdfTextCache.has(pageNum)) return pdfTextCache.get(pageNum);
     if (!pdfBytes || !window.__pdfRender || !window.__pdfRender.renderTextLayer) return null;
     try {
+      const bookId=currentBook.id, bytes=pdfBytes;
       const r = await window.__pdfRender.renderTextLayer(
-        currentBook.id,
-        pdfBytes,
+        bookId,
+        bytes,
         pageNum,
         PDF_RENDER_SCALE,
       );
       if (r) {
-        pdfTextCache.set(pageNum, r);
+        if(currentBook?.id===bookId&&pdfBytes===bytes)pdfTextCache.set(pageNum, r);
         return r;
       }
     } catch (err) {
@@ -2442,12 +2429,11 @@
 
   // Size a PDF page image proportionally so that one edge reaches the stage's
   // available size (contain). Actual-size is a separate scrollable view.
-  function fitPdfImage(stage) {
-    const wrap = stage && stage.querySelector('.pdf-page-wrap');
+  function fitPdfImage(stage, wrap=stage.querySelector('.pdf-page-wrap')) {
     if (!wrap) return;
     const img = wrap.querySelector('img.pdf-page');
-    const natW = img ? img.naturalWidth : Number(wrap.dataset.naturalWidth) || 0;
-    const natH = img ? img.naturalHeight : Number(wrap.dataset.naturalHeight) || 0;
+    const natW = img?.naturalWidth;
+    const natH = img?.naturalHeight;
     if (!natW || !natH) return;
     const cs = getComputedStyle(stage);
     const availW = Math.max(40, stage.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0));
@@ -2455,10 +2441,8 @@
     const scale = Math.min(availW / natW, availH / natH);
     const w = Math.max(1, Math.round(natW * scale));
     const h = Math.max(1, Math.round(natH * scale));
-    if (img) {
-      img.style.width = w + 'px';
-      img.style.height = h + 'px';
-    }
+    img.style.width = w + 'px';
+    img.style.height = h + 'px';
     // 文本层与页面同尺寸缩放（span 坐标基于渲染分辨率）。
     wrap.style.width = w + 'px';
     wrap.style.height = h + 'px';
@@ -2467,22 +2451,6 @@
       tl.style.width = natW + 'px';
       tl.style.height = natH + 'px';
       tl.style.transform = `scale(${w / natW})`;
-    }
-  }
-
-  function fitPdfImageWhenReady(stage) {
-    const wrap = stage && stage.querySelector('.pdf-page-wrap');
-    if (!wrap) return;
-    const img = wrap.querySelector('img.pdf-page');
-    if (!img) {
-      // 文字模式（无图片）：直接按文字层尺寸适配
-      fitPdfImage(stage);
-      return;
-    }
-    if (img.complete && img.naturalWidth) {
-      fitPdfImage(stage);
-    } else {
-      img.addEventListener('load', () => fitPdfImage(stage));
     }
   }
 
@@ -2505,13 +2473,13 @@
     els.actualLabel.textContent =
       pages.length === 2 ? `实际大小 · 第 ${pages[0]}–${pages[1]} 页` : `实际大小 · 第 ${pages[0]} 页`;
     for (const p of pages) {
-      const pinfo = await getPdfPageInfo(p);
-      if (!pinfo || !pinfo.url) continue;
+      const url = await getPdfPageUrl(p);
+      if (!url) continue;
       const wrap = document.createElement('div');
       wrap.className = 'actual-page-wrap';
       const img = document.createElement('img');
       img.className = 'actual-page-img';
-      img.src = pinfo.url;
+      img.src = url;
       img.alt = `第 ${p} 页`;
       img.addEventListener('load', () => {
         img.style.width = Math.round(img.naturalWidth * PDF_ACTUAL_FACTOR) + 'px';
@@ -2526,11 +2494,6 @@
   function closeActualView() {
     els.actualOverlay.classList.add('hidden');
     if (els.pdfActualCheckbox) els.pdfActualCheckbox.checked = false;
-  }
-
-  function renderEpubSpread() {
-    renderEpubPageInto(els.pageStage, epubPages[currentPage - 1]);
-    renderEpubPageInto(els.pageStage2, epubPages[currentPage]);
   }
 
   function renderEpubPageInto(stage, page) {
@@ -2659,12 +2622,18 @@
     return preferPageBoundary(text, lo);
   }
 
-  function repaginateEpub() {
+  let epubLayoutKey;
+  function epubLayout(){
+    const {w,h}=pageContentBox();
+    return {w,h,key:[w,h,epubFontPx()].join('/')};
+  }
+  function repaginateEpub({w,h,key}=epubLayout()) {
+    epubLayoutKey=key;
     epubPages = [];
     const flows = openData && Array.isArray(openData.flows) ? openData.flows : [];
     if (!flows.length) return;
-    const { w, h } = pageContentBox();
     const m = getEpubMeasure(w);
+    m.style.paddingRight='4px'; // Match the text body's inset when finding line breaks.
     m.style.fontSize = epubFontPx() + 'px';
     const maxH = Math.max(60, h - 8);
     let idx = 0;
@@ -2703,25 +2672,22 @@
     epubFontIndex = clamp(i, 0, EPUB_FONT_FACTORS.length - 1);
     if (els.epubFontSlider) els.epubFontSlider.value = epubFontIndex;
     if (els.epubFontLabel) els.epubFontLabel.textContent = EPUB_FONT_LABELS[epubFontIndex];
-    if (!els.bookOverlay.classList.contains('hidden') && !isPdfType(currentBook?.type)) {
-      repaginateEpub();
-      totalPages = epubPages.length || 1;
-      currentPage = clamp(currentPage, 1, Math.max(1, totalPages));
-      els.fanTotal.textContent = totalPages;
-      buildFan();
-      renderPage();
-    }
+    refitEpub();
   }
 
-  function refitEpub() {
-    if (!isPdfType(currentBook?.type) && !els.bookOverlay.classList.contains('hidden')) {
-      repaginateEpub();
+  function syncEpubLayout() {
+    const layout=epubLayout();
+    if(layout.key!==epubLayoutKey){
+      repaginateEpub(layout);
       totalPages = epubPages.length || 1;
-      currentPage = clamp(currentPage, 1, Math.max(1, totalPages));
+      requestedPage = spreadAnchor(requestedPage);
       els.fanTotal.textContent = totalPages;
       buildFan();
-      renderPage();
+      return true;
     }
+  }
+  function refitEpub() {
+    if (!isPdfType(currentBook?.type) && !els.bookOverlay.classList.contains('hidden') && syncEpubLayout())renderPage();
   }
 
   function updateControls() {
@@ -2730,9 +2696,12 @@
       right > currentPage
         ? `第 ${currentPage}–${right} 页 / 共 ${totalPages} 页`
         : `第 ${currentPage} / ${totalPages} 页`;
-    els.btnPrev.disabled = currentPage <= 1;
-    els.btnNext.disabled = currentPage + 2 > totalPages;
+    updateFlipButtons();
     updateFan();
+  }
+  function updateFlipButtons(){
+    els.btnPrev.disabled=requestedPage<=1;
+    els.btnNext.disabled=requestedPage+2>totalPages;
   }
 
   function spreadAnchor(page) {
@@ -2743,12 +2712,32 @@
 
   function jumpTo(page) {
     if (!totalPages) return;
-    currentPage = spreadAnchor(page);
+    requestedPage = spreadAnchor(page);
+    updateFlipButtons();
     return renderPage();
   }
 
   function flip(delta) {
-    jumpTo(currentPage + 2 * delta);
+    const page=spreadAnchor(requestedPage+2*delta);
+    if(page!==requestedPage)return jumpTo(page);
+  }
+
+  // Chromium exposes wheel detents as multiples of 120. Precision scrolling
+  // arrives as a burst of pixel deltas, including its decaying momentum.
+  let lastSmoothWheel=-Infinity;
+  function turnReadingWheel(event){
+    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+       !event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY)||
+       !els.actualOverlay.classList.contains('hidden'))return;
+    event.preventDefault();
+    const ticks=Math.abs(event.wheelDeltaY||0)/120;
+    const wholeTicks=Number.isInteger(ticks)?ticks:0;
+    if(event.deltaMode===0&&!wholeTicks){
+      const continuing=event.timeStamp-lastSmoothWheel<200;
+      lastSmoothWheel=event.timeStamp;
+      if(continuing)return;
+    }
+    flip(Math.sign(event.deltaY)*(wholeTicks||1));
   }
 
   // =========================================================================
@@ -3301,10 +3290,14 @@
   }
 
   function backToCover() {
+    if (api.leaveReader) return api.leaveReader();
+    ++pageRenderGeneration;
     els.bookOverlay.classList.add('hidden');
   }
 
   function closeBook() {
+    if (api.leaveReader) return backToCover();
+    ++pageRenderGeneration;
     els.bookOverlay.classList.add('hidden');
     els.coverOverlay.classList.add('hidden');
     pendingVolumeFrac = null;
@@ -3593,6 +3586,7 @@
     $('btn-back-cover').addEventListener('click', backToCover);
 
     els.btnPrev.addEventListener('click', () => flip(-1));
+    els.readingPane.closest('.book-body').addEventListener('wheel',turnReadingWheel,{passive:false});
     els.btnNext.addEventListener('click', () => flip(1));
 
     els.pageFan.addEventListener('click', (e) => {
@@ -3643,6 +3637,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && e.repeat) return;
       const typing =
         document.activeElement &&
         /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
@@ -3667,8 +3662,8 @@
   }
 
   bind();
-  restoreBookshelf();
-  loadSettings();
+  if (!api.mountState) restoreBookshelf();
+  const initialSettings = loadSettings();
   refreshExcerpt();
 
   // Minimal dev/test hook (also handy via DevTools). Harmless in production.
@@ -3734,6 +3729,7 @@
     refreshExcerpt,
     // 重新从主进程拉一次状态并重渲染（自检用）
     refreshShelf: async () => applyShelf(await api.restore()),
+    prepareBook,
     openCover,
     openBookView,
     jumpTo,

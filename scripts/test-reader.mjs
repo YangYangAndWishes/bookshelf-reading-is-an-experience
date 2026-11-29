@@ -9,7 +9,7 @@ import {EventEmitter} from 'node:events';
 import {buildPdfBundles} from './build-pdf.mjs';
 import { createOptionalReader, READER_FILES } from '../src/optional-reader.mjs';
 import { writeAtomic, flushFileWrites } from '../src/atomic-file.mjs';
-import { patchReaderSource,patchReaderHtml } from '../modules/bookshelf/integration/rendering-patch.mjs';
+import { patchReaderSource,patchReaderHtml,pdfEntryPatches,readerStylePatches } from '../modules/bookshelf/integration/rendering-patch.mjs';
 
 const project=resolve(fileURLToPath(new URL('..',import.meta.url)));
 async function fixture(run){
@@ -102,6 +102,8 @@ test('reader sources match upstream plus the explicit generation patch, and PDF 
     if(file==='renderer/pdf/pdf-lib.js')continue;
     let bytes=await readFile(new URL(file,root));
     if(file==='renderer/js/app.js')bytes=Buffer.from(patchReaderSource(bytes.toString('utf8'),true));
+    if(file==='renderer/pdf/entry.js')bytes=Buffer.from(patchReaderSource(bytes.toString('utf8'),true,pdfEntryPatches));
+    if(file==='renderer/css/style.css')bytes=Buffer.from(patchReaderSource(bytes.toString('utf8'),true,readerStylePatches));
     if(file==='renderer/index.html')bytes=Buffer.from(patchReaderHtml(bytes.toString('utf8'),true));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),digest,file);
   }

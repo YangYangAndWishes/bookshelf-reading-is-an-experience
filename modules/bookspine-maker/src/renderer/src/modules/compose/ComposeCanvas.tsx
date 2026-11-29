@@ -495,9 +495,6 @@ export default function ComposeCanvas(props: Props): JSX.Element {
           +
         </button>
       </div>
-      <div className="canvas-hint">
-        拖动移动 · 角点缩放 · 顶部圆点旋转 · Shift 约束 · 滚轮缩放
-      </div>
     </div>
   )
 }

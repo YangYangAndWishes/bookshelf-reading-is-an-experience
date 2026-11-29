@@ -1,0 +1,155 @@
+// Runs inside the isolated desktop fixture through the normal editor controls.
+export async function verifyCoreFrames(restart=false){
+  const api=window.bookshelf,dev=window.__bookshelfDev;
+  const wait=async check=>{
+    for(let i=0;i<250;i++){if(check())return;await new Promise(r=>setTimeout(r,20));}
+    throw Error('Core frame: '+check);
+  };
+  const near=(actual,expected,name)=>{if(!Number.isFinite(actual)||Math.abs(actual-expected)>.35)throw Error(name+': '+actual+' vs '+expected);};
+  const get=async()=> (await api.restore()).scene.items.find(i=>i.id==='frame-a');
+  if(restart){
+    const a=await get();
+    near(a.artwork.frameWidth,280,'restarted crop');near(a.display.image.width,restart.finalImage,'restarted image');
+    if(a.artwork.syncRange!==false||!a.noOccupation||a.coreLayers.join()!=='2,4')throw Error('Lost core settings');
+    await dev.themeEditor.open('decorations');
+    const entry=document.querySelector('.theme-placed-row[data-placed-id="frame-a"]');
+    if(!entry)throw Error('Missing zero-core instance');
+    [...entry.querySelectorAll('button')].find(b=>b.textContent==='编辑').click();
+    await wait(()=>document.querySelector('#decoration-edit-overlay .artwork-stage').fit);
+    return {frame:a.display.frame.width,core:a.coreLayers,zero:a.noOccupation};
+  }
+  let shelf=await api.restore();while(shelf.layers.length<4)shelf=await api.createLayer('核心层测量');
+  const c=document.createElement('canvas');c.width=100;c.height=80;c.getContext('2d').fillRect(0,0,100,80);c.getContext('2d').clearRect(3,3,12,12);
+  const t=await api.themeSave({name:'核心层与取景',decorations:{D01:{image:c.toDataURL()}}},true);
+  await api.themePreferences({activeId:t.id});await dev.themeEditor.reload();
+  const base={styleId:'D01',span:1,width:100,height:80,anchorHeight:80,layerId:shelf.layers[0].id,backgroundLayers:[]};
+  dev.applyShelf(await api.setScene({items:[{...base,id:'frame-a',x:300},{...base,id:'frame-b',x:450}]}));
+  let editor;
+  const q=s=>editor.querySelector(s),label=n=>q('[aria-label="'+n+'"]'),named=n=>[...editor.querySelectorAll('button')].find(b=>b.textContent===n).click();
+  const settle=async()=>{await new Promise(r=>setTimeout(r,70));await wait(()=>q('.artwork-stage').fit&&!q('.decoration-live-preview').hasAttribute('aria-busy'));};
+  const open=async()=>{
+    document.querySelector('#shelves [data-object-id="frame-a"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:350,clientY:140}));
+    [...document.querySelectorAll('.cursor-menu-item')].find(b=>b.textContent==='编辑模式').click();editor=document.querySelector('#decoration-edit-overlay');await settle();
+  };
+  const drag=async(edge,delta)=>{
+    named('显示框');await settle();const stage=q('.artwork-stage'),handle=q('[data-edge="'+edge+'"]'),r=handle.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2,start=stage.setPointerCapture;
+    const emit=(node,type,dx)=>node.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:2,button:0,clientX:x+dx*stage.fit.scale,clientY:y}));
+    try{stage.setPointerCapture=()=>{};emit(handle,'pointerdown',0);emit(stage,'pointermove',delta);emit(stage,'pointerup',delta);}finally{stage.setPointerCapture=start;}
+    await settle();
+  };
+  const number=async(name,n)=>{const input=label(name);input.value=n;input.dispatchEvent(new Event('input'));await settle();};
+  const frame=()=>parseFloat(q('.decoration-preview-selected > .decoration-display-frame').style.width);
+  const logicalImageLeft=()=>{const el=q('.decoration-preview-selected'),art=el.querySelector('image'),box=el.getBoundingClientRect();
+    return (new DOMPoint(0,40).matrixTransform(art.getScreenCTM()).x-box.left)/(box.width/parseFloat(el.style.width))-parseFloat(el.style.getPropertyValue('--scene-left-clip'));};
+  const dbl=async(x,y)=>{
+    const el=q('.artwork-shelf-content image'),point=new DOMPoint(x,y).matrixTransform(el.getScreenCTM());
+    q('.artwork-stage').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,clientX:point.x,clientY:point.y}));await settle();
+  };
+  await open();await drag('e',60);label('锁定长宽比').click();await settle();
+  const height=()=>q('.artwork-shelf-content image').getBoundingClientRect().height/q('.artwork-stage').fit.scale;
+  const initialHeight=height();
+  await dbl(8,8);near(Number(label('图片横向缩放 %').value),100,'transparent pixels ignore double-click');
+  await dbl(50,40);near(Number(label('图片横向缩放 %').value),160,'frame-mode fit');near(height(),initialHeight,'unlocked fit height');
+  named('取消');await wait(()=>!document.getElementById('confirm-overlay').classList.contains('hidden'));document.getElementById('btn-confirm-ok').click();
+  await wait(()=>!editor.isConnected);
+  await open();await drag('w',-20);near(frame(),120,'west width');near(logicalImageLeft(),20,'west origin');
+  await drag('w',20);near(frame(),100,'west crop');if(label('显示范围同步变化').checked)throw Error('Sync after inward drag');
+  label('显示范围同步变化').click();await settle();await drag('e',100);
+  near(frame(),200,'pinned width');near(logicalImageLeft(),0,'east origin');
+  near(Number(label('书架水平位置滑块').max),1408-200,'slider endpoint after widening the frame');
+  const b=q('.decoration-live-preview [data-object-id="frame-b"]'),a=q('.decoration-preview-selected');
+  near(parseFloat(b.style.left)-parseFloat(a.style.left),203,'displaced neighbour');
+  named('取消');await wait(()=>!document.getElementById('confirm-overlay').classList.contains('hidden'));document.getElementById('btn-confirm-ok').click();
+  await wait(()=>!editor.isConnected);near((await get()).display.frame.width,100,'cancel width');
+  near((await api.restore()).scene.items.find(i=>i.id==='frame-b').x,450,'cancel neighbour');
+  await open();await number('书架水平位置',360);await drag('e',100);
+  if(q('.decoration-preview-error').hidden)throw Error('Combined edit ignored its original-width collision');
+  named('确定');await wait(()=>q('[role=status]').textContent.includes('重叠'));
+  near((await get()).x,300,'combined rejection');near((await get()).display.frame.width,100,'combined rejection width');
+  await number('书架水平位置',330);
+  if(!q('.decoration-preview-error').hidden)throw Error('Accepted original-width drop stayed invalid');
+  const leftOf=id=>parseFloat(q('.decoration-live-preview [data-object-id="'+id+'"]').style.left);
+  near(leftOf('frame-b')-leftOf('frame-a'),203,'neighbour after combined edit');
+  named('确定');await wait(()=>!editor.isConnected);
+  near((await get()).x,330,'combined placement');near((await api.restore()).scene.items.find(i=>i.id==='frame-b').x,533,'combined resize');
+  dev.applyShelf(await api.setScene({items:[{...base,id:'frame-a',x:300},{...base,id:'frame-b',x:450}]}));
+  await open();await drag('e',100);named('确定');await wait(()=>!editor.isConnected);
+  near((await get()).display.frame.width,200,'confirmed width');
+  near((await api.restore()).scene.items.find(i=>i.id==='frame-b').x,503,'confirmed neighbour');
+  await open();await number('书架水平位置',1100);await drag('e',300);near(frame(),308,'right boundary');
+  await number('图片等比缩放 %',400);near(frame(),308,'bounded sync');
+  await drag('e',-28);near(frame(),280,'manual crop');await number('图片水平位置 %',12);
+  named('图片');await settle();
+  const stage=q('.artwork-stage'),rect=stage.getBoundingClientRect(),fit=stage.fit;
+  const image=q('.artwork-shelf-content image'),center=new DOMPoint(50,40).matrixTransform(image.getScreenCTM());
+  // Use the visible intersection, including when the middle of a large image is cropped.
+  const box=q('.artwork-shelf-region').getBoundingClientRect();
+  const clickX=rect.left+(stage.clientWidth-fit.width*fit.scale)/2+(parseFloat(q('.decoration-preview-selected').style.getPropertyValue('--scene-left-clip'))-fit.left+140)*fit.scale;
+  const imageBottom=()=>{
+    const stage=q('.artwork-stage'),fit=stage.fit;
+    const bottom=new DOMPoint(50,80).matrixTransform(q('.artwork-shelf-content image').getScreenCTM()).y;
+    return (bottom-stage.getBoundingClientRect().top-(stage.clientHeight-fit.height*fit.scale)/2)/fit.scale+fit.top;
+  };
+  const beforeFitBottom=imageBottom();
+  stage.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,clientX:clickX,clientY:Math.max(box.top+2,Math.min(box.bottom-2,center.y))}));
+  await settle();near(frame(),280,'fit keeps frame');near(parseFloat(q('.artwork-image-boundary').style.width)/stage.fit.scale,280,'double-click scales painted image');
+  near(imageBottom(),beforeFitBottom,'locked fit bottom');near(logicalImageLeft(),0,'fit left');if(label('显示范围同步变化').checked)throw Error('Fit enabled sync');
+  named('确定');await wait(()=>!editor.isConnected);
+  const fitted=await get();near(fitted.display.image.width,280,'saved image');
+  // Keep the fitted single-layer geometry while testing independent core selections.
+  const next={...fitted,span:3,coreLayers:[2],sourceSpine:undefined};
+  const s=await api.restore();dev.applyShelf(await api.setScene({items:s.scene.items.map(i=>i.id===next.id?next:i)}));
+  const crossState=await api.restore();
+  const obstruction={...base,id:'second-row-only',x:850,span:3,coreLayers:[2]};
+  dev.applyShelf(await api.setScene({items:[...crossState.scene.items,obstruction]}));
+  const dragNode=document.querySelector('#shelves [data-object-id="frame-a"]'),band=dragNode.querySelector('.scene-object-hit');
+  band.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const bandRect=band.getBoundingClientRect(),unit=document.querySelector('.shelf-frame').getBoundingClientRect().width/1440;
+  const cursor={clientX:bandRect.left+bandRect.width/2,clientY:bandRect.top+bandRect.height/2,button:0,pointerId:9,bubbles:true};
+  dragNode.setPointerCapture=()=>{};
+  const pointer=(type,x)=>dragNode.dispatchEvent(new PointerEvent(type,{...cursor,clientX:cursor.clientX+(x-next.x)*unit}));
+  pointer('pointerdown',next.x);pointer('pointermove',800);
+  const whole=document.querySelector('.decoration-drop-frame').getBoundingClientRect(),red=document.querySelector('.decoration-conflict').getBoundingClientRect();
+  const covered=[...document.querySelectorAll('#shelves > .shelf')].slice(0,3);
+  const bandTop=n=>covered[n].querySelector('.shelf-books').getBoundingClientRect().top;
+  const bandBottom=n=>covered[n].querySelector('.shelf-board').getBoundingClientRect().bottom;
+  near(whole.top,bandTop(0),'continuous frame top');near(whole.bottom,bandBottom(2),'continuous frame bottom');near(whole.width/unit,280,'full frame width');
+  near(red.top,bandTop(1),'conflict top');near(red.bottom,bandBottom(1),'conflict bottom');
+  if(document.querySelectorAll('.decoration-drop-frame').length!==1||document.querySelectorAll('.shelf-insert-guide').length!==1)throw Error('Expected one complete frame and one core marker');
+  pointer('pointermove',100);if(document.querySelector('.decoration-conflict'))throw Error('Conflict did not clear');
+  pointer('pointercancel',100);dev.applyShelf(await api.setScene(crossState.scene));
+  await open();label('此装饰物不占位').click();await number('跨层层数',4);
+  if(!label('核心层 2').checked||!label('核心层 4').checked||!label('核心层 4').disabled)throw Error('Adding a disabled core row discarded selections');
+  label('此装饰物不占位').click();await settle();
+  if(q('.decoration-preview-selected').querySelectorAll('.scene-object-hit').length!==2)throw Error('Wrong active core count '+JSON.stringify({hits:q('.decoration-preview-selected').querySelectorAll('.scene-object-hit').length,span:q('.decoration-preview-selected').dataset.previewSpan,error:q('.decoration-preview-error').textContent,checked:[...editor.querySelectorAll('input[type=checkbox]:checked')].map(n=>n.getAttribute('aria-label'))}));
+  label('此装饰物不占位').click();await settle();
+  named('确定');await wait(()=>!editor.isConnected);
+  const state=await api.restore(),saved=state.scene.items.find(i=>i.id===next.id);
+  if(saved.coreLayers.join()!=='2,4'||!saved.noOccupation)throw Error('Saved core selections differ');
+  const under={...base,id:'under',x:saved.x,stackOrder:1},over={...saved,id:'over',image:document.createElement('canvas').toDataURL(),stackOrder:3};
+  dev.applyShelf(await api.setScene({items:[under,...state.scene.items.map(i=>i.id===saved.id?{...i,stackOrder:2}:i),over]}));
+  const node=document.querySelector('#shelves [data-object-id="frame-a"]');
+  if(node.querySelector('.scene-object-hit'))throw Error('Zero-core still intercepts clicks');
+  const hit=document.querySelector('#shelves [data-object-id="under"] .scene-object-hit'),top=document.querySelector('#shelves [data-object-id="over"]');
+  hit.scrollIntoView({block:'center',behavior:'instant'});
+  const hitBox=hit.getBoundingClientRect(),x=hitBox.left+hitBox.width/2,y=hitBox.top+hitBox.height/2;
+  const shelves=document.querySelector('#shelves');
+  const pass=document.elementFromPoint(x,y)?.closest('[data-object-id]');
+  if(pass?.dataset.objectId!=='under')throw Error('Non-core blocked a core hit');
+  shelves.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,bubbles:true}));
+  if(![node,top].every(el=>el.style.mask.includes('0.7')&&el.hoverBand===el.passThroughRows[0]))throw Error('Overlapping non-core segments did not fade independently');
+  pass.dispatchEvent(new MouseEvent('contextmenu',{button:2,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+  const menus=[...document.querySelectorAll('.cursor-menu-item')].filter(b=>b.textContent==='编辑模式');
+  if(menus.length!==1)throw Error('Expected one menu for the foremost decoration');
+  menus[0].click();editor=document.querySelector('#decoration-edit-overlay');await settle();
+  if(q('.decoration-preview-selected')?.dataset.objectId!=='over')throw Error('Right click did not select the foremost zero-core frame');
+  q('[data-action=cancel]').click();await wait(()=>!editor.isConnected);
+  shelves.dispatchEvent(new PointerEvent('pointerleave'));
+  if(node.style.mask||top.style.mask)throw Error('Hover persisted after leaving');
+  const blank=covered[0].dataset.layerId,row=document.querySelector('#shelves > [data-layer-id="'+blank+'"]');
+  const area=row.querySelector('.shelf-books').getBoundingClientRect(),blankX=area.left+area.width*.15;
+  const outside=document.elementFromPoint(blankX,y);outside.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,button:2,clientX:blankX,clientY:y}));
+  if(![...document.querySelectorAll('.cursor-menu-item')].some(b=>b.textContent==='书架样式'))throw Error('Shelf menu missing outside all decoration frames');
+  return {leftExpansion:120,displacedNeighbour:503,edge:308,manualCrop:280,fittedWidth:fitted.display.image.width,finalImage:saved.display.image.width,core:saved.coreLayers,passThrough:true};
+}

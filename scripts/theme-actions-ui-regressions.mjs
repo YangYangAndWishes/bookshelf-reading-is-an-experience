@@ -10,7 +10,7 @@ export async function runThemeActionsUiRegressions(win) {
       const api=window.bookshelf,dev=window.__bookshelfDev,$=id=>document.getElementById(id);
       const assert=(ok,message)=>{if(!ok)throw new Error('Theme actions: '+message);};
       const settle=async()=>{for(let i=0;i<300&&$('theme-overlay').classList.contains('theme-busy');i++)await new Promise(r=>setTimeout(r,20));assert(!$('theme-error').textContent,$('theme-error').textContent);};
-      const saved=window.__themeActions={prefs:(await api.themeState()).preferences,settings:await api.getSettings(),shelf:JSON.stringify(await api.restore())};
+      const saved=window.__themeActions={prefs:(await api.themeState()).preferences,settings:await api.getSettings()};
       await api.themePreferences({activeId:'simple',showForeground:true});await dev.themeEditor.reload();
       await dev.themeEditor.open('background');
       assert(!$('theme-restore-resource').hidden&&$('theme-restore-resource').getClientRects().length,'simple theme lost restore control');
@@ -33,6 +33,7 @@ export async function runThemeActionsUiRegressions(win) {
       const field=(label,value)=>{const el=[...document.querySelectorAll('.theme-foreground-metrics label')].find(el=>el.textContent===label).querySelector('input');el.value=value;el.dispatchEvent(new Event('input'));};
       field('水平 %',35);field('垂直 %',69);field('宽度 %',23);
       saved.beforePreviewPrefs=JSON.stringify((await api.themeState()).preferences);
+      saved.shelf=JSON.stringify(await api.restore());
       $('theme-window-preview').click();await settle();
     }})()`);
     for(let i=0;i<200;i++) {

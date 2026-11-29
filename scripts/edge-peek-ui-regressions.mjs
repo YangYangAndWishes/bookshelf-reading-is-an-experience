@@ -46,18 +46,24 @@ export async function runEdgePeekUiRegressions(win,edge){
       assert.equal(side==='left'||side==='right'?bar.height:bar.width,side==='left'||side==='right'?display.height:display.width);
       await hover(side);assert.equal(win.isVisible(),false,'Hover expanded the actual App without confirmation');
       assert.equal(edge.hasBar(),false);assert.deepEqual(win.getBounds(),before);
-      const visual=edge.visual(),layout=edge.layout(side),actual=visual.getBounds();assert.deepEqual(actual,layout.peek);
-      assert.equal(side==='left'||side==='right'?actual.width:actual.height,Math.round((side==='left'||side==='right'?before.width:before.height)*.1));
+      const visual=edge.visual(),layout=edge.layout(side),actual=visual.getBounds();
+      // Windows reports enclosing DIP bounds after rounding the native pixel edges.
+      const expectedBounds=process.platform==='win32'
+        ?screen.screenToDipRect(visual,screen.dipToScreenRect(visual,layout.peek)):layout.peek;
+      assert.deepEqual(actual,expectedBounds);
       const painted=await visual.webContents.executeJavaScript(`(()=>{
         const button=document.getElementById('confirm'),shape=button.querySelector('path'),frame=document.getElementById('frame'),r=frame.getBoundingClientRect(),b=button.getBoundingClientRect();
         return {text:button.textContent.trim(),title:button.getAttribute('title'),background:getComputedStyle(button).backgroundColor,fill:getComputedStyle(shape).fill,rounded:shape.getAttribute('d').includes('Q'),opacity:getComputedStyle(frame).opacity,frame:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},center:{x:b.x+b.width/2,y:b.y+b.height/2},size:{width:innerWidth,height:innerHeight}};
       })()`);
       assert.equal(painted.text,'');assert.equal(painted.title,null);assert.equal(painted.background,'rgba(0, 0, 0, 0)');assert.equal(painted.rounded,true);
+      assert.deepEqual(painted.size,{width:layout.peek.width,height:layout.peek.height});
+      const vertical=side==='left'||side==='right';
+      assert.equal(vertical?painted.size.width:painted.size.height,Math.round((vertical?before.width:before.height)*.1));
       assert.ok(painted.fill.match(/\d+/g).slice(0,3).every(n=>Number(n)>220));assert.equal(painted.opacity,'1');
       assert.ok(Math.abs(painted.center.x-painted.size.width/2)<1&&Math.abs(painted.center.y-painted.size.height/2)<1);
-      if(side==='left')assert.ok(Math.abs(painted.frame.right-actual.width)<1);
+      if(side==='left')assert.ok(Math.abs(painted.frame.right-painted.size.width)<1);
       if(side==='right')assert.ok(Math.abs(painted.frame.left)<1);
-      if(side==='top')assert.ok(Math.abs(painted.frame.bottom-actual.height)<1);
+      if(side==='top')assert.ok(Math.abs(painted.frame.bottom-painted.size.height)<1);
       if(side==='bottom')assert.ok(Math.abs(painted.frame.top)<1);
       if(side==='left'||side==='top'){
         const artifactRoot=new URL('../.smoke-artifacts/',import.meta.url);

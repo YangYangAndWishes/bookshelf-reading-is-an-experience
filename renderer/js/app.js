@@ -1,6 +1,7 @@
+import { SPINE_METRICS, realSpineWidth, shelfSpineWidth, widthFromPages as logicalWidthFromPages, pagesFromWidth as logicalPagesFromWidth } from './spine-metrics.mjs';
 import {productName} from './product-name.mjs';
 import {placeholderBook,placeholderTitle,placeholderKey,mergePlaceholderSpines} from './placeholder-spines.mjs';
-import {visibleDecorationSlots} from './theme-model.mjs';
+import {resolveCrossSize,visibleDecorationSlots} from './theme-model.mjs';
 import {spineLabel} from './spine-label.mjs';
 import {createShelfRenderer} from './shelf-renderer.mjs';
 const developmentBridge=window.bookshelf?.development ? await import('./development-bridge.mjs') : null;
@@ -11,7 +12,11 @@ import {mountFileListDialog} from './file-list-dialog.mjs';
 import {mountShelfOrganizer} from './shelf-organizer.mjs';
 import {guardOrganizerNavigation} from './organizer-navigation.mjs';
 import { createDecorationShelfPreview } from './decoration-preview.mjs';
-import { decorationBackgroundLayers, backgroundSpinePlan, backgroundSpineWidths } from './decoration-background.mjs';
+import { decorationBackgroundLayers, ordinaryBackgroundLayout } from './decoration-background.mjs';
+import {ordinaryArtworkViewport,spineSceneGeometry,sceneSpineViewport,decorationBackgroundGeometry} from './decoration-footprint.mjs';
+import { prepareShelfDrop, planShelfDrop, shelfDropSignature } from './shelf-drop.mjs';
+import {planDecorationDrag} from './decoration-snap.mjs';
+import {decorationStack,adjacentDecoration} from './decoration-stack.mjs';
 import { bindShelfJump } from './shelf-scroll.mjs';
 import { shelfView, normalizeShelfView, SHELF_CANVAS_WIDTH, foregroundStage, foregroundRect } from './shelf-view.mjs';
 import { normalizeArtwork } from './artwork-model.mjs';
@@ -20,48 +25,42 @@ import { prepareFirstFrame, releaseFirstFrame } from './startup-assets.mjs';
 /* global window, document */
 import { SPINE_PALETTE, spineColor, spineTextColor, typeLabel, generateCoverImage } from './book-appearance.mjs';
 import { ZOOM_LEVELS, normalizeZoomIndex, reconcileBookReferences } from './shelf-state.mjs';
-import { SIMPLE_THEME, slotIds, styleIdOf, themeStyle, bookAppearance, resolveBookStyles, manualStyle } from './theme-model.mjs';
+import { SIMPLE_THEME, slotIds, styleIdOf, themeStyle, bookAppearance, resolveBookStyles, manualStyle, sceneObjectResource,ordinaryDecorationResource } from './theme-model.mjs';
 import { mountThemeEditor, paintResource } from './theme-editor.mjs';
 import { maxVolumeCount, volumeLayout, validateVolumeCount, defaultVolumeStarts, parseVolumeStarts, volumePageRanges, volumeEntryFraction } from './volume-layout.mjs';
-import { emptyScene, sceneReservations, SCENE_WIDTH, normalizeScene, decorationGeometry, isCrossLayerDecoration } from './scene-model.mjs';
+import { emptyScene, SCENE_WIDTH, sceneItemParts, decorationGeometry, isCrossLayerDecoration } from './scene-model.mjs';
 import { mountForegroundEditor, foregroundRatio } from './foreground-editor.mjs';
 import { mountForegroundInteractions } from './foreground-interactions.mjs';
-import { themeObjectArt, fitCrossArtwork } from './scene-art.mjs';
+import { themeObjectArt, fitCrossArtwork, clipShelfArtwork, displayShelfFrame, defaultDecorationRows } from './scene-art.mjs';
 (() => {
   'use strict';
-  let shelfRenderer;
+  let shelfRenderer, sceneDrag, bookGrab;
   const rendererService=()=>shelfRenderer??=createShelfRenderer({
 get activeTheme(){return activeTheme;},set activeTheme(value){activeTheme=value;},
 get addLayer(){return addLayer;},
-get ALIGN_CSS(){return ALIGN_CSS;},
 get applyPlatePosition(){return applyPlatePosition;},
 get books(){return books;},set books(value){books=value;},
 get booksByLayer(){return booksByLayer;},
-get clearDropHints(){return clearDropHints;},
 get deleteLayerConfirmed(){return deleteLayerConfirmed;},
 get displayLayout(){return displayLayout;},set displayLayout(value){displayLayout=value;},
-get dragBookIds(){return dragBookIds;},set dragBookIds(value){dragBookIds=value;},
+get shelfPositions(){return shelfPositions;},
 get drawShelfObjects(){return drawShelfObjects;},
-get dropHandled(){return dropHandled;},set dropHandled(value){dropHandled=value;},
 get effectiveLayerStyle(){return effectiveLayerStyle;},
 get els(){return els;},
 get layers(){return layers;},set layers(value){layers=value;},
 get layerZoomTargetId(){return layerZoomTargetId;},set layerZoomTargetId(value){layerZoomTargetId=value;},
 get makeSpine(){return makeSpine;},
-get moveBooksToLayerEnd(){return moveBooksToLayerEnd;},
 get openLayerZoom(){return openLayerZoom;},
 get openShelfStyleSettings(){return openShelfStyleSettings;},
+openDecorationPage:layerId=>themeEditor.open('decorations',layerId),
 get organizer(){return organizer;},set organizer(value){organizer=value;},
 get paintResource(){return paintResource;},
 get positionForegrounds(){return positionForegrounds;},
 get renameLayer(){return renameLayer;},
 get SCENE_WIDTH(){return SCENE_WIDTH;},
-get sceneReservations(){return sceneReservations;},
 get shelfScene(){return shelfScene;},set shelfScene(value){shelfScene=value;},
 get shelfStyle(){return shelfStyle;},set shelfStyle(value){shelfStyle=value;},
 get showCursorMenu(){return showCursorMenu;},
-get SPINE_GAP_BASE(){return SPINE_GAP_BASE;},
-get spineBaseWidth(){return spineBaseWidth;},
 get spineGapPx(){return spineGapPx;},
 get startLayerGesture(){return startLayerGesture;},
 get themePreferences(){return themePreferences;},set themePreferences(value){themePreferences=value;},
@@ -161,7 +160,7 @@ get updateShelfStage(){return updateShelfStage;}
   let layerZoomTargetId = null;
   let currentFolders = []; // 已放入书架的文件夹列表
   let currentBook = null;
-  let openData = null;
+  let coverRequest = 0, preparingCover = false, openingReader = false;
   let readerEnabled=false,readerBusy=false,pendingReaderVolume=null;
   let resizeTimer = null; // debounce timer for shelf re-pack on resize
   let shelfScroll = 0; // 打开二级页面前书架滚动位置（退出后要回到原位，问题3）
@@ -177,34 +176,26 @@ get updateShelfStage(){return updateShelfStage;}
   const themeEditor = mountThemeEditor(api, applyThemeState, showToast, {
     confirmExit:()=>confirmDialog('未保存的更改','检测到有未保存的更改，是否退出？','退出'),
     layers: () => layers, items: () => shelfScene.items, placed: placedDecorations, zoom: currentZoom, flushView:flushShelfScale, paintSpine: (el,book,height,theme)=>paintPlainSpine(el,book,height,theme),
-    settings:()=>({...shelfStyle}),
+    settings:()=>({...shelfStyle}), decorationRows,
     setPlacement:async patch=>{
       const next={...shelfStyle,...patch};
+      const changedAlign=next.align!==shelfStyle.align;
       await api.setSettings({...currentSettings(),shelfStyle:next});
-      shelfStyle=next;renderShelf();
+      shelfStyle=next;
+      if(changedAlign)applyShelf(await api.restore());
+      else renderShelf();
     },
     place: async (styleId, layerId) => {
-      const resource = objectResource(activeTheme,styleId);
+      const resource = await resolveCrossSize(objectResource(activeTheme,styleId));
       if(resource.enabled===false)throw new Error('此装饰槽位未启用');
+      const span=resource.span||1,index=layers.findIndex(layer=>layer.id===layerId);
+      if(index<0 || index+span>layers.length)throw new Error(`此装饰物需要连续 ${span} 层书架，请先增加书层`);
       const geometry=measureDecoration(resource,layerId);
-      const {width,span}=geometry;
-      let placed;
-      // Find a shared free column; validate all affected rows before any mutation.
-      const desired=Math.round((SCENE_WIDTH-width)*(resource.defaultX??100)/100);
-      const positions=Array.from({length:Math.floor(SCENE_WIDTH-width)+1},(_,x)=>x).sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired));
-      for (const x of positions) {
-        try { placed=normalizeScene({...shelfScene,items:[...shelfScene.items,{id:crypto.randomUUID(),styleId,layerId,x,...geometry,artwork:normalizeArtwork(resource.artwork)}]},layers); break; } catch (error) {
-          if (!error.message.includes('重叠')) throw error;
-        }
-      }
-      if (!placed) throw new Error('这些层没有足够的连续空位，请选择其他层或移动现有跨层装饰物');
-      applyShelf(await api.setScene(placed));
+      const id=crypto.randomUUID();
+      const x=Math.round((SCENE_WIDTH-(resource.artwork?.frameWidth??geometry.width))*(resource.defaultX??100)/100);
+      const item={id,styleId,layerId,x,...geometry,coreLayers:resource.coreLayers,noOccupation:resource.noOccupation,backgroundLayers:decorationBackgroundLayers(resource,geometry.span),stackOrder:Date.now(),artwork:normalizeArtwork(resource.artwork)};
+      applyShelf(await api.setScene({items:[item]},{placeId:id}));
     },
-    prepare: (theme, changed) => normalizeScene({...shelfScene,items:shelfScene.items.map(item=>{
-      if(!changed.has(item.styleId)||item.spanOverride) return item;
-      const geometry=measureDecoration({...objectResource(theme,item.styleId),artwork:item.artwork,defaultSize:1},item.layerId);
-      return {...item,...geometry,...(item.backgroundLayers?{backgroundLayers:item.backgroundLayers.filter(n=>n<=geometry.span)}:{}),x:Math.min(item.x,SCENE_WIDTH-geometry.width)};
-    })},layers),
     refresh: async () => applyShelf(await api.restore()),
     remove: async id => applyShelf(await api.setScene({...shelfScene,items:shelfScene.items.filter(item=>item.id!==id)})),
   });
@@ -213,30 +204,40 @@ get updateShelfStage(){return updateShelfStage;}
     return theme[category]?.[id] || SIMPLE_THEME[category][id];
   }
   function sceneResource(item,theme=activeTheme) {
-    return {...objectResource(theme,item.styleId),placeholderSeed:item.placeholderSeed||item.id,backgroundSpines:mergePlaceholderSpines(objectResource(theme,item.styleId).backgroundSpines,item.backgroundSpines),...(item.backgroundCount!==undefined?{backgroundCount:item.backgroundCount}:{}),span:item.span,crossLayerEnabled:isCrossLayerDecoration(item),artwork:item.artwork,...(typeof item.useBuiltinInteraction==='boolean'?{useBuiltinInteraction:item.useBuiltinInteraction}:{}),...(item.interaction!==undefined?{interaction:item.interaction}:{}),...(item.renderTitles?{renderTitles:item.renderTitles}:{}),...(item.backgroundLayers?{backgroundLayers:item.backgroundLayers}:{}),...(item.image?{image:item.image,visual:undefined,animation:undefined}: {})};
+    return sceneObjectResource(theme,item);
   }
   function placedDecorations(theme=activeTheme) {
     const entries=shelfScene.items.map(item=>({...item,key:`scene-${item.id}`,resource:sceneResource(item,theme),edit:()=>editSceneObject(item),remove:()=>removeSceneObject(item.id,false)}));
-    const elements=new Map([...els.shelves.querySelectorAll('.spine-decoration')].map(el=>[el.dataset.spineId,el]));
-    for(const book of books.filter(book=>book.decoration&&!book.organizerOrder)) {
-      const element=elements.get(book.id),row=element?.closest('.shelf-books'),box=element?.getBoundingClientRect(),bounds=row?.getBoundingClientRect();
-      const x=box&&bounds?clamp((box.left-bounds.left-bounds.width/2)/displayLayout.scale+SCENE_WIDTH/2,0,SCENE_WIDTH-book.spineRealWidth):0;
-      entries.push({key:`book-${book.id}`,id:book.id,title:book.title||'装饰物',styleId:styleIdOf(book),layerId:book.layer,span:1,width:book.spineRealWidth,x,resource:{...themeStyle(theme,book),artwork:book.artwork,...(book.spineDataUrl?{image:book.spineDataUrl,visual:undefined}: {})},edit:()=>editRegularDecoration(book,elements.get(book.id)),remove:async()=>applyShelf(await api.removeSpines([book.id]))});
+    const ordinary=books.filter(book=>book.decoration&&!book.organizerOrder);
+    const positions=ordinary.length?shelfPositions().positions:null;
+    for(const book of ordinary) {
+      const x=positions.get(book.id)?.start??0;
+      entries.push({key:`book-${book.id}`,id:book.id,title:book.title||'装饰物',styleId:styleIdOf(book),layerId:book.layer,span:1,width:book.spineRealWidth,x,resource:ordinaryDecorationResource(theme,book),edit:()=>editRegularDecoration(book),remove:async()=>applyShelf(await api.removeSpines([book.id]))});
     }
     return entries.sort((a,b)=>layers.findIndex(l=>l.id===a.layerId)-layers.findIndex(l=>l.id===b.layerId)||a.x-b.x);
   }
+  function decorationRows(layerId,span) {
+    const index=layers.findIndex(layer=>layer.id===layerId);
+    if(index<0 || index+span>layers.length)return defaultDecorationRows(span);
+    const byId=new Map([...els.shelves.querySelectorAll(':scope > .shelf')].map(row=>[row.dataset.layerId,row]));
+    const rows=layers.slice(index,index+span).map(layer=>byId.get(layer.id));
+    if(rows.some(row=>!row))return defaultDecorationRows(span);
+    const firstTop=rows[0].querySelector('.shelf-books').getBoundingClientRect().top;
+    const origin=value=>(value-firstTop)/displayLayout.scale;
+    return rows.map(row=>{
+      const books=row.querySelector('.shelf-books').getBoundingClientRect();
+      const board=row.querySelector('.shelf-board').getBoundingClientRect();
+      return {top:origin(books.top),boardTop:origin(board.top),boardBottom:origin(board.bottom)};
+    });
+  }
   function measureDecoration(resource,layerId) {
-    const span=resource.span||1,index=layers.findIndex(layer=>layer.id===layerId);
-    if(index<0 || index+span>layers.length) throw new Error(`此装饰物需要连续 ${span} 层书架，请先增加书层`);
-    const rows=[...els.shelves.querySelectorAll(':scope > .shelf')];
-    const first=rows.find(row=>row.dataset.layerId===layerId)?.querySelector('.shelf-board');
-    const last=rows.find(row=>row.dataset.layerId===layers[index+span-1].id)?.querySelector('.shelf-board');
-    const distance=first&&last ? (last.getBoundingClientRect().top-first.getBoundingClientRect().top)/displayLayout.scale : 419*(span-1);
+    const span=resource.span||1;
+    const rows=decorationRows(layerId,span);
+    const distance=rows.at(-1).boardTop-rows[0].boardTop;
     const art=themeObjectArt(resource); art.style.cssText='position:absolute;visibility:hidden;width:260px;height:620px';document.body.append(art);
     fitCrossArtwork(art);
     const view=art.viewBox.baseVal,ratio=view.width/view.height; art.remove();
     const geometry=decorationGeometry({...resource,span},distance,ratio);
-    if(geometry.width>SCENE_WIDTH)throw new Error('装饰物大小超出书架宽度，请减小默认大小');
     return geometry;
   }
   function applyThemeState(state) {
@@ -257,38 +258,10 @@ get updateShelfStage(){return updateShelfStage;}
     return type === 'pdf';
   }
 
-  // 书脊宽度规则：宽度永远按页数换算（用户设定优先、上限 1000 真实宽度）。
-  // 数值由主进程算好下发（metrics + 每根书脊的 spineRealWidth），主视图统一缩放整座逻辑画布，
-  // 不再自己算一遍公式，避免两边漂移；也绝不因为一排挤不下而压缩宽度（放不下由架组流动新建层）。
-  let spineMetrics = {
-    shelfWidth: 1408,
-    minBase: 30,
-    perPage: 0.21,
-    scale: 0.6,
-    maxWidth: 1000,
-    gap: 3,
-  };
-
-  function spineWidth(pageCount) {
-    const n = Number(pageCount) || 0;
-    const capBase = spineMetrics.maxWidth / spineMetrics.scale;
-    const base = Math.max(
-      spineMetrics.minBase,
-      Math.min(capBase, spineMetrics.minBase + n * spineMetrics.perPage),
-    );
-    return Math.round(base * spineMetrics.scale);
-  }
-
-  // 一本书脊的页数（用户设定优先）
-  function spinePagesOfBook(book) {
-    const set = Number(book && book.spinePages) > 0 ? Number(book.spinePages) : 0;
-    return set || Number(book && book.pageCount) || 0;
-  }
-
-  // --- 固定比例（要求2b）------------------------------------------------
-  // 书架内容宽度固定为 1408 逻辑像素；窗口、主题或用户缩放只改变父画布显示比例。
-  const BASELINE_SHELF_WIDTH = 1408;
-  const SPINE_GAP_BASE = 3; // 书脊间距（要求2g：由 6px 减半为 3px）
+  // The host may supply metrics with a snapshot. Unsaved edits use the same conversion.
+  let spineMetrics = { ...SPINE_METRICS };
+  const BASELINE_SHELF_WIDTH = SPINE_METRICS.shelfWidth;
+  const SPINE_GAP_BASE = SPINE_METRICS.gap;
 
   function spineGapPx() {
     return SPINE_GAP_BASE;
@@ -298,11 +271,7 @@ get updateShelfStage(){return updateShelfStage;}
   function spineBaseWidth(book) {
     const given = Number(book && book.spineRealWidth);
     if (given > 0) return given;
-    const pages =
-      Number(book && book.spinePages) > 0
-        ? Number(book && book.spinePages)
-        : Number(book && book.pageCount) || 0;
-    return spineWidth(pages);
+    return realSpineWidth(book, spineMetrics);
   }
 
   // Child nodes use logical units; the parent canvas scales both axes together.
@@ -443,6 +412,7 @@ get updateShelfStage(){return updateShelfStage;}
       els.bookshelf.classList.remove('hidden');
       renderShelf();
     } else {
+      finishSceneDrag();
       els.bookshelf.classList.add('hidden');
       els.empty.classList.remove('hidden');
       organizer?.refresh();
@@ -762,6 +732,7 @@ get updateShelfStage(){return updateShelfStage;}
       if (done) return;
       done = true;
       const name = (input.value || '').trim().slice(0, 6) || '书架';
+      input.replaceWith(plate);
       try {
         applyShelf(await api.updateLayer(layer.id, { name }));
       } catch (err) {
@@ -775,7 +746,7 @@ get updateShelfStage(){return updateShelfStage;}
         commit();
       } else if (e.key === 'Escape') {
         done = true;
-        renderShelf();
+        input.replaceWith(plate);
       }
     });
     input.addEventListener('blur', commit);
@@ -924,15 +895,8 @@ get updateShelfStage(){return updateShelfStage;}
   }
 
   // 书脊宽度 <-> 页数 互算（要求2h：可改宽度，也可输入页数换算宽度）
-  const SPINE_WIDTH_MIN_BASE = spineWidth(0);
-  const SPINE_WIDTH_MAX_BASE = spineWidth(99999);
-  function pagesFromWidth(baseW) {
-    const raw = (Number(baseW) / spineMetrics.scale - spineMetrics.minBase) / spineMetrics.perPage;
-    return Math.max(0, Math.min(99999, Math.round(raw)));
-  }
-  function widthFromPages(pages) {
-    return spineWidth(pages);
-  }
+  const pagesFromWidth = width => logicalPagesFromWidth(width, spineMetrics);
+  const widthFromPages = pages => logicalWidthFromPages(pages, spineMetrics);
 
   function buildColorList() {
     if (!els.spineColorList) return;
@@ -1054,8 +1018,8 @@ get updateShelfStage(){return updateShelfStage;}
       if (els.spineHeightValue) els.spineHeightValue.textContent = pendingHeight + 'px';
     }
     if (els.spineWidthSlider) {
-      els.spineWidthSlider.min = SPINE_WIDTH_MIN_BASE;
-      els.spineWidthSlider.max = SPINE_WIDTH_MAX_BASE;
+      els.spineWidthSlider.min = widthFromPages(0);
+      els.spineWidthSlider.max = widthFromPages(99999);
       els.spineWidthSlider.value = widthFromPages(pendingPages);
     }
     if (els.spinePagesInput) els.spinePagesInput.value = pendingPages;
@@ -1456,15 +1420,84 @@ get updateShelfStage(){return updateShelfStage;}
     };
   }
 
-  const ALIGN_CSS = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
   function fillShelfRow(...args){return rendererService().fillShelfRow(...args);}
+
+  function updateDecorationHover(event){
+    if(event.target?.closest('.scene-dragging'))return;
+    for(const object of els.shelves.querySelectorAll('.scene-cross-object[data-pass-through]')){
+      const rect=object.getBoundingClientRect(),unit=rect.width/parseFloat(object.style.width);
+      const frame=object.hoverFrame;
+      const x=(event.clientX-rect.left)/unit,y=(event.clientY-rect.top)/unit;
+      const band=x>=frame.left&&x<=frame.left+frame.width&&object.passThroughRows.find(r=>y>=r.top&&y<=r.bottom);
+      if(band===object.hoverBand)continue;
+      object.hoverBand=band;
+      if(!band){object.style.removeProperty('mask');continue;}
+      const top=band.top-frame.top,bottom=band.bottom-frame.top;
+      object.style.mask=`linear-gradient(to bottom,#000 0 ${top}px,rgba(0,0,0,.7) ${top}px ${bottom}px,#000 ${bottom}px) ${frame.left}px ${frame.top}px / ${frame.width}px ${frame.height}px no-repeat no-clip`;
+    }
+  }
+  function decorationMenu(event,id,edit,remove){
+    event.preventDefault();event.stopImmediatePropagation();
+    const stack=decorationStack(layers,books,shelfScene.items);
+    const moves=[1,-1].map(direction=>{
+      const neighbor=adjacentDecoration(stack,id,direction);
+      return {label:direction===1?'上移一层':'下移一层',disabled:!neighbor,onClick:async()=>{
+        try{applyShelf(await api.reorderDecoration(id,direction,neighbor));}catch(error){showToast(error.message);}
+      }};
+    });
+    showCursorMenu(event.clientX,event.clientY,[{label:'编辑模式',onClick:edit},...moves,{label:'删除装饰物',onClick:remove}]);
+  }
+  function hitShelfDecoration(node,x,y){
+    const box=node.getBoundingClientRect();
+    if(node.contextFrame){
+      const unit=box.width/parseFloat(node.style.width),f=node.contextFrame;
+      return x>=box.left+f.left*unit&&x<=box.left+(f.left+f.width)*unit&&
+        y>=box.top+f.top*unit&&y<=box.top+(f.top+f.height)*unit;
+    }
+    const row=node.closest('.shelf');
+    return x>=box.left&&x<=box.right&&y>=row.querySelector('.shelf-books').getBoundingClientRect().top&&
+      y<=row.querySelector('.shelf-board').getBoundingClientRect().bottom;
+  }
+  function frontDecorationAt(x,y){
+    const objects=els.shelves.querySelectorAll(':scope > .scene-cross-object,.shelf-books > .spine-decoration');
+    let front;
+    for(const node of objects){
+      if(node.openDecorationMenu&&(!front||Number(node.style.zIndex)>=Number(front.style.zIndex))&&
+        hitShelfDecoration(node,x,y))front=node;
+    }
+    return front;
+  }
+  els.shelves.addEventListener('contextmenu',event=>{
+    if(previewMode||organizer?.active||(event.button!==2&&!event.ctrlKey))return;
+    frontDecorationAt(event.clientX,event.clientY)?.openDecorationMenu(event);
+  },true);
+  els.shelves.addEventListener('pointerdown',event=>{
+    els.shelves.toggleAttribute('data-pointer-focus',true);
+    if(previewMode||organizer?.active||event.button!==0)return;
+    // Core hits, real books and exposed placeholders keep their native click and drag.
+    if(event.target.closest('.spine,.decorative-spine,.scene-cross-object,input,button'))return;
+    const object=frontDecorationAt(event.clientX,event.clientY);
+    if(!object?.startDecorationDrag)return;
+    event.preventDefault();
+    object.startDecorationDrag(event,event.target.closest('.shelf-plate'));
+  },true);
+  els.shelves.addEventListener('pointermove',updateDecorationHover);
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Tab')els.shelves.removeAttribute('data-pointer-focus');
+  },true);
+  els.shelves.addEventListener('pointerleave',()=>updateDecorationHover({clientX:-Infinity,clientY:-Infinity}));
 
   function drawShelfObjects(host, scale, projection={}) {
     const canvasZoom=projection.canvasZoom??(host===els.shelves?displayLayout.scale:1),objectLayers=projection.layers||layers;
     const hostRect = host.getBoundingClientRect();
     const rows = new Map([...host.querySelectorAll(':scope > .shelf')].map(row => [row.dataset.layerId, row]));
-    for (const item of projection.items||shelfScene.items) {
+    const items=projection.items||shelfScene.items;
+    const stack=decorationStack(objectLayers,projection.books||books,items);
+    const order=new Map(stack.map(({item},i)=>[item.id,i+5]));
+    host.style.setProperty('--above-decorations',String(order.size+6));
+    for(const node of host.querySelectorAll('.shelf-books > .spine-decoration'))node.style.zIndex=order.get(node.dataset.spineId);
+    for (const item of items) {
       const index = objectLayers.findIndex(layer => layer.id === item.layerId);
       const first = rows.get(item.layerId), last = rows.get(objectLayers[index + item.span - 1]?.id);
       if (!first || !last) continue;
@@ -1473,41 +1506,68 @@ get updateShelfStage(){return updateShelfStage;}
       const row = first.querySelector('.shelf-books').getBoundingClientRect();
       const height = item.height || 180 + (lower.top - board.top) / (scale*canvasZoom);
       const anchorHeight=item.anchorHeight ?? 180;
+      const displayX=item.x-(item.display?.frame.left??0);
       const object = document.createElement('div'); object.className = 'scene-cross-object'; object.dataset.objectId = item.id;
-      object.style.cssText = `left:${(row.left - hostRect.left + row.width / 2)/canvasZoom + (item.x - SCENE_WIDTH / 2) * scale}px;top:${(board.top - hostRect.top)/canvasZoom + host.scrollTop - anchorHeight * scale}px;width:${item.width * scale}px;height:${height * scale}px;`;
-      if(item.span===1&&isCrossLayerDecoration(item)) {
-        object.classList.add('scene-single-cross');
-        object.style.setProperty('--scene-bottom-clip',`${height*scale-anchorHeight*scale-(lower.bottom-board.top)/canvasZoom}px`);
-      }
+      object.style.cssText = `left:${(row.left - hostRect.left + row.width / 2)/canvasZoom + (displayX - SCENE_WIDTH / 2) * scale}px;top:${(board.top - hostRect.top)/canvasZoom + host.scrollTop - anchorHeight * scale}px;width:${item.width * scale}px;height:${height * scale}px;`;
+      object.style.zIndex=order.get(item.id);
+      // The SVG keeps its existing anchor and transform. The reservation owns clipping.
+      const artTop=board.top/canvasZoom-anchorHeight*scale;
+      clipShelfArtwork(object,artTop,height*scale,row.top/canvasZoom,lower.bottom/canvasZoom);
+      if(item.display)displayShelfFrame(object,item.display.frame,item.width,(board.top-row.top)/(canvasZoom*scale)-anchorHeight,scale,!!projection.items);
+      if(item.span===1) object.classList.add('scene-single-cross');
       const lowerRow = last.querySelector('.shelf-books');
       const bookHeight = (lowerRow.getBoundingClientRect().height/canvasZoom - parseFloat(getComputedStyle(lowerRow).paddingBottom)) * .84 / scale;
       const resource = (projection.resourceOf||sceneResource)(item);
-      const art = themeObjectArt(resource, item.height ? 620 : height, bookHeight);
+      const art = themeObjectArt(resource, item.height ? 620 : height, bookHeight, {shelfViewport:true});
+      const viewport=sceneSpineViewport(item,resource);
+      if(viewport)Object.assign(art.style,{position:'absolute',top:'0',left:`${viewport.left*scale}px`,width:`${viewport.width*scale}px`,height:`${viewport.height*scale}px`});
+      if(item.display){
+        object.contextFrame={left:item.display.frame.left*scale,width:item.display.frame.width*scale,
+          top:row.top/canvasZoom-artTop,height:(lower.bottom-row.top)/canvasZoom};
+      }
+      if(item.parts) {
+        object.classList.add('scene-object-effective');
+        sceneItemParts(item).forEach((part,i)=>{
+          const covered=rows.get(objectLayers[index+i].id);
+          if(!part){
+            object.dataset.passThrough='';
+            const top=covered.querySelector('.shelf-books').getBoundingClientRect().top/canvasZoom-artTop;
+            const bottom=covered.querySelector('.shelf-board').getBoundingClientRect().bottom/canvasZoom-artTop;
+            (object.passThroughRows??=[]).push({top,bottom});
+            object.hoverFrame=object.contextFrame;
+            return;
+          }
+          const hit=document.createElement('div');hit.className='scene-object-hit';
+          const rowTop=covered.querySelector('.shelf-books').getBoundingClientRect().top/canvasZoom-artTop;
+          hit.style.cssText=`left:${(part.start+(item.display?.frame.left??0))*scale}px;top:${rowTop+part.top*scale}px;width:${(part.end-part.start)*scale}px;height:${(part.bottom-part.top)*scale}px`;
+          object.append(hit);
+        });
+      }
       const backgroundLayers=decorationBackgroundLayers(resource,item.span);
       if (backgroundLayers.length) {
-        const verticalScale = scale;
         for (const part of backgroundLayers.map(n=>n-1)) {
           const base = rows.get(objectLayers[index + part].id).querySelector('.shelf-board').getBoundingClientRect();
           const backdrop = document.createElement('div'); backdrop.className = 'scene-painted-background'; backdrop.dataset.backgroundLayer=part+1;backdrop.setAttribute('aria-label', '装饰物背景书脊');
-          backdrop.style.cssText = `top:${(base.top - board.top)/canvasZoom + anchorHeight * scale}px;gap:${3 * scale}px;`;
-          const plan=resource.backgroundCount===undefined?null:backgroundSpinePlan(item.width,resource.backgroundCount);
-          const count = plan?.count??Math.max(1, Math.round(item.width / 43));
-          const weights = Array.from({length:count}, (_, i) => [36, 45, 32, 48, 40, 35][i % 6]);
-          const total = weights.reduce((sum,w)=>sum+w,0), room = Math.max(scale,item.width * scale - 2 * scale - (count-1)*3*scale);
-          backdrop.style.left = `${scale}px`; backdrop.style.right = `${scale}px`;
-          const widths=backgroundSpineWidths(item.width,count,item.backgroundSpines,part+1,{defaults:plan?undefined:weights});
-          for (let i=0;i<count;i++) {
-            const h = Math.round(BOOK_DEFAULT_SPINE_HEIGHT * verticalScale * [1,.94,.98,.9,1,.96][i%6]);
-            const fake=makePlaceholder(item,resource,i,part+1,widths[i],h/scale,scale,'scene',host!==els.shelves || previewMode); 
+          const layout=decorationBackgroundGeometry(item,resource,part+1);
+          backdrop.style.cssText = `top:${(base.top - board.top)/canvasZoom + (anchorHeight+layout.boardOffset) * scale}px;gap:${layout.gap * scale}px;`;
+          backdrop.style.left = `${layout.inset*scale}px`;
+          backdrop.style.width = `${(layout.widths.reduce((total,w)=>total+w,0)+(layout.widths.length-1)*layout.gap)*scale}px`;
+          const widths=layout.widths;
+          for (let i=0;i<widths.length;i++) {
+            const height=layout.heights[i];
+            const fake=makePlaceholder(item,resource,i,part+1,widths[i],height,scale,'scene',host!==els.shelves || previewMode);
             backdrop.append(fake);
           }
+          const rowTop=rows.get(objectLayers[index+part].id).querySelector('.shelf-books').getBoundingClientRect().top;
+          backdrop.style.clipPath=`inset(-${(base.top-rowTop)/canvasZoom+layout.boardOffset*scale}px 0 0)`;
           object.append(backdrop);
         }
       }
+      if(!sceneItemParts(item).some(Boolean))art.setAttribute('tabindex','-1');
       object.append(art);
       object.title = item.styleId;
-      object.tabIndex = 0;
-      if (host === els.shelves && !previewMode) bindCrossDrag(object, item, scale*canvasZoom, rows, host);
+      object.tabIndex = (host===els.shelves&&!previewMode)||sceneItemParts(item).some(Boolean)?0:-1;
+      if (host === els.shelves && !previewMode) bindCrossDrag(object, item, scale*canvasZoom, rows);
       else object.classList.add('scene-passive');
       host.append(object);
       fitCrossArtwork(art);
@@ -1519,17 +1579,21 @@ get updateShelfStage(){return updateShelfStage;}
     if(ask && !await confirmDialog('取下装饰物','是否从书架取下这个装饰物？','取下'))return;
     try{applyShelf(await api.setScene({...shelfScene,items:shelfScene.items.filter(item=>item.id!==id)}));}catch(error){showToast(error.message);}
   }
-  function editSceneObject(item) {
+  async function editSceneObject(item) {
+    const defaults=objectResource(activeTheme,item.styleId);
+    if(defaults.crossSizePending)try{await resolveCrossSize(defaults);}catch(error){showToast(error.message);return;}
     const resource=sceneResource(item);
-    const object=document.querySelector(`[data-object-id="${item.id}"]`),scale=displayLayout.scale;
-    const height=item.height||object.getBoundingClientRect().height/scale,anchorHeight=item.anchorHeight??180;
+    // The main shelf draws in logical units. Measuring its scaled pixels can round
+    // a legacy single-row height below the 180-unit anchor.
+    const height=item.height??parseFloat(els.shelves.querySelector(`:scope > [data-object-id="${CSS.escape(item.id)}"]`).style.height);
+    const anchorHeight=item.anchorHeight??180;
     const makeItem=edit=>{
       const geometry=editedDecorationGeometry(resource,{...item,height,anchorHeight},edit);
-      return {...item,...geometry,span:edit.span,crossLayerEnabled:edit.crossLayerEnabled,...(item.spanOverride||edit.span!==item.span||edit.crossLayerEnabled!==isCrossLayerDecoration(item)?{spanOverride:true}:{}),layerId:edit.layerId,x:edit.x,backgroundLayers:edit.backgroundLayers,backgroundCount:edit.backgroundCount,backgroundSpines:edit.backgroundSpines,artwork:edit.artwork,useBuiltinInteraction:edit.useBuiltinInteraction,interaction:edit.interaction};
+      return {...item,...geometry,sourceSpine:edit.span===1?item.sourceSpine:undefined,span:edit.span,crossLayerEnabled:edit.crossLayerEnabled,layerId:edit.layerId,x:edit.x,coreLayers:edit.coreLayers,noOccupation:edit.noOccupation,backgroundLayers:edit.backgroundLayers,backgroundCount:edit.backgroundCount,backgroundSpines:edit.backgroundSpines,artwork:edit.artwork,useBuiltinInteraction:edit.useBuiltinInteraction,interaction:edit.interaction};
     };
-    openDecorationEditor({theme:activeTheme,notify:showToast,confirmExit:()=>confirmDialog('未保存的更改','检测到有未保存的更改，是否退出？','退出'),resource,width:item.width,artwork:item.artwork,layers,layerId:item.layerId,x:item.x,span:item.span,canCrossLayer:item.styleId!=='D00',renderPreview:decorationEditorPreview(resource,makeItem,item.id),onSave:async edit=>{
+    openDecorationEditor({theme:activeTheme,notify:showToast,confirmExit:()=>confirmDialog('未保存的更改','检测到有未保存的更改，是否退出？','退出'),resource,width:item.width,defaultResource:objectResource(activeTheme,item.styleId),artwork:item.artwork,layers,layerId:item.layerId,x:item.x,span:item.span,canCrossLayer:item.styleId!=='D00',renderPreview:decorationEditorPreview(resource,makeItem,item.id),onSave:async edit=>{
       const next=makeItem(edit);
-      applyShelf(await api.setScene({...shelfScene,items:shelfScene.items.map(value=>value.id===item.id?next:value)}));
+      applyShelf(await api.setScene({...shelfScene,items:shelfScene.items.map(value=>value.id===item.id?next:value)},{editId:item.id}));
     }});
   }
   function editedDecorationGeometry(resource,item,edit) {
@@ -1537,109 +1601,139 @@ get updateShelfStage(){return updateShelfStage;}
     const before=measureDecoration({...resource,span:item.span,crossLayerEnabled:isCrossLayerDecoration(item),defaultSize:1},item.layerId),after=measureDecoration({...resource,span:edit.span,crossLayerEnabled:edit.crossLayerEnabled,defaultSize:1},edit.layerId),factor=after.height/before.height*edit.size;
     return {width:item.width*factor,height:item.height*factor,anchorHeight:item.height*factor*after.anchorHeight/after.height};
   }
-  function editRegularDecoration(book,element) {
-    const scale=displayLayout.scale,rect=element.getBoundingClientRect(),row=element.closest('.shelf-books').getBoundingClientRect();
-    const board=element.closest('.shelf').querySelector('.shelf-board').getBoundingClientRect();
-    const width=book.spineRealWidth,height=(board.bottom-rect.top)/scale,anchorHeight=(board.top-rect.top)/scale,x=clamp((rect.left-row.left-row.width/2)/scale+SCENE_WIDTH/2,0,SCENE_WIDTH-width);
-    const resource={...themeStyle(activeTheme,book),...(book.spineDataUrl?{image:book.spineDataUrl,visual:undefined}: {})};
+  function editRegularDecoration(book) {
+    const width=book.spineRealWidth,spineHeight=book.spineHeight||BOOK_DEFAULT_SPINE_HEIGHT;
+    const original=spineSceneGeometry(width,spineHeight);
+    const layer=layers.find(value=>value.id===book.layer);
+    if(!layer){showToast('装饰物已被取下');return;}
+    const paintedStart=shelfPositions().positions.get(book.id)?.start??0;
+    const resource=ordinaryDecorationResource(activeTheme,book);
+    const styleId=styleIdOf(book);
+    const hasSpineBackground=decorationBackgroundLayers(resource,1).length>0;
+    const sourceSpine=styleId!=='D00'&&(resource.image||hasSpineBackground)
+      ?{height:spineHeight,originX:book.decorationBounds?.start??0,...(hasSpineBackground?{background:true}:{})}:undefined;
+    const backgroundSpines=mergePlaceholderSpines(resource.backgroundSpines,book.backgroundSpines);
+    // The ordinary shelf draws column widths from the book's overrides.
+    // Keep theme titles and heights without introducing new width overrides.
+    if(hasSpineBackground)for(const [key,spine] of Object.entries(backgroundSpines)){
+      if(book.backgroundSpines?.[key]?.spinePages==null)delete spine.spinePages;
+    }
     const id=crypto.randomUUID(),makeItem=edit=>{
-      const geometry=editedDecorationGeometry(resource,{width,height,anchorHeight,span:1,layerId:book.layer},edit);
-      return {id,placeholderSeed:book.id,styleId:styleIdOf(book),layerId:edit.layerId,x:edit.x,...geometry,span:edit.span,crossLayerEnabled:edit.crossLayerEnabled,spanOverride:true,backgroundLayers:edit.backgroundLayers,backgroundCount:edit.backgroundCount,backgroundSpines:edit.backgroundSpines,artwork:edit.artwork,useBuiltinInteraction:edit.useBuiltinInteraction,interaction:edit.interaction};
+      const geometry=editedDecorationGeometry(resource,{...original,span:1,layerId:book.layer},edit);
+      return {id,paintOrder:book.paintOrder,stackOrder:book.stackOrder??Number.parseInt(book.id.split(':').pop().split('-')[0],36),placeholderSeed:book.id,styleId,layerId:edit.layerId,x:edit.x,...geometry,
+        sourceSpine:edit.span===1?sourceSpine:undefined,span:edit.span,crossLayerEnabled:edit.crossLayerEnabled,coreLayers:edit.coreLayers,noOccupation:edit.noOccupation,backgroundLayers:edit.backgroundLayers,backgroundCount:edit.backgroundCount,backgroundSpines:edit.backgroundSpines,artwork:edit.artwork,useBuiltinInteraction:edit.useBuiltinInteraction,interaction:edit.interaction};
     };
-    openDecorationEditor({theme:activeTheme,notify:showToast,confirmExit:()=>confirmDialog('未保存的更改','检测到有未保存的更改，是否退出？','退出'),resource:{...resource,placeholderSeed:book.id,backgroundSpines:mergePlaceholderSpines(resource.backgroundSpines,book.backgroundSpines)},width,artwork:book.artwork,layers,layerId:book.layer,x,span:1,canCrossLayer:styleIdOf(book)!=='D00',renderPreview:decorationEditorPreview(resource,makeItem,id,book.id),onSave:async edit=>{
+    openDecorationEditor({theme:activeTheme,notify:showToast,confirmExit:()=>confirmDialog('未保存的更改','检测到有未保存的更改，是否退出？','退出'),resource:{...resource,placeholderSeed:book.id,backgroundSpines},width,defaultResource:objectResource(activeTheme,styleId),artwork:book.artwork,layers,layerId:book.layer,x:paintedStart,span:1,canCrossLayer:styleId!=='D00',renderPreview:decorationEditorPreview(resource,makeItem,id,book.id),onSave:async edit=>{
       applyShelf(await api.placeEditedDecoration(book.id,makeItem(edit)));
     }});
   }
   function decorationEditorPreview(resource,makeItem,id,excludeBookId) {
-    const resourceOf=item=>item.id===id?{...resource,...item}:sceneResource(item);
+    const resourceOf=item=>item.id===id?{...resource,...item,...item.imageSize}:sceneResource(item);
     return createDecorationShelfPreview({
       read:()=>({layers,books,scene:shelfScene,metrics:spineMetrics}),makeItem,excludeBookId,resourceOf,
+      measure:item=>api.measureDecorationPreview(item,excludeBookId),
       paintSurface:host=>{paintResource(host,activeTheme.background);host.style.setProperty('--zoom','1');host.style.setProperty('--row-height','419px');host.style.setProperty('--spine-gap','3px');},
       paintRow:(row,layer,snapshot)=>{
         const style=effectiveLayerStyle(layer),board=document.createElement('div'),spines=document.createElement('div'),plate=document.createElement('div');
         board.className='shelf-board';paintResource(board,activeTheme.shelf);
-        spines.className='shelf-books';spines.style.justifyContent=ALIGN_CSS[style.align]||'center';fillShelfRow(spines,layer,1,1,true,snapshot);
+        spines.className='shelf-books';fillShelfRow(spines,layer,1,1,true,snapshot);
         plate.className='shelf-plate';plate.textContent=`第 ${snapshot.layers.findIndex(value=>value.id===layer.id)+1} 层 · ${layer.name||'书架'}`;paintResource(plate,activeTheme.plaque);plate.style.color=activeTheme.plaque.textColor||'#3a3428';applyPlatePosition(plate,style.platePos);
         row.append(plate,spines,board);
       },
-      drawObjects:(canvas,state,scale)=>drawShelfObjects(canvas,1,{layers:state.layers,items:state.scene.items,canvasZoom:scale,resourceOf}),
+      drawObjects:(canvas,state,scale)=>drawShelfObjects(canvas,1,{layers:state.layers,items:state.scene.items,books:state.books,canvasZoom:scale,resourceOf}),
     });
   }
-  function bindCrossDrag(object, item, scale, rows, host) {
-    object.addEventListener('contextmenu',event=>{event.preventDefault();event.stopPropagation();showCursorMenu(event.clientX,event.clientY,[{label:'编辑模式',onClick:()=>editSceneObject(item)},{label:'删除装饰物',onClick:()=>removeSceneObject(item.id,false)}]);});
-    const dropLayer = event => {
-      const start = layers.findIndex(layer => layer.id === item.layerId);
-      const candidates = layers.slice(start, start + item.span);
-      return candidates.reduce((best, layer) => {
-        const rect = rows.get(layer.id).getBoundingClientRect();
-        const distance = Math.max(rect.top - event.clientY, event.clientY - rect.bottom, 0);
-        return !best || distance < best.distance ? {id:layer.id,distance} : best;
-      }, null)?.id;
-    };
-    object.addEventListener('dragover', event => {
-      if (!dragBookIds.length) return;
-      event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect='move';
-      clearDropHints(); rows.get(dropLayer(event))?.classList.add('drop-target');
-    });
-    object.addEventListener('drop', event => {
-      if (!dragBookIds.length) return;
-      event.preventDefault(); event.stopPropagation();
-      const ids=dragBookIds.slice(), layerId=dropLayer(event);
-      dragBookIds=[]; dropHandled=true; clearDropHints();
-      moveBooksToLayerEnd(ids,layerId);
-    });
-    let drag = null, suppressClick = false;
+  function finishSceneDrag(){
+    if(!sceneDrag)return;
+    const {object,pointer,moved}=sceneDrag;
+    sceneDrag=null;
+    if(moved)clearDropHints();
+    object.classList.remove('scene-dragging','scene-outside');
+    if(object.hasPointerCapture(pointer))object.releasePointerCapture(pointer);
+  }
+  let suppressDragContextMenu=false;
+  function guardSceneDragInput(event){
+    // Windows can deliver the right-button menu after the left-button drop has finished.
+    if(event.type==='mousedown'&&event.button===2)suppressDragContextMenu=Boolean(sceneDrag?.moved);
+    const delayedMenu=event.type==='contextmenu'&&event.button===2&&suppressDragContextMenu;
+    if(!sceneDrag?.moved&&!delayedMenu)return;
+    if(delayedMenu)suppressDragContextMenu=false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(event.type==='keydown'&&event.key==='Escape')finishSceneDrag();
+  }
+  for(const type of ['contextmenu','keydown','pointerdown','mousedown','click','auxclick','dblclick','wheel']){
+    window.addEventListener(type,guardSceneDragInput,{capture:true,passive:false});
+  }
+  window.addEventListener('blur',finishSceneDrag);
+  document.addEventListener('lostpointercapture',event=>{
+    if(sceneDrag?.pointer===event.pointerId && (event.target===sceneDrag.object||!sceneDrag.object.isConnected))finishSceneDrag();
+  },true);
+
+  function bindCrossDrag(object, item, scale, rows) {
+    object.openDecorationMenu=event=>decorationMenu(event,item.id,()=>editSceneObject(item),()=>removeSceneObject(item.id,false));
+    object.addEventListener('contextmenu',object.openDecorationMenu);
+    let suppressClick = false;
     object.addEventListener('click', event => { if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); suppressClick=false; } }, true);
-    // Transparent parts of a reserved column still form one draggable object.
-    object.addEventListener('click', event => { if (event.target===object) object.querySelector('svg')?.playInteraction?.(); });
-    object.addEventListener('pointerdown', event => {
-      if (event.button !== 0) return;
-      event.stopPropagation(); suppressClick=false;
-      drag = {pointer:event.pointerId,x:event.clientX,y:event.clientY,offsetY:event.clientY-object.getBoundingClientRect().top,moved:false,preview:[],candidate:null};
-      object.setPointerCapture(event.pointerId);
+    object.addEventListener('click', event => {
+      if(event.target===object||event.target.classList.contains('scene-object-hit'))object.querySelector(':scope > svg')?.playInteraction?.();
     });
-    const clearPreview = () => { drag?.preview.forEach(el=>el.remove()); if (drag) drag.preview=[]; };
+    object.startDecorationDrag=(event,plate=null)=>{
+      if (event.button!==0||sceneDrag) return;
+      event.stopPropagation(); suppressClick=false;object.focus({preventScroll:true});
+      const box=object.getBoundingClientRect();
+      const grab=decorationGrab(rows.get(item.layerId),event.clientX,item.x,(event.clientX-box.left)/scale-(item.display?.frame.left??0));
+      sceneDrag={object,pointer:event.pointerId,x:event.clientX,y:event.clientY,grab,offsetY:event.clientY-box.top,moved:false,plate};
+      object.setPointerCapture(event.pointerId);
+    };
+    object.addEventListener('pointerdown',event=>object.startDecorationDrag(event));
     const update = event => {
-      if (!drag || event.pointerId!==drag.pointer) return;
+      const drag=sceneDrag;
+      if (drag?.object!==object || event.pointerId!==drag.pointer) return;
       if (!drag.moved && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6) return;
-      drag.moved=true; suppressClick=true; clearPreview();
+      if(event.buttons&2)suppressDragContextMenu=true;
+      if(!drag.moved)updateDecorationHover({clientX:-Infinity,clientY:-Infinity});
+      drag.moved=true; drag.lastX=event.clientX;drag.lastY=event.clientY;suppressClick=true;
       object.classList.add('scene-dragging');
-      const viewport = els.bookshelf.getBoundingClientRect(),frame=els.shelfFrame.getBoundingClientRect();
-      drag.outside=event.clientX<frame.left || event.clientX>frame.right || event.clientY<viewport.top || event.clientY>Math.min(viewport.bottom,host.getBoundingClientRect().bottom);
+      const viewport=els.bookshelf.getBoundingClientRect();
+      drag.outside=!inShelfDropArea(event);
       object.classList.toggle('scene-outside',drag.outside);
-      if(drag.outside){drag.candidate=null;return;}
+      if(drag.outside){clearDropHints();drag.candidate=null;drag.grab.snap=null;return;}
       if (event.clientY<viewport.top+40) els.bookshelf.scrollTop-=18;
       if (event.clientY>viewport.bottom-40) els.bookshelf.scrollTop+=18;
       // Keep the grabbed point's vertical offset while snapping the whole linked group.
       const targetBoardY=event.clientY-drag.offsetY+(item.anchorHeight ?? 180)*scale;
       let index=layers.findIndex(l=>l.id===item.layerId), distance=Infinity;
-      layers.forEach((layer,i)=>{ const row=rows.get(layer.id); if(!row || i+item.span>layers.length)return;
+      layers.forEach((layer,i)=>{ const row=rows.get(layer.id); if(!row)return;
         const d=Math.abs(row.querySelector('.shelf-board').getBoundingClientRect().top-targetBoardY); if(d<distance){distance=d;index=i;} });
-      const moved={...item,layerId:layers[index].id,x:Math.round(clamp(item.x+(event.clientX-drag.x)/scale,0,SCENE_WIDTH-item.width))};
-      try { drag.candidate=normalizeScene({...shelfScene,items:shelfScene.items.map(x=>x.id===item.id?moved:x)},layers); } catch { drag.candidate=null; }
-      for(let part=0;part<item.span;part++) {
-        const row=rows.get(layers[index+part].id).querySelector('.shelf-books').getBoundingClientRect(), hostBox=host.getBoundingClientRect();
-        const guide=document.createElement('div'); guide.className=`scene-drop-guide${drag.candidate?'':' invalid'}`;
-        guide.style.cssText=`left:${(row.left-hostBox.left+row.width/2+(moved.x-SCENE_WIDTH/2)*scale)/displayLayout.scale}px;top:${(row.top-hostBox.top)/displayLayout.scale+host.scrollTop}px;width:${item.width}px;height:${row.height/displayLayout.scale}px;`;
-        host.append(guide); drag.preview.push(guide);
-      }
+      const layerId=layers[index].id;
+      drag.candidate=previewDrop({itemId:item.id,layerId,...dropCoordinates(rows.get(layerId),event.clientX,drag.grab)},false,drag.grab);
     };
-    object.addEventListener('pointermove', update);
-    const cancel = () => { clearPreview(); drag=null; object.classList.remove('scene-dragging','scene-outside'); };
-    object.addEventListener('pointercancel', cancel);
-    object.addEventListener('lostpointercapture', () => { if(drag) cancel(); });
-    object.addEventListener('pointerup', async event => {
-      if(!drag || event.pointerId!==drag.pointer)return;
-      const {moved,candidate,outside}=drag; cancel();
-      if(object.hasPointerCapture(event.pointerId))object.releasePointerCapture(event.pointerId);
+    object.addEventListener('pointercancel',event=>{
+      if(sceneDrag?.object===object&&sceneDrag.pointer===event.pointerId)finishSceneDrag();
+    });
+    async function release(event){
+      const drag=sceneDrag;
+      if(drag?.object!==object || event.pointerId!==drag.pointer)return;
+      if(drag.moved&&(event.buttons&2))suppressDragContextMenu=true;
+      if(drag.moved&&(event.clientX!==drag.lastX||event.clientY!==drag.lastY))update(event);
+      const {moved,candidate,outside,plate}=drag; finishSceneDrag();
+      if(!moved&&plate){suppressClick=true;plate.click();return;}
       if(!moved)return;
       if(outside){await removeSceneObject(item.id);return;}
       event.stopPropagation();
-      if(!candidate){showToast('占位与其他跨层物体重叠，已保留原位置');return;}
-      try { applyShelf(await api.setScene(candidate)); } catch(error){showToast(error.message);}
+      if(!candidate?.plan.valid)return;
+      try { applyShelf(await api.setScene(null,{...candidate.request,signature:shelfDropSignature(candidate.plan)})); }
+      catch(error){showToast(error.message);}
+    }
+    object.addEventListener('pointerup',release);
+    object.addEventListener('pointermove',event=>{
+      // With another mouse button held, releasing the left button is a pointermove.
+      if(event.pointerType==='mouse'&&event.button===0&&!(event.buttons&1))release(event);
+      else update(event);
     });
     object.addEventListener('keydown', async event => {
-      if(event.key==='Escape' && drag){event.preventDefault();event.stopPropagation();cancel();return;}
+      if(event.key==='Escape' && sceneDrag?.object===object){event.preventDefault();event.stopPropagation();finishSceneDrag();return;}
       if(event.key==='Delete' || event.key==='Backspace') {
         event.preventDefault();event.stopPropagation();
         try { applyShelf(await api.setScene({...shelfScene,items:shelfScene.items.filter(x=>x.id!==item.id)})); } catch(error){showToast(error.message);}
@@ -1678,7 +1772,15 @@ get updateShelfStage(){return updateShelfStage;}
 
   // 按「层」渲染书架：每层一个标牌 + 一行书脊；所有层下方一个圆形「＋」按钮。
 
-  function renderShelf(...args){return rendererService().renderShelf(...args);}
+  function renderShelf(){
+    // Redrawing replaces the captured node, including during asynchronous shelf updates.
+    finishSceneDrag();
+    if(bookGrab){
+      bookGrab=null;dragBookIds=[];clearDropHints();
+      for(const node of els.shelves.querySelectorAll('.spine.dragging'))node.classList.remove('dragging');
+    }
+    return rendererService().renderShelf();
+  }
 
   // --- 光标菜单 / 确认框 -------------------------------------------------
   function showCursorMenu(x, y, items) {
@@ -1688,6 +1790,7 @@ get updateShelfStage(){return updateShelfStage;}
       const b = document.createElement('button');
       b.className = 'cursor-menu-item';
       b.textContent = it.label;
+      b.disabled=!!it.disabled;
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();
         hideCursorMenu();
@@ -1695,9 +1798,9 @@ get updateShelfStage(){return updateShelfStage;}
       });
       menu.appendChild(b);
     }
-    menu.style.left = Math.min(x, window.innerWidth - 180) + 'px';
-    menu.style.top = Math.min(y, window.innerHeight - 100) + 'px';
     menu.classList.remove('hidden');
+    menu.style.left=Math.max(0,Math.min(x,window.innerWidth-menu.offsetWidth))+'px';
+    menu.style.top=Math.max(0,Math.min(y,window.innerHeight-menu.offsetHeight))+'px';
   }
 
   function hideCursorMenu() {
@@ -1812,7 +1915,6 @@ get updateShelfStage(){return updateShelfStage;}
 
       const booksRow = document.createElement('div');
       booksRow.className = 'shelf-books';
-      booksRow.style.justifyContent = ALIGN_CSS[ls.align] || 'center';
       // Both dimensions use viewScale, so the inspection view also preserves spine ratios.
       const baseScale = 1;
       const extraScale = baseScale > 0 ? viewScale / baseScale : 1;
@@ -1934,7 +2036,7 @@ get updateShelfStage(){return updateShelfStage;}
     const gap = 6;
     const zoom = currentZoom();
     for (const book of list) {
-      const w = Math.round(spineWidth(book.pageCount) * zoom);
+      const w = Math.round(widthFromPages(book.pageCount) * zoom);
       if (row.length && used + w + gap > maxWidth) {
         rows.push({ books: row, fill: Math.max(0, maxWidth - used) });
         row = [];
@@ -2048,12 +2150,13 @@ get updateShelfStage(){return updateShelfStage;}
     if(!passive&&!previewMode){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',el.title);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openSettings(null,book);}});}
     return el;
   }
-  function makeSpine(book, extraScale = 1, passive = false) {
+  function makeSpine(book, extraScale = 1, passive = false, shelfScale) {
     passive ||= previewMode;
     book = resolveBookStyles(book, activeTheme, themePreferences.matchSpineWidth);
     const name = spineLabel(book);
     const h = (book.spineHeight || BOOK_DEFAULT_SPINE_HEIGHT) * extraScale;
     const w = spineRenderWidth(book, extraScale);
+    const footprint=book.decoration&&shelfScale!==undefined?book.decorationBounds:null;
     const el = document.createElement('div');
     el.className = 'spine';
     if (book.decoration) {el.classList.add('spine-decoration','spine-single-decoration');el.style.setProperty('--decoration-bottom-extension',`${24*extraScale}px`);}
@@ -2061,31 +2164,33 @@ get updateShelfStage(){return updateShelfStage;}
     el.dataset.spineId = book.id;
     el.dataset.styleId = styleIdOf(book);
     el.style.height = h + 'px';
-    el.style.width = w + 'px';
+    el.style.width = `${footprint?shelfSpineWidth(book)*shelfScale:w}px`;
+    if(footprint)el.classList.add('spine-effective-decoration');
     const split = volumesOf(book);
     const bgColor = split ? themeStyle(activeTheme, book).color : paintPlainSpine(el, book, h);
     if (split) {
       renderSplitSpine(el, book, w, h, bgColor);
     }
-    const decoration=book.decoration ? {...themeStyle(activeTheme,book),...(book.spineDataUrl?{image:book.spineDataUrl,visual:undefined,animation:undefined}: {})} : null;
+    const decoration=book.decoration?ordinaryDecorationResource(activeTheme,book):null;
+    if(decoration&&!passive&&!previewMode&&!decoration.image&&!decoration.visual)el.tabIndex=0;
     if(decoration && (decoration.image || decoration.visual)) {
       el.replaceChildren(); el.style.backgroundImage='none';
-      const art=themeObjectArt({...decoration,artwork:book.artwork}); art.style.cssText=`width:100%;height:${h+24*extraScale}px`;
+      const art=themeObjectArt(decoration,620,280,{shelfViewport:!!footprint}); art.style.cssText=`width:100%;height:${h+24*extraScale}px`;
+      if(footprint) {
+        const viewport=ordinaryArtworkViewport(w/extraScale,h/extraScale,decoration);
+        Object.assign(art.style,{position:'absolute',top:'0',left:`${(viewport.left-footprint.start)*extraScale}px`,
+          width:`${viewport.width*extraScale}px`,height:`${viewport.height*extraScale}px`});
+      }
       art.setAttribute('preserveAspectRatio','xMidYMid meet'); el.append(art);
       el.classList.add('spine-art-decoration');
     }
     if(decoration && decorationBackgroundLayers(decoration,1).includes(1)) {
       el.classList.add('spine-with-background');
       const backdrop=document.createElement('div');backdrop.className='scene-painted-background';backdrop.setAttribute('aria-label','装饰物背景书脊');
-      backdrop.style.cssText='bottom:0;left:0;right:0;gap:2px';
-      const plan=decoration.backgroundCount===undefined?null:backgroundSpinePlan(w/extraScale,decoration.backgroundCount);
-      const count=plan?.count??Math.max(1,Math.round(w/(43*extraScale)));
-      if(plan)Object.assign(backdrop.style,{left:`${extraScale}px`,right:`${extraScale}px`,gap:`${plan.gap*extraScale}px`});
-      
-      const widths=backgroundSpineWidths(w/extraScale,count,book.backgroundSpines,1);
-      for(let i=0;i<count;i++) {
-        const height=h*[1,.94,.98,.9][i%4];
-        const fake=makePlaceholder(book,decoration,i,1,widths[i],height/extraScale,extraScale,'decoration',passive);
+      const {inset,gap,widths,heights}=ordinaryBackgroundLayout(w/extraScale,decoration,book.backgroundSpines,h/extraScale);
+      Object.assign(backdrop.style,{bottom:'0',left:`${(inset-(footprint?.start??0))*extraScale}px`,width:`${w-2*inset*extraScale}px`,gap:`${gap*extraScale}px`});
+      for(let i=0;i<widths.length;i++) {
+        const fake=makePlaceholder(book,decoration,i,1,widths[i],heights[i],extraScale,'decoration',passive);
         backdrop.append(fake);
       }
       el.prepend(backdrop);
@@ -2116,6 +2221,7 @@ get updateShelfStage(){return updateShelfStage;}
       else pendingReaderVolume=null;
       if (book.decoration) {
         e.stopPropagation();
+        if (preparingCover) closeCover();
         if(el.classList.contains('spine-art-decoration')) { el.querySelector('svg')?.playInteraction?.(); return; }
         currentBook = book;
         openSettings(null, book);
@@ -2124,11 +2230,10 @@ get updateShelfStage(){return updateShelfStage;}
       }
     });
 
-    if(book.decoration && !passive) el.addEventListener('contextmenu',event=>{
-      if(pickedIds.includes(book.id))return;
-      event.preventDefault();event.stopImmediatePropagation();
-      showCursorMenu(event.clientX,event.clientY,[{label:'编辑模式',onClick:()=>editRegularDecoration(book,el)},{label:'删除装饰物',onClick:async()=>{try{applyShelf(await api.removeSpines([book.id]));}catch(error){showToast(error.message);}}}]);
-    });
+    if(book.decoration && !passive){
+      el.openDecorationMenu=event=>decorationMenu(event,book.id,()=>editRegularDecoration(book),async()=>{try{applyShelf(await api.removeSpines([book.id]));}catch(error){showToast(error.message);}});
+      el.addEventListener('contextmenu',el.openDecorationMenu);
+    }
     // 右键「已被框选」的书脊：只给「取下书架（N 个）」这一项（交互要求2）。
     el.addEventListener('contextmenu', (e) => {
       if (!pickedIds.length || !pickedIds.includes(book.id)) return; // 未选中 → 交给本层菜单
@@ -2147,6 +2252,8 @@ get updateShelfStage(){return updateShelfStage;}
     // Drag to reorder: click-hold a book and drop it between two others.
     // 多选（框选）时整组一起拖（交互要求2）；拖一根没被选中的书脊则先取消旧框选。
     el.draggable = true;
+    let pressedX;
+    if(book.decoration)el.addEventListener('pointerdown',event=>{if(event.button===0)pressedX=event.clientX;});
     el.addEventListener('dragstart', (e) => {
       if(organizer?.busy||organizer?.has(book.id)){e.preventDefault();return;}
       dropHandled = false;
@@ -2159,6 +2266,14 @@ get updateShelfStage(){return updateShelfStage;}
       for (const s of els.shelves.querySelectorAll('.spine')) {
         if (dragBookIds.includes(s.dataset.spineId)) s.classList.add('dragging');
       }
+      const row=el.closest('.shelf'),grabX=pressedX??e.clientX;
+      bookGrab=book.decoration&&dragBookIds.length===1
+        ? decorationGrab(row,grabX,shelfPositions().positions.get(book.id).start,
+          clamp((grabX-el.getBoundingClientRect().left)/displayLayout.scale,0,el.offsetWidth))
+        : null;
+      pressedX=undefined;
+      if(bookGrab)previewDrop({ids:dragBookIds,layerId:book.layer,...dropCoordinates(row,e.clientX,bookGrab)},false,bookGrab);
+      else previewDrop({ids:dragBookIds,layerId:book.layer},true);
       e.dataTransfer.effectAllowed = 'move';
       try {
         e.dataTransfer.setData('text/plain', book.id);
@@ -2166,64 +2281,163 @@ get updateShelfStage(){return updateShelfStage;}
         /* ignore */
       }
     });
-    el.addEventListener('dragend', () => {
+    el.addEventListener('dragend', event => {
+      // A release outside the window has no document drop event.
+      const outsideWindow=event.clientX<0||event.clientX>=innerWidth||event.clientY<0||event.clientY>=innerHeight;
+      if(book.decoration&&event.isTrusted&&outsideWindow&&dragBookIds.length&&!dropHandled)
+        removeSelectedSpines(dragBookIds.slice());
       dragBookIds = [];
       dropHandled = false;
+      bookGrab=null;
       for (const s of els.shelves.querySelectorAll('.spine.dragging')) s.classList.remove('dragging');
       clearDropHints();
     });
-    el.addEventListener('dragover', (e) => {
-      if (!dragBookIds.length || dragBookIds.includes(book.id)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      e.dataTransfer.dropEffect = 'move';
-      const rect = el.getBoundingClientRect();
-      const before = e.clientX - rect.left < rect.width / 2;
-      el.classList.toggle('drop-before', before);
-      el.classList.toggle('drop-after', !before);
-    });
-    el.addEventListener('dragleave', () => {
-      el.classList.remove('drop-before', 'drop-after');
-    });
-    el.addEventListener('drop', (e) => {
-      e.preventDefault();
-      // 不让事件冒泡到所在层的「拖到本层末尾」处理器，否则会被移动两次。
-      e.stopPropagation();
-      const rect = el.getBoundingClientRect();
-      const before = e.clientX - rect.left < rect.width / 2;
-      el.classList.remove('drop-before', 'drop-after');
-      if (!dragBookIds.length) return;
-      if(dragBookIds.includes(book.id))return;
-      const ids = dragBookIds.slice();
-      dragBookIds = [];
-      dropHandled = true;
-      clearDropHints();
-      // 拖到另一层的书脊上：连层归属一起改（交互1/2）。
-      moveBooks(ids, book.id, before, book.layer);
-    });
-
     return el;
   }
 
-  // 清掉所有拖拽落点提示（书脊上的插入线 + 层的落点高亮）。
+  let dropLayout, shownDrop;
+  function shelfPositions(snapshot){
+    if(snapshot)return prepareShelfDrop({...snapshot,scene:snapshot.scene||shelfScene,metrics:spineMetrics});
+    if(dropLayout?.books!==books||dropLayout.layers!==layers||dropLayout.scene!==shelfScene)
+      dropLayout=prepareShelfDrop({books,layers,scene:shelfScene,metrics:spineMetrics});
+    return dropLayout;
+  }
   function clearDropHints() {
-    for (const el of document.querySelectorAll('.spine.drop-before, .spine.drop-after')) {
-      el.classList.remove('drop-before', 'drop-after');
-    }
-    for (const el of document.querySelectorAll('.shelf.drop-target')) {
-      el.classList.remove('drop-target');
-    }
+    for(const node of shownDrop?.guides||[])node.remove();
+    for(const node of shownDrop?.shifted||[])node.style.removeProperty('translate');
+    for(const node of shownDrop?.sources||[])node.classList.remove('shelf-drop-source');
+    shownDrop=null;
   }
 
-  // Persist one complete move, then render only the authoritative layout.
-  // Rendering the old flowRegion in a new layer can hide books behind a decoration.
+  function logicalDropX(row,clientX) {
+    const rect=row.querySelector('.shelf-books').getBoundingClientRect();
+    return (clientX-rect.left-rect.width/2)/displayLayout.scale+SCENE_WIDTH/2;
+  }
+  function decorationGrab(row,clientX,accurateX,grabbedX) {
+    // On the source row, subtracting this offset adds just the pointer's travel to accurateX.
+    return {layerId:row.dataset.layerId,sourceOffset:logicalDropX(row,clientX)-accurateX,grabbedX,lastClientX:clientX,direction:0};
+  }
+  function dropCoordinates(row,clientX,grab) {
+    const pointer=logicalDropX(row,clientX),x=clamp(pointer,0,SCENE_WIDTH);
+    if(!grab)return {x};
+    if(clientX!==grab.lastClientX)grab.direction=Math.sign(clientX-grab.lastClientX);
+    grab.lastClientX=clientX;
+    const offset=row.dataset.layerId===grab.layerId?grab.sourceOffset:grab.grabbedX;
+    // The frame includes padding. Keep the full travel while the planner clamps the object's edges.
+    return {x,offset:offset+(x-pointer)};
+  }
+  function inShelfDropArea(event) {
+    const {clientX,clientY}=event;
+    const viewport=els.bookshelf.getBoundingClientRect(),frame=els.shelfFrame.getBoundingClientRect();
+    return clientX>=Math.max(viewport.left,frame.left)&&clientX<=Math.min(viewport.right,frame.right)&&
+      clientY>=viewport.top&&clientY<=Math.min(viewport.bottom,els.shelves.querySelector(':scope > .shelf:has(+ #btn-add-layer)')?.getBoundingClientRect().bottom??frame.bottom)&&!event.target.closest?.('#shelf-organizer');
+  }
+  function bookDropRequest(event,ids) {
+    if(!inShelfDropArea(event))return null;
+    const {clientX,clientY}=event;
+    const rows=[...els.shelves.querySelectorAll(':scope > .shelf')];
+    let row=rows.find(shelf=>{
+      const rect=shelf.getBoundingClientRect();
+      return clientY>=rect.top&&clientY<=rect.bottom;
+    });
+    if(!row&&ids.length===1&&books.find(book=>book.id===ids[0])?.decoration){
+      let nearest=Infinity;
+      for(const shelf of rows){
+        const rect=shelf.getBoundingClientRect();
+        const distance=Math.max(rect.top-clientY,clientY-rect.bottom,0);
+        if(distance<nearest){nearest=distance;row=shelf;}
+      }
+    }
+    if(row?.classList.contains('drop-preview-row'))return shownDrop?.request??null;
+    return row?{ids,layerId:row.dataset.layerId,...dropCoordinates(row,clientX,bookGrab)}:null;
+  }
+
+  function previewDrop(request,accurateOnly=false,grab=null) {
+    clearDropHints();
+    if(!request){if(grab)grab.snap=null;return null;}
+    shelfPositions();
+    const snapped=grab&&planDecorationDrag(dropLayout,request,grab,displayLayout.scale);
+    if(snapped)request=snapped.request;
+    const plan=snapped?snapped.plan:accurateOnly?{valid:false,guides:[]}:planShelfDrop(dropLayout,request);
+    if(!plan)return null;
+    const guides=[],shifted=[],sources=[];
+    const rows=new Map([...els.shelves.querySelectorAll(':scope > .shelf')].map(row=>[row.dataset.layerId,row]));
+    const zoom=displayLayout.scale,host=els.shelves,origin=host.getBoundingClientRect();
+    for(const layer of plan.extra||[]){
+      const index=plan.layers.indexOf(layer),prior=rows.get(plan.layers[index-1]?.id);
+      if(!prior)continue;
+      const row=prior.cloneNode(true);row.dataset.layerId=layer.id;
+      row.querySelector('.shelf-books').replaceChildren();row.classList.add('drop-preview-row');
+      prior.after(row);rows.set(layer.id,row);guides.push(row);
+    }
+    const moving=new Set(request.ids);
+    const movingHeight=request.ids?Math.max(...books.filter(book=>moving.has(book.id)).map(book=>book.spineHeight||BOOK_DEFAULT_SPINE_HEIGHT)):0;
+    const guide=(layerId,x,width,className,bounds)=>{
+      const row=rows.get(layerId).querySelector('.shelf-books'),rect=row.getBoundingClientRect();
+      const bottom=bounds?.bottom??(rect.height/zoom-(movingHeight?parseFloat(getComputedStyle(row).paddingBottom):0));
+      const top=bounds?.top??(movingHeight?Math.max(0,bottom-movingHeight):0);
+      const node=document.createElement('div');node.className=className;
+      Object.assign(node.style,{
+        left:`${(rect.left-origin.left+rect.width/2)/zoom+x-SCENE_WIDTH/2}px`,
+        top:`${(rect.top-origin.top)/zoom+host.scrollTop+top}px`,
+        width:`${width}px`,height:`${bottom-top}px`,
+      });
+      host.append(node);guides.push(node);
+    };
+    if(plan.frame){
+      const f=plan.frame,first=rows.get(f.first).querySelector('.shelf-books').getBoundingClientRect();
+      const boardBottom=id=>rows.get(id).querySelector('.shelf-board').getBoundingClientRect().bottom;
+      guide(f.first,f.start,f.width,'scene-drop-guide decoration-drop-frame',{top:0,bottom:(boardBottom(f.last)-first.top)/zoom});
+      for(const conflict of plan.conflicts||[]){
+        const top=rows.get(conflict.layerId).querySelector('.shelf-books').getBoundingClientRect().top;
+        guide(conflict.layerId,f.start,f.width,'scene-drop-guide decoration-conflict invalid',{top:0,bottom:(boardBottom(conflict.layerId)-top)/zoom});
+      }
+    }
+    for(const bounds of plan.guides){
+      if(plan.frame){
+        const row=rows.get(bounds.layerId);
+        const height=(row.querySelector('.shelf-board').getBoundingClientRect().bottom-row.querySelector('.shelf-books').getBoundingClientRect().top)/zoom;
+        guide(bounds.layerId,plan.frame.start-2,4,'shelf-insert-guide',{top:0,bottom:height});
+      }
+      else guide(bounds.layerId,bounds.start,bounds.end-bounds.start,`scene-drop-guide${plan.valid?'':' invalid'}`,bounds);
+    }
+    for(const target of snapped?.aligned??[]){
+      const row=rows.get(target.layerId),top=row.querySelector('.shelf-books').getBoundingClientRect().top;
+      const edge=target.book?row.querySelector(`.spine[data-spine-id="${CSS.escape(target.id)}"]`).getBoundingClientRect():null;
+      const bottom=edge?.bottom??row.querySelector('.shelf-board').getBoundingClientRect().bottom;
+      guide(target.layerId,target.x-1.5,3,'shelf-insert-guide decoration-snap-edge',{top:edge?(edge.top-top)/zoom:0,bottom:(bottom-top)/zoom});
+    }
+    if(plan.valid){
+      if(!plan.item)guide(plan.marker.layerId,plan.marker.x-2,4,'shelf-insert-guide',plan.guides[0]);
+      for(const item of plan.items||shelfScene.items){
+        const layer=plan.layers?.find(l=>l.id===item.layerId);
+        if(layer&&!plan.affected.has(layer.group||layer.id))continue;
+        const original=shelfScene.items.find(d=>d.id===item.id);
+        const node=host.querySelector(`.scene-cross-object[data-object-id="${CSS.escape(item.id)}"]`);
+        if(!original||!node)continue;
+        const dx=item.x-(dropLayout.visual.objects.get(item.id)??original.x);
+        const dy=(rows.get(item.layerId).getBoundingClientRect().bottom-rows.get(original.layerId).getBoundingClientRect().bottom)/zoom;
+        node.style.translate=`${dx}px ${dy}px`;shifted.push(node);
+      }
+      for(const [id,position] of snapped?.visualPositions||plan.positions||dropLayout.positions) {
+        const before=dropLayout.visual.books.get(id);
+        if(!before)continue;
+        const from=rows.get(before.layerId).querySelector('.shelf-books');
+        const node=from.querySelector(`.spine[data-spine-id="${CSS.escape(id)}"]`);
+        if(!node)continue;
+        if(plan.valid&&moving.has(id)){node.classList.add('shelf-drop-source');sources.push(node);continue;}
+        const dx=position.start-before.start;
+        if(position.layerId===before.layerId&&Math.abs(dx)<1e-7)continue;
+        const to=rows.get(position.layerId).querySelector('.shelf-books');
+        const dy=(to.getBoundingClientRect().bottom-from.getBoundingClientRect().bottom)/zoom;
+        node.style.translate=`${dx}px ${dy}px`;shifted.push(node);
+      }
+    }
+    return shownDrop={request,plan,guides,shifted,sources};
+  }
+
+  // Render only the authoritative layout after the move is committed.
   let moveQueue = Promise.resolve();
-  function moveBooks(dragIds, targetId, insertBefore, targetLayerId) {
-    return persistMove((dragIds || []).filter(id => id !== targetId), targetLayerId, {targetId, before:insertBefore});
-  }
-  function moveBooksToLayerEnd(dragIds, layerId) {
-    return persistMove(dragIds, layerId, {atLayerEnd:true});
-  }
   function persistMove(movedIds, layerId, placement) {
     const ids = [...new Set(movedIds || [])];
     if (!layerId || !ids.length) return moveQueue;
@@ -2249,64 +2463,55 @@ get updateShelfStage(){return updateShelfStage;}
   // --- cover ------------------------------------------------------------
   async function openCover(book) {
     if(organizer?.active)return;
-    // 记下书架滚动位置，退出二级页面后要回到这里（问题3）。
-    shelfScroll = els.bookshelf ? els.bookshelf.scrollTop : 0;
-    currentBook = book;
-    showLoading('正在取出图书…');
-    $('btn-md-cover').hidden=book.type!=='md';
+    cancelReaderOpening();
+    const request = ++coverRequest;
+    preparingCover = true;
+    if (els.coverOverlay.classList.contains('hidden')) shelfScroll = els.bookshelf.scrollTop;
+    let data;
     try {
-      openData = await api.getCover(book.id);
-    } catch (err) {
-      openData = null;
-      console.error(err);
-    }
-    hideLoading();
-
-    // 页数以主进程刚解析出来的为准（老书架数据里的页数可能还没补上）。
-    const pages = (openData && Number(openData.pageCount)) || Number(book.pageCount) || 0;
-    els.coverTitle.textContent = book.title || book.fileName;
-    els.coverAuthor.textContent = isPdfType(book.type) ? 'PDF 文档' : `${typeLabel(book.type)} 电子书`;
-    els.coverPublisher.textContent = pages ? `共 ${pages} 页` : '';
-
-    // Prepare the cover content.
-    els.coverContent.className = 'cover-content';
-    els.coverContent.innerHTML = '';
-    els.coverContent.style.background = '';
-
-    let imageSet = false;
-    if (isPdfType(book.type)) {
+      try { data = await api.getCover(book.id); } catch (error) { console.error(error); }
+      if (request !== coverRequest) return;
+      const pages = Number(data?.pageCount) || Number(book.pageCount) || 0;
+      const image = new Image();
+      image.alt = '封面';
+      let decoded = false;
       try {
-        if (api.renderPdfCover) {
-          const r = await api.renderPdfCover(book.id);
-          if (r && r.dataUrl) imageSet = setCoverImage(r.dataUrl);
+        const source = isPdfType(book.type) ? (await api.renderPdfCover(book.id))?.dataUrl : data?.coverDataUrl;
+        if (request !== coverRequest) return;
+        if (source) {
+          image.src = source;
+          await image.decode();
+          decoded = true;
         }
-      } catch (err) {
-        console.error(err);
+      } catch (error) { console.error(error); }
+      if (request !== coverRequest) return;
+      if (!decoded) {
+        image.src = generateCoverImage({ ...book, pageCount: pages });
+        await image.decode();
       }
-    } else if (openData && openData.coverDataUrl) {
-      imageSet = setCoverImage(openData.coverDataUrl);
+      if (request !== coverRequest) return;
+      currentBook = book;
+      $('btn-md-cover').hidden = book.type !== 'md';
+      els.coverTitle.textContent = book.title || book.fileName;
+      els.coverAuthor.textContent = isPdfType(book.type) ? 'PDF 文档' : `${typeLabel(book.type)} 电子书`;
+      els.coverPublisher.textContent = pages ? `共 ${pages} 页` : '';
+      els.coverContent.replaceChildren(image);
+      if (!els.cover.querySelector('.cover-hint-overlay')) appendCoverHint();
+      els.coverOverlay.classList.remove('hidden');
+    } catch (error) {
+      if (request === coverRequest) showOperationError(error);
+    } finally {
+      if (request === coverRequest) preparingCover = false;
     }
-
-    if (!imageSet) setCoverImage(generateCoverImage({ ...book, pageCount: pages }));
-
-    els.coverOverlay.classList.remove('hidden');
-  }
-
-  function setCoverImage(dataUrl) {
-    const img = document.createElement('img');
-    img.src = dataUrl;
-    img.alt = '封面';
-    els.coverContent.appendChild(img);
-    appendCoverHint();
-    return true;
   }
 
   $('btn-md-cover').onclick=async()=>{
     const book=currentBook,button=$('btn-md-cover');if(book?.type!=='md')return;
+    const request=coverRequest;
     button.disabled=true;
     try{
       const result=await api.chooseMarkdownCover(book.id);
-      if(result&&currentBook?.id===book.id)await openCover(book);
+      if(result&&request===coverRequest&&currentBook?.id===book.id)await openCover(book);
     }catch(error){showToast(error.message,8000);}
     finally{button.disabled=false;}
   };
@@ -2321,12 +2526,19 @@ get updateShelfStage(){return updateShelfStage;}
   // 单击封面 = 在资源管理器里双击这个文件：交给系统默认应用打开。
   async function openBookWithSystemApp() {
     const book = currentBook;
-    if (!book || !book.path) return;
+    if (!book || !book.path || preparingCover) return;
     if(readerEnabled) {
-      if(readerBusy)return;readerBusy=true;showLoading('正在打开阅读器…');
-      try{await api.openReader(book.id,pendingReaderVolume?.id===book.id?pendingReaderVolume.fraction:null);pendingReaderVolume=null;}
-      catch(error){showToast(error.message,8000);}
-      finally{readerBusy=false;hideLoading();}
+      if(readerBusy || openingReader)return;
+      const request = coverRequest;
+      openingReader = true;
+      try {
+        await api.openReader(book.id,pendingReaderVolume?.id===book.id?pendingReaderVolume.fraction:null);
+        if (request === coverRequest) pendingReaderVolume = null;
+      } catch(error) {
+        if (request === coverRequest) showToast(error.message,8000);
+      } finally {
+        if (request === coverRequest) openingReader = false;
+      }
       return;
     }
     els.cover.querySelector('.cover-hint-overlay')?.remove();
@@ -2353,12 +2565,22 @@ get updateShelfStage(){return updateShelfStage;}
     });
   }
 
+  function cancelReaderOpening() {
+    if (!openingReader) return;
+    openingReader = false;
+    api.cancelReaderOpening().catch(showOperationError);
+  }
+
   function closeCover() {
+    const wasVisible = !els.coverOverlay.classList.contains('hidden');
+    ++coverRequest;
+    preparingCover = false;
+    cancelReaderOpening();
     pendingReaderVolume=null;
     els.coverOverlay.classList.add('hidden');
     const hint = els.cover.querySelector('.cover-hint-overlay');
     if (hint) hint.remove();
-    restoreShelfScroll();
+    if (wasVisible) restoreShelfScroll();
   }
 
   // --- event wiring -----------------------------------------------------
@@ -2535,9 +2757,7 @@ get updateShelfStage(){return updateShelfStage;}
       });
     }
 
-    // 整窗口都允许 drop：松手时如果没落在任何一层书架上，就问「是否取下书架」
-    // （交互要求1）。按 Esc 取消拖拽、或拖到窗口外松手都不会产生 drop 事件，
-    // 因此这两种情况按「取消」处理，不会误弹询问框。
+    // 窗口内的架外松手由 drop 确认取下；普通装饰在窗口外松手由 dragend 确认。
     document.addEventListener('dragover', (e) => {
       if (!dragBookIds.length) {
         // 外部文件拖入：不给浏览器「导航到该文件」的机会
@@ -2545,7 +2765,10 @@ get updateShelfStage(){return updateShelfStage;}
         return;
       }
       e.preventDefault(); // 允许 drop
-      e.dataTransfer.dropEffect = 'move';
+      const request=bookDropRequest(e,dragBookIds);
+      const candidate=shownDrop&&request===shownDrop.request?shownDrop:previewDrop(request,false,bookGrab);
+      if(candidate)candidate.pointer=[e.clientX,e.clientY];
+      e.dataTransfer.dropEffect = request&&!candidate?.plan.valid?'none':'move';
     });
     document.addEventListener('drop', (e) => {
       if (!dragBookIds.length) {
@@ -2558,14 +2781,17 @@ get updateShelfStage(){return updateShelfStage;}
       if (dropHandled) return;
       e.preventDefault();
       const ids = dragBookIds.slice();
+      const request=bookDropRequest(e,ids);
+      const samePoint=shownDrop?.pointer?.[0]===e.clientX&&shownDrop.pointer[1]===e.clientY;
+      const candidate=request&&(samePoint||request===shownDrop?.request)?shownDrop:previewDrop(request,false,bookGrab);
+      bookGrab=null;
       dragBookIds = [];
       clearDropHints();
-      const underneath=[...els.shelves.querySelectorAll(':scope > .shelf')].find(row=>{
-        const rect=row.getBoundingClientRect();
-        return e.clientX>=rect.left && e.clientX<=rect.right && e.clientY>=rect.top && e.clientY<=rect.bottom;
-      });
-      if(underneath && e.clientY>=els.bookshelf.getBoundingClientRect().top) { moveBooksToLayerEnd(ids,underneath.dataset.layerId); return; }
-      removeSelectedSpines(ids);
+      if(request) {
+        if(candidate?.plan.valid)persistMove(ids,candidate.request.layerId,{x:candidate.request.x,offset:candidate.request.offset,signature:shelfDropSignature(candidate.plan)});
+        return;
+      }
+      if(!inShelfDropArea(e))removeSelectedSpines(ids);
     });
 
     // Backdrop / close buttons (delegation on data-close).
@@ -2610,8 +2836,8 @@ get updateShelfStage(){return updateShelfStage;}
       const typing =
         document.activeElement &&
         /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-      if (!els.coverOverlay.classList.contains('hidden')) {
-        if (e.key === 'Escape') closeCover();
+      if (preparingCover || !els.coverOverlay.classList.contains('hidden')) {
+        if (e.key === 'Escape' && !e.repeat) closeCover();
       } else if (pickedIds.length) {
         // 框选的两种键盘交互（交互要求3）：Delete/Backspace 取下书架，Esc 取消框选。
         if (!typing && (e.key === 'Delete' || e.key === 'Backspace')) {
@@ -2630,7 +2856,7 @@ get updateShelfStage(){return updateShelfStage;}
       readBooks:()=>books,scale:()=>displayLayout.scale,makeSpine:book=>makeSpine(book,1,true),
       beginBooks:()=>api.beginOrganizing(),stageBooks:ids=>api.organizeSpines(ids),finishBooks:()=>api.finishOrganizing(),apply:applyShelf,onError:showOperationError,
       dragIds:()=>dragBookIds,clearPick,
-      beginDrag:(id,event)=>{clearPick();dragBookIds=[id];dropHandled=false;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',id);},
+      beginDrag:(id,event)=>{bookGrab=null;clearPick();dragBookIds=[id];previewDrop({ids:[id]},true);dropHandled=false;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',id);},
       endDrag:()=>{dragBookIds=[];dropHandled=false;clearDropHints();},
       acceptDrop:()=>{dragBookIds=[];dropHandled=true;clearDropHints();},
     });
@@ -2650,7 +2876,6 @@ get updateShelfStage(){return updateShelfStage;}
   }
   if(api.readerState&&!previewMode) {
     api.onReaderChanged(applyReaderState);
-    api.onReaderLeft(kind=>{if(kind==='shelf')closeCover();});
     $('btn-enable-reader').onclick=async()=>{
       if(readerBusy)return;
       if(!readerEnabled&&!await confirmDialog('启用阅读器','启用后，点击书籍封面将在应用内阅读。可以随时关闭，书签、高亮和摘抄会保留。','启用'))return;
@@ -2672,7 +2897,7 @@ get updateShelfStage(){return updateShelfStage;}
   async function initialize() {
     const notices=[];
     const [themeResult,settingsResult,shelfResult,readerResult]=await Promise.allSettled([
-      api.themeState(),api.getSettings(),api.restore(),api.readerState&&!previewMode?api.readerState():null,
+      api.themeState('shelf'),api.getSettings(),api.restore(),api.readerState&&!previewMode?api.readerState():null,
     ]);
     let state=themeResult.status==='fulfilled'?themeResult.value:simpleStartupState();
     if(themeResult.status==='rejected')notices.push(`主题读取失败，暂用简洁主题：${themeResult.reason.message}`);

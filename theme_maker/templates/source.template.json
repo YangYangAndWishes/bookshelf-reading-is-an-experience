@@ -2,7 +2,7 @@
   "authoringVersion": 2,
   "name": "填写主题名称",
   "metadata": {
-    "note": "先按 tools/lib/plan-assets.mjs 输出规划尺寸；以下固定画布不得变形或使用低清放大图。其他资源可向 imagePlan 添加 B01/D01/X01/foreground[0] 等尺寸计划。metadata 不进入原生 ZIP。 新制作必须替换36个默认书名，至少16个不同书名。启用D/X前按物体语义填写decorationInventory：slot/name/kind/reason；D=standing，X=hanging。其余槽位保持enabled:false，不循环填满。 假书脊默认由App按实例稳定随机选样式；需要指定时使用资源的backgroundSpines位置映射，styleId与spineText分别控制样式和局部书名，不写renderStyles或界面字符串。",
+    "note": "先按 tools/lib/plan-assets.mjs 输出规划尺寸；以下固定画布不得变形或使用低清放大图。其他资源可向 imagePlan 添加 B01/D01/X01/foreground[0] 等尺寸计划。metadata 不进入原生 ZIP。 新制作必须替换36个默认书名，至少16个不同书名。启用D/X前按物体语义填写decorationInventory：slot/name/kind/reason；D 摆放用 standing，X 自然垂落用 draping。单层或跨层的悬挂物均用 suspended，另填 mountPoint，并在物件图中画出实际受力位置的固定件。其余槽位保持enabled:false，不循环填满。 假书脊默认由App按实例稳定随机选样式；需要指定时使用资源的backgroundSpines位置映射，styleId与spineText分别控制样式和局部书名，不写renderStyles或界面字符串。",
     "imagePlan": {
       "background": {
         "width": 3840,

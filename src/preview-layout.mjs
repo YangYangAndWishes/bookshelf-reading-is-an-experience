@@ -3,10 +3,10 @@ import { normalizeScene, sceneReservations } from '../renderer/js/scene-model.mj
 import {isOrganizing} from './organizer-state.mjs';
 
 // A preview may need different reservations, but must never write library files.
-export function previewShelf(snapshot, layout) {
+export function previewShelf(snapshot, layout, {parts,measured=false}={}) {
   const result=structuredClone(snapshot);
   if(!layout)return result;
-  result.scene=normalizeScene(layout,result.layers);
+  result.scene=measured?layout:normalizeScene(layout,result.layers,{parts});
   let previous,sequence=0;
   do {
     previous=result.layers.length;
@@ -26,6 +26,7 @@ export function previewShelf(snapshot, layout) {
         const key=book.path||book.id;
         book.layer=rows[plan.layerIndex.get(key)]?.id||book.layer;
         book.flowRegion=plan.regions?.get(key)||null;
+        book.flowX=plan.positions?.get(key);
       }
     }
   }while(result.scene.items.length && previous!==result.layers.length);

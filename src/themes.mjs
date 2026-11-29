@@ -1,7 +1,7 @@
 import {normalizeRenderTitles,normalizePlaceholderSpines} from '../renderer/js/placeholder-spines.mjs';
 import { normalizeArtwork } from '../renderer/js/artwork-model.mjs';
 import { mkdir, rm } from 'node:fs/promises';
-import {readTransactional as readFile,readdirTransactional as readdir,inLibraryTransaction,afterLibraryCommit,afterLibraryRollback} from './file-transaction-context.mjs';
+import {readTransactional as readFile,readdirTransactional as readdir,statTransactional,fileTransactionScope,hasStagedFile,inLibraryTransaction,afterLibraryCommit,afterLibraryRollback} from './file-transaction-context.mjs';
 import { join } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import {parseProcesses} from './parse-process.mjs';
@@ -10,7 +10,7 @@ import { writeAtomic as writeFileAtomic,removeAtomic } from './atomic-file.mjs';
 import { CROSS_SLOTS, isCrossLayerDecoration } from '../renderer/js/scene-model.mjs';
 import { SIMPLE_THEME, slotIds, fillDecorationSlots,removeExampleResources } from '../renderer/js/theme-model.mjs';
 import { normalizeShelfView } from '../renderer/js/shelf-view.mjs';
-import { decorationBackgroundLayers, setDecorationBackgroundLayers } from '../renderer/js/decoration-background.mjs';
+import { clearInactiveBackgrounds, selectedBackgroundLayers, setDecorationBackgroundLayers } from '../renderer/js/decoration-background.mjs';
 import {THEME_RESOURCE_POLICY, themeImageCategory, themeImageLimits, assertThemeAnimation, assertThemeImageInput} from '../renderer/js/theme-resource-limits.mjs';
 export {THEME_RESOURCE_POLICY} from '../renderer/js/theme-resource-limits.mjs';
 
@@ -42,6 +42,8 @@ export class ThemeStore {
     this.root = root; this.tail = Promise.resolve(); this.assetURLs = assetURLs;
     this.assets = new Map(); this.assetBytes = 0;
     this.assetLoads=new Map();this.removing=new Set();
+    this.verified=new Map();
+    this.transactionLoads=new WeakMap();
   }
   assetURL(id, file, cross = false) {
     this.directory(id);
@@ -60,6 +62,29 @@ export class ThemeStore {
   async loadAsset(id, file, cross = false) {
     const key = this.assetURL(id, file, cross);
     if(this.removing.has(id))throw new Error('主题正在删除');
+    const path=join(this.directory(id),file);
+    if(inLibraryTransaction(path)&&(hasStagedFile(path)||cross&&!this.assets.has(key))){
+      const scope=fileTransactionScope.getStore(),staged=scope.files.get(path);
+      let local=this.transactionLoads.get(scope);
+      if(!local){local={entries:new Map(),bytes:0};this.transactionLoads.set(scope,local);}
+      const prior=local.entries.get(key);
+      if(prior&&prior.staged===staged)return prior.task;
+      if(prior)local.bytes-=prior.size;
+      const task=this.loadUncachedAsset(id,file,cross,key,false);
+      const entry={staged,task,size:0};
+      local.entries.set(key,entry);
+      try{
+        const bytes=await task;
+        if(local.entries.get(key)===entry){
+          entry.size=bytes.length;local.bytes+=bytes.length;
+          for(const [old,record] of local.entries){
+            if(local.bytes<=64*1024*1024)break;
+            if(record.size){local.entries.delete(old);local.bytes-=record.size;}
+          }
+        }
+        return bytes;
+      }catch(error){if(local.entries.get(key)===entry)local.entries.delete(key);throw error;}
+    }
     if (this.assets.has(key)) {
       const bytes = this.assets.get(key); this.assets.delete(key); this.assets.set(key, bytes); return bytes;
     }
@@ -71,7 +96,7 @@ export class ThemeStore {
     // Runtime-only derived pixels live inside their owning theme, never in ZIPs.
     // A version and both content hashes make stale, partial or damaged caches
     // disposable. Failure to read/write a cache must not break the source theme.
-    const cache=this.assetURLs&&!inLibraryTransaction(join(this.directory(id),'theme.json'))?join(this.directory(id),'.cache',crossCacheVersion,file+'.bin'):null;
+    const cache=this.assetURLs?join(this.directory(id),'.cache',crossCacheVersion,file+'.bin'):null;
     const sourceHash=digest(source);
     if(cache)try{
       const stored=await readFile(cache),pixels=stored.subarray(64);
@@ -79,14 +104,20 @@ export class ThemeStore {
         pngSignature.equals(pixels.subarray(0,8))&&digest(pixels).equals(stored.subarray(32,64)))return pixels;
     }catch{/* Missing or unreadable cache: regenerate from the original pixels. */}
     const pixels=await normalizeThemeImage(`data:image/png;base64,${source.toString('base64')}`,'crossLayer');
-    if(cache&&!this.removing.has(id))try{
-      await writeFileAtomic(cache,Buffer.concat([sourceHash,digest(pixels),pixels]));
-    }catch{/* Caching is optional, including on read-only volumes. */}
+    if(cache&&!this.removing.has(id))await afterLibraryCommit(async()=>{
+      try{await writeFileAtomic(cache,Buffer.concat([sourceHash,digest(pixels),pixels]));}
+      catch{/* Caching is optional, including on read-only volumes. */}
+    });
     return pixels;
   }
-  async loadUncachedAsset(id,file,cross,key) {
+  async loadUncachedAsset(id,file,cross,key,cacheMemory=true) {
     let bytes = await readFile(join(this.directory(id), file));
     if (cross) bytes = await this.crossAsset(id,file,bytes);
+    if(!cacheMemory)return bytes;
+    this.cacheAsset(id,key,bytes);
+    return bytes;
+  }
+  cacheAsset(id,key,bytes) {
     // Content-addressed assets are immutable. Keep a bounded LRU, not every theme forever.
     while (this.assetBytes + bytes.length > 64 * 1024 * 1024 && this.assets.size) {
       const oldest = this.assets.keys().next().value;
@@ -97,9 +128,9 @@ export class ThemeStore {
       if (this.assets.has(key)) this.assetBytes -= this.assets.get(key).length;
       this.assets.set(key, bytes); this.assetBytes += bytes.length;
     }
-    return bytes;
   }
   forgetAssets(id) {
+    for(const [file,entry] of this.verified)if(entry.id===id)this.verified.delete(file);
     for (const [key, bytes] of this.assets) if (key.startsWith(`themeasset://${id}/`)) {
       this.assetBytes -= bytes.length; this.assets.delete(key);
     }
@@ -177,11 +208,6 @@ export class ThemeStore {
     }
     return {saved,applied};
   }
-  async layoutChanges(input) {
-    const baseline=await this.applied(input.id);
-    return ['decorations','crossLayer'].flatMap(category=>Object.keys(input[category]||{}).filter(id=>
-      (input[category][id].span||(id.startsWith('X')?2:1))!==(baseline[category]?.[id]?.span||(id.startsWith('X')?2:1))));
-  }
   async collectAssets(id) {
     const retained=new Set();
     const visit=value=>{if(!value||typeof value!=='object')return;for(const key of ['asset','fontAsset'])if(value[key])retained.add(value[key]);for(const child of Object.values(value))visit(child);};
@@ -209,8 +235,14 @@ export class ThemeStore {
       for(const child of Object.values(value))visit(child);
     };visit(theme);
     for(const file of files){
-      const bytes=await readFile(join(this.directory(id),file));
-      if(createHash('sha256').update(bytes).digest('hex')!==file.split('.')[0])throw new Error('主题资源已损坏：'+file);
+      const path=join(this.directory(id),file),info=await statTransactional(path);
+      const revision=info.revision||[info.dev,info.ino,info.size,info.mtimeMs,info.ctimeMs].join('/');
+      if(this.verified.get(path)?.revision===revision)continue;
+      const bytes=await readFile(path);
+      if(digest(bytes).toString('hex')!==file.split('.')[0])throw new Error('主题资源已损坏：'+file);
+      const entry={id,revision};
+      if(file.endsWith('.png')){entry.width=bytes.readUInt32BE(16);entry.height=bytes.readUInt32BE(20);}
+      this.verified.set(path,entry);
     }
   }
   async remember(id,bytes) {
@@ -246,15 +278,21 @@ export class ThemeStore {
     try {
       const theme=await this.read(id);
       await this.checkResources(theme,id);
-      return {theme:await this.hydrate(theme,id),applied:await this.applied(id)};
+      const applied=await this.applied(id);
+      let backupError;
+      try{
+        await this.remember(id,await readFile(join(this.directory(id),'theme.json')));
+        await this.rememberApplied(id,Buffer.from(JSON.stringify(applied,null,2)));
+      }catch(error){backupError=error.message;}
+      return {theme:await this.hydrate(theme,id,{deferCross:true}),applied,...(backupError?{backupError}:{})};
     }catch(error){return {problem:await this.damaged(id,error)};}
   }
-  async hydrate(theme,id) {
+  async hydrate(theme,id,{deferCross=false}={}) {
     fillDecorationSlots(theme);
     const hydrate = async (value, category = '') => {
       if (!value || typeof value !== 'object') return;
       if(value.fontAsset && fontName.test(value.fontAsset)) {
-        if (this.assetURLs) { await this.loadAsset(id,value.fontAsset);value.fontData = this.assetURL(id, value.fontAsset); }
+        if (this.assetURLs) { value.fontData = this.assetURL(id, value.fontAsset); }
         else {
           const bytes = await this.loadAsset(id, value.fontAsset);
           value.fontData=`data:font/${value.fontAsset.split('.').at(-1)};base64,${bytes.toString('base64')}`;
@@ -262,48 +300,77 @@ export class ThemeStore {
       }
       if (value.asset && /^[a-f0-9]{64}\.png$/.test(value.asset)) {
         const cross = category === 'crossLayer' && !value.animation;
-        const bytes = await this.loadAsset(id, value.asset, cross);
-        value.image = this.assetURLs ? this.assetURL(id, value.asset, cross) : `data:image/png;base64,${bytes.toString('base64')}`;
-        value.imageWidth = bytes.readUInt32BE(16);
-        value.imageHeight = bytes.readUInt32BE(20);
+        const source=this.verified.get(join(this.directory(id),value.asset));
+        if(this.assetURLs&&source&&(!cross||deferCross)){
+          value.image=this.assetURL(id,value.asset,cross);
+          value.imageWidth=source.width;value.imageHeight=source.height;
+          if(cross){
+            const known=this.assets.get(value.image);
+            if(known){value.imageWidth=known.readUInt32BE(16);value.imageHeight=known.readUInt32BE(20);}
+            else value.crossSizePending=true;
+          }
+        }else{
+          const bytes = await this.loadAsset(id, value.asset, cross);
+          value.image = this.assetURLs ? this.assetURL(id, value.asset, cross) : `data:image/png;base64,${bytes.toString('base64')}`;
+          value.imageWidth = bytes.readUInt32BE(16);
+          value.imageHeight = bytes.readUInt32BE(20);
+        }
       }
       for (const [key, child] of Object.entries(value)) if (typeof child === 'object') await hydrate(child, key === 'animation' ? 'animation' : category || key);
     };
     await hydrate(theme);
     return theme;
   }
-  async state() {
+  async catalog() {
+    const list=[{id:'simple',name:'简洁',builtin:true}];
+    for(const id of await readdir(this.root)){
+      if(!idPattern.test(id))continue;
+      const configPath=join(this.directory(id),'theme.json');
+      try{list.push({id,name:(await this.read(id)).name,builtin:false,configPath});}
+      catch(error){
+        let name='无法读取的主题';
+        try{name=parseConfig(await readFile(this.backupPath(id),'utf8'),id).name;}catch{}
+        list.push({id,name,builtin:false,damaged:true,configPath,error:error.message});
+      }
+    }
+    return {list};
+  }
+  currentState() {
+    return this.shelfState||this.state({shelf:true});
+  }
+  async state({shelf=false}={}) {
     await mkdir(this.root, { recursive: true });
-    const list = [{ id: 'simple', name: '简洁', builtin: true }];
-    for (const entry of await readdir(this.root)) {
-      if (!idPattern.test(entry)) continue;
+    const preferences = await this.preferences();
+    const {list}=await this.catalog();
+    let activeSnapshot;
+    for (let i=1;i<list.length;i++) {
+      const entry=list[i].id;
+      if(shelf&&entry!==preferences.activeId)continue;
       try {
         const theme = await this.read(entry);
         await this.checkResources(theme,entry);
-        list.push({ id: entry, name: theme.name, builtin: false,configPath:join(this.directory(entry),'theme.json') });
         // Seed recovery for pre-existing themes without rewriting their config.
         // A backup failure is reported separately and cannot hide a healthy item.
         try { await this.remember(entry,await readFile(join(this.directory(entry),'theme.json'))); }
         catch(error) {
-          if(error.themeResourcesInvalid)list[list.length-1]=await this.damaged(entry,error,theme.name);
-          else list.at(-1).backupError=error.message;
+          if(error.themeResourcesInvalid)list[i]=await this.damaged(entry,error,theme.name);
+          else list[i].backupError=error.message;
         }
         const applied=await this.applied(entry);
+        if(entry===preferences.activeId)activeSnapshot=applied;
         try{await this.rememberApplied(entry,Buffer.from(JSON.stringify(applied,null,2)));}
-        catch(error){list.at(-1).backupError=error.message;}
+        catch(error){list[i].backupError=error.message;}
       } catch(error) {
-        const problem=await this.damaged(entry,error),index=list.findIndex(item=>item.id===entry);
-        if(index<0)list.push(problem);else list[index]=problem;
+        list[i]=await this.damaged(entry,error);
       }
     }
-    const preferences = await this.preferences();
     if (!list.some(t => t.id === preferences.activeId)) preferences.activeId = 'simple';
     const requestedActiveId=preferences.activeId;
     let theme;
     try{
       // Keep the existing damaged-theme recovery UI even with a valid snapshot.
       if(list.find(t=>t.id===requestedActiveId)?.damaged)throw new Error('主题配置或资源损坏');
-      theme=await this.hydrate(await this.applied(requestedActiveId),requestedActiveId);
+      theme=await this.hydrate(activeSnapshot||await this.applied(requestedActiveId),requestedActiveId,{deferCross:shelf});
     }
     catch(error){
       if(requestedActiveId==='simple')throw error;
@@ -311,7 +378,9 @@ export class ThemeStore {
       if(index>=0&&!list[index].damaged)list[index]=await this.damaged(requestedActiveId,error,list[index].name);
       preferences.activeId='simple';theme=await this.view('simple');
     }
-    return { list, preferences, theme, requestedActiveId };
+    const state={list,preferences,theme,requestedActiveId};
+    afterLibraryCommit(()=>{this.shelfState=state;});
+    return state;
   }
   setPreferences(patch) {
     return this.run(async () => {
@@ -319,7 +388,16 @@ export class ThemeStore {
       if (patch.activeId !== undefined) {
         await this.view(patch.activeId);prefs.activeId=patch.activeId;
         if(patch.activeId!=='simple'){
-          await this.writeApplied(patch.activeId,JSON.stringify(await this.read(patch.activeId),null,2));
+          const saved=await this.read(patch.activeId);
+          let changed=false;
+          for(const slot of [...Object.values(saved.decorations),...Object.values(saved.crossLayer)])
+            if(clearInactiveBackgrounds(slot))changed=true;
+          const bytes=JSON.stringify(saved,null,2);
+          if(changed){
+            await writeFileAtomic(join(this.directory(patch.activeId),'theme.json'),bytes);
+            await this.remember(patch.activeId,Buffer.from(bytes));
+          }
+          await this.writeApplied(patch.activeId,bytes);
           await this.collectAssets(patch.activeId);
         }
       }
@@ -457,6 +535,8 @@ export class ThemeStore {
           if (!out.asset && ['pothos', 'chair-cat'].includes(src.visual)) out.visual = src.visual;
           out.interaction = ['none', 'natural', 'sway', 'bounce', ...(category==='foreground'?['fade-out']:[])].includes(src.interaction) ? src.interaction : 'none';
           if (category === 'crossLayer' || category === 'decorations') {
+            if(Array.isArray(src.coreLayers))out.coreLayers=[...new Set(src.coreLayers.filter(n=>Number.isInteger(n)&&n>=1&&n<=(src.span??(category==='crossLayer'?2:1))))].sort((a,b)=>a-b);
+            if(src.noOccupation===true)out.noOccupation=true;
             if(src.backgroundCount!==undefined) {
               if(!Number.isInteger(src.backgroundCount)||src.backgroundCount<1||src.backgroundCount>67)throw new Error('背景书脊绘制数目无效');
               out.backgroundCount=src.backgroundCount;
@@ -467,7 +547,7 @@ export class ThemeStore {
             out.crossLayerEnabled=!!isCrossLayerDecoration({...src,span:out.span});
             if(!out.crossLayerEnabled)out.span=1;
             out.backgroundLayer = Math.max(0, Math.min(out.span, Math.round(Number(src.backgroundLayer ?? (out.backgroundBooks ? 2 : 0))) || 0));
-            if(Array.isArray(src.backgroundLayers))setDecorationBackgroundLayers(out,decorationBackgroundLayers(src,out.span),out.span);
+            if(Array.isArray(src.backgroundLayers))setDecorationBackgroundLayers(out,selectedBackgroundLayers(src,out.span),out.span);
           }
         }
         return out;
@@ -478,8 +558,8 @@ export class ThemeStore {
           for (const slot of slotIds(category === 'decorations')) theme[category][slot] = await resource(input[category]?.[slot], SIMPLE_THEME[category][slot], category);
         }
         const transparent=input.decorations?.D00;
-        if(transparent && ['backgroundSpines','renderTitles','backgroundLayer','backgroundLayers','backgroundTitles','backgroundCount','defaultSize','defaultX'].some(key=>transparent[key]!==undefined)) {
-          theme.decorations.D00=await resource({color:'transparent',span:1,backgroundLayer:transparent.backgroundLayer,backgroundLayers:transparent.backgroundLayers,backgroundTitles:transparent.backgroundTitles,renderTitles:transparent.renderTitles,backgroundSpines:transparent.backgroundSpines,backgroundCount:transparent.backgroundCount,defaultSize:transparent.defaultSize,defaultX:transparent.defaultX},{color:'transparent'},'decorations');
+        if(transparent && ['artwork','coreLayers','noOccupation','backgroundSpines','renderTitles','backgroundLayer','backgroundLayers','backgroundTitles','backgroundCount','defaultSize','defaultX'].some(key=>transparent[key]!==undefined)) {
+          theme.decorations.D00=await resource({color:'transparent',span:1,coreLayers:transparent.coreLayers,noOccupation:transparent.noOccupation,artwork:transparent.artwork,backgroundLayer:transparent.backgroundLayer,backgroundLayers:transparent.backgroundLayers,backgroundTitles:transparent.backgroundTitles,renderTitles:transparent.renderTitles,backgroundSpines:transparent.backgroundSpines,backgroundCount:transparent.backgroundCount,defaultSize:transparent.defaultSize,defaultX:transparent.defaultX},{color:'transparent'},'decorations');
         }
         for (const category of ['shelf', 'background', 'plaque']) theme[category] = await resource(input[category], SIMPLE_THEME[category], category);
         theme.crossLayer = {};

@@ -8,12 +8,97 @@ import {createLibraryTransactions,commitLibraryFiles,recoverLibraryTransaction} 
 import {writeAtomic} from '../src/atomic-file.mjs';
 import {libraryRelative} from '../src/file-transaction-context.mjs';
 import {createCanvas} from '@napi-rs/canvas';
+import {createHash} from 'node:crypto';
+import {parseProcesses} from '../src/parse-process.mjs';
+import AdmZip from 'adm-zip';
 import {spawnSync} from 'node:child_process';
 const project=fileURLToPath(new URL('..',import.meta.url));
 const fixture=async action=>{
   const root=await mkdtemp(join(project,'.smoke-theme-corruption-'));
   try {await action(root);}finally{const rel=relative(project,root);assert.ok(!isAbsolute(rel)&&rel.startsWith('.smoke-theme-corruption-'));await rm(root,{recursive:true,force:true,maxRetries:5,retryDelay:50});}
 };
+
+test('shelf startup checks only the applied theme and returns that state to previews',()=>fixture(async root=>{
+  const store=new ThemeStore(join(root,'themes'),{assetURLs:true});
+  const image=createCanvas(12,18);image.getContext('2d').fillRect(3,0,5,18);
+  const active=await store.save({name:'active',crossLayer:{X01:{image:image.toDataURL()}}},true);
+  const other=await store.save({name:'other',decorations:{D01:{image:image.toDataURL()}}},true);
+  await store.setPreferences({activeId:active.id});
+  const restarted=new ThemeStore(store.root,{assetURLs:true}),checked=new Set();
+  const check=restarted.checkResources.bind(restarted);
+  restarted.checkResources=(theme,id)=>{checked.add(id);return check(theme,id);};
+  const state=await restarted.state({shelf:true});
+  assert.equal(state.theme.crossLayer.X01.crossSizePending,true);
+  assert.deepEqual(checked,new Set([active.id]));checked.clear();
+  assert.equal(restarted.currentState(),state);
+  assert.equal((await restarted.catalog()).list.length,3);assert.equal(checked.size,0);
+  await restarted.inspect(other.id);assert.deepEqual(checked,new Set([other.id]));
+}));
+
+test('transactional cross images use staged bytes and publish the derived cache only on commit',t=>fixture(async root=>{
+  const store=new ThemeStore(join(root,'themes'),{assetURLs:true});
+  const theme=await store.save({name:'cache transaction'},true);
+  const image=createCanvas(80,40);image.getContext('2d').fillRect(22,0,12,40);
+  const bytes=image.toBuffer('image/png'),file=createHash('sha256').update(bytes).digest('hex')+'.png';
+  const source=join(store.directory(theme.id),file),cache=join(store.directory(theme.id),'.cache','cross-v2-uhd',file+'.bin');
+  const tx=createLibraryTransactions({root:()=>root,capture:()=>({}),install:()=>{}});
+  const stage=async()=>{
+    await writeAtomic(source,bytes);
+    const pixels=await store.loadAsset(theme.id,file,true);
+    assert.equal(pixels.readUInt32BE(16),14);
+    await assert.rejects(readFile(cache),{code:'ENOENT'});
+  };
+  await assert.rejects(tx.run(async()=>{await stage();throw Error('abort');}),/abort/);
+  await assert.rejects(store.loadAsset(theme.id,file,true),{code:'ENOENT'});
+  await assert.rejects(readFile(cache),{code:'ENOENT'});
+  await tx.run(stage);
+  const committed=await readFile(cache);
+  const warm=new ThemeStore(store.root,{assetURLs:true});
+  const conversions=t.mock.method(parseProcesses,'run');
+  assert.deepEqual(await tx.run(()=>warm.loadAsset(theme.id,file,true)),committed.subarray(64));
+  assert.equal(conversions.mock.callCount(),0);
+  await writeFile(cache,Buffer.from('damaged cache'));
+  assert.deepEqual(await tx.run(()=>warm.loadAsset(theme.id,file,true)),committed.subarray(64));
+  assert.equal(conversions.mock.callCount(),1);
+  assert.deepEqual(await readFile(cache),committed);
+}));
+test('a ZIP import still validates missing and unreadable images after a catalog-only read',()=>fixture(async root=>{
+  const store=new ThemeStore(join(root,'themes'),{assetURLs:true});
+  const image=createCanvas(16,16);image.getContext('2d').fillRect(1,1,10,10);
+  const first=await store.save({name:'Archive',decorations:{D35:{image:image.toDataURL()}}},true);
+  const bytes=await store.export(first.id), resource=(await store.read(first.id)).decorations.D35.asset;
+  const imported=await store.import(bytes);
+  await store.setPreferences({activeId:imported.id});
+  const names=(await store.catalog()).list.map(entry=>entry.id).sort();
+  for(const broken of ['missing','invalid pixels']){
+    const archive=new AdmZip(bytes);
+    if(broken==='missing')archive.deleteFile(resource);
+    else archive.updateFile(resource,Buffer.from('invalid PNG'));
+    await assert.rejects(store.import(archive.toBuffer()),/资源不完整|图片|image|decode|format/i);
+  }
+  assert.deepEqual((await store.catalog()).list.map(entry=>entry.id).sort(),names);
+  assert.equal((await new ThemeStore(store.root).state({shelf:true})).theme.id,imported.id);
+}));
+test('applying a theme clears only non-core per-book settings; a failed apply retains the draft and prior snapshot',()=>fixture(async root=>{
+  const store=new ThemeStore(join(root,'themes'));
+  const initial={span:3,coreLayers:[1,3],backgroundLayers:[1,3],backgroundCount:4,backgroundSpines:{'1:0':{spineText:'first'},'3:0':{spineText:'third'}}};
+  const theme=await store.save({name:'Layers',decorations:{D01:initial},crossLayer:{X01:initial}},true);
+  await store.setPreferences({activeId:theme.id});
+  theme.decorations.D01.coreLayers=[1];theme.crossLayer.X01.noOccupation=true;
+  await store.save(theme);
+  const tx=createLibraryTransactions({root:()=>root,capture:()=>({}),install:()=>{}});
+  await assert.rejects(tx.run(async()=>{await store.setPreferences({activeId:theme.id});throw Error('reject layout');}),/reject layout/);
+  assert.deepEqual((await store.applied(theme.id)).decorations.D01.coreLayers,[1,3]);
+  assert.equal((await store.read(theme.id)).decorations.D01.backgroundSpines['3:0'].spineText,'third');
+  await tx.run(()=>store.setPreferences({activeId:theme.id}));
+  const fresh=new ThemeStore(store.root);
+  for(const config of [await fresh.read(theme.id),await fresh.applied(theme.id)]){
+    assert.deepEqual(config.decorations.D01.backgroundLayers,[1]);assert.equal(config.decorations.D01.backgroundCount,4);
+    assert.deepEqual(config.decorations.D01.backgroundSpines,{'1:0':{spineText:'first'}});
+    assert.deepEqual(config.crossLayer.X01.backgroundLayers,[]);assert.deepEqual(config.crossLayer.X01.backgroundSpines,{});
+    assert.deepEqual(config.crossLayer.X01.coreLayers,[1,3]);
+  }
+}));
 test('inactive resource damage reports the usable historical backup, but backup I/O alone is not damage',()=>fixture(async root=>{
   const store=new ThemeStore(join(root,'themes')),a=await store.save({name:'A'},true),b=await store.save({name:'B'},true);
   await store.setPreferences({activeId:a.id});
@@ -150,7 +235,7 @@ for(const active of [true,false])test(`corrupt applied snapshot restores its own
   assert.deepEqual(await readFile(fresh.backupPath(theme.id)),backup);
   assert.equal((await fresh.inspect(theme.id)).theme.background.color,'#abcdef');
   assert.equal((await fresh.applied(theme.id)).background.color,'#123456');
-  assert.deepEqual(await fresh.layoutChanges(await fresh.read(theme.id)),['X01']);
+  assert.notEqual((await fresh.applied(theme.id)).crossLayer.X01.span,(await fresh.read(theme.id)).crossLayer.X01.span);
   assert.equal((await new ThemeStore(join(root,'themes')).state()).theme.id,active?theme.id:'simple');
   await fresh.save(await fresh.view(theme.id));
 }));

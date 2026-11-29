@@ -210,3 +210,6 @@
   color: var(--fg-mute);
   white-space: nowrap;
 }
+
+.rectify-actions { display: flex; gap: 8px; }
+.rectify-actions .btn { flex: 1; min-width: 0; padding-inline: 6px; white-space: nowrap; }

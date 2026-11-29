@@ -50,7 +50,7 @@ export async function runInteractiveThemeUiRegressions(win) {
       const live=document.querySelector('#theme-foreground svg');live.playInteraction();await wait(220);
       assert(live.querySelector('image').getAttribute('href')!==saved.foreground[0].image,'saved foreground does not play');await wait(350);
 
-      // Existing two-row instance must actually become three rows when saving the editor.
+      // Existing instances keep their settings. Newly placed instances use the saved span.
       dev.applyShelf(await api.setScene({items:[{id:'span-test',styleId:'X01',layerId:original.layers[0].id,x:0,width:260,span:2}]}));
       await dev.themeEditor.open('crossLayer');
       assert(!document.querySelector('#theme-tabs [data-section="crossLayer"]'),'tabs not merged');
@@ -60,8 +60,11 @@ export async function runInteractiveThemeUiRegressions(win) {
       const background=document.querySelector('[aria-label="绘制书脊于"]');background.value='3';background.dispatchEvent(new Event('change'));
       $('theme-save').click();await settle();$('theme-use').click();await settle();
       let scene=(await api.restore()).scene,placed=scene.items[0];
-      assert(placed.span===3 && placed.height && placed.width!==260,'saving span failed to resize existing placement');
-      const object=document.querySelector('[data-object-id="span-test"]'),svg=object.querySelector('svg'),box=object.getBoundingClientRect();
+      assert(placed.span===2&&placed.width===260,'default span changed existing placement');
+      document.querySelector('#theme-placement button').click();await settle();
+      scene=(await api.restore()).scene;placed=scene.items.find(item=>item.id!=='span-test');
+      assert(placed.span===3&&placed.height,'new instance missed saved span');
+      const object=document.querySelector('[data-object-id="'+placed.id+'"]'),svg=object.querySelector('svg'),box=object.getBoundingClientRect();
       const view=svg.viewBox.baseVal;assert(Math.abs(box.width/box.height-view.width/view.height)<.01,'cross-layer art stretched');
       const fakes=object.querySelectorAll('.scene-painted-background');assert(fakes.length===1,'fake spines drawn on multiple rows');
       const third=[...document.querySelectorAll('#shelves > .shelf')][2].querySelector('.shelf-board').getBoundingClientRect().top;
@@ -70,20 +73,23 @@ export async function runInteractiveThemeUiRegressions(win) {
       assert(!svg.dataset.playing && !$('settings-overlay').classList.contains('hidden'),'fake click should edit its spine without triggering decoration interaction');
       $('btn-settings-cancel').click();
       await api.themePreferences({activeId:'simple'});await dev.themeEditor.reload();
-      assert(JSON.stringify((await api.restore()).scene)===JSON.stringify(scene),'theme switching changed geometry');
+      const {sceneForStorage}=await import('./js/scene-model.mjs');
+      const canonical=v=>v&&typeof v==='object'?(Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))):v;
+      const savedGeometry=value=>canonical(sceneForStorage(value).items);
+      assert(JSON.stringify(savedGeometry((await api.restore()).scene))===JSON.stringify(savedGeometry(scene)),'theme switching changed saved geometry');
       await api.themePreferences({activeId:theme.id});await dev.themeEditor.reload();
       await dev.themeEditor.open('crossLayer');
       const cross=[...document.querySelectorAll('#theme-fields label')].find(e=>e.textContent==='是否跨层展示').querySelector('input');cross.click();
-      $('theme-save').click();await settle();$('theme-use').click();await settle();assert((await api.restore()).scene.items[0].span===1,'unchecking cross-layer failed');
+      $('theme-save').click();await settle();$('theme-use').click();await settle();assert((await api.restore()).scene.items[0].span===2,'theme disabled an existing instance span');
 
       // Impossible edits are rejected before modifying theme or shelf.
       const empty=await api.createLayer('层数校验');testLayer=empty.layers.at(-1).id;
       dev.applyShelf(await api.setScene({items:[{id:'span-test',styleId:'X01',layerId:testLayer,x:0,width:260,span:1}]}));
       await dev.themeEditor.open('crossLayer');
       [...document.querySelectorAll('#theme-fields label')].find(e=>e.textContent==='是否跨层展示').querySelector('input').click();
-      const before=await api.themeView(theme.id);$('theme-use').click();
+      $('theme-use').click();
       for(let i=0;i<100&&$('theme-overlay').classList.contains('theme-busy');i++)await wait(20);
-      assert($('theme-error').textContent.includes('连续') && (await api.themeView(theme.id)).crossLayer.X01.span===before.crossLayer.X01.span,'invalid span partially saved');
+      assert((await api.restore()).scene.items[0].span===1&&(await api.themeView(theme.id)).crossLayer.X01.span===2,'default change resized final-row instance');
       return {gifUpload:true,playOnce:true,builtinToggle:true,mergedTabs:true,spanUpdate:true,proportionalSize:true,backgroundLayer:true,invalidEditPreserved:true};
     } finally {
       $('theme-close').click();await wait(20);if(!$('confirm-overlay').classList.contains('hidden'))$('btn-confirm-ok').click();await wait(20);dev.applyShelf(await api.setScene(original.scene));

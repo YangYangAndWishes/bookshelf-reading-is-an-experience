@@ -42,6 +42,8 @@ try{
   const source=JSON.parse(await readFile(join(root,'theme_maker/templates/source.template.json'),'utf8'));
   function fill(value){if(!value||typeof value!=='object')return;if(Object.hasOwn(value,'file'))value.file='image.png';for(const child of Object.values(value))fill(child)}
   fill(source);source.name='App command fixture';source.foreground=[{file:'image.png',anchor:'viewport',width:12,x:10,y:80,interaction:'fade-out'}];
+  source.decorations[0]={file:'image.png',span:2,coreLayers:[2],noOccupation:true,artwork:{scale:1.6,scaleY:1.2,padding:{right:20},frameWidth:280,frameLeft:-20,syncRange:false}};
+  if(source.authoringVersion===2)source.metadata.decorationInventory.push({slot:'D01',name:'盆花',kind:'standing',reason:'样例置于层板'});
   for(const category of ['background','shelf','plaque']){
     const [w,h]=info.resourcePolicy.images[category],fixed=createCanvas(w,h);fixed.getContext('2d').fillRect(0,0,w,h);
     await writeFile(join(work,category+'.png'),fixed.toBuffer('image/png'));source[category].file=category+'.png';
@@ -64,7 +66,10 @@ try{
   await app(['validate',out,'--report',out],{ok:false});assert.deepEqual(await readFile(out),original);
   await app(['build',sourceFile,join(work,'no-output.zip'),'--report',sourceFile],{ok:false});
   await assert.rejects(access(join(work,'no-output.zip')));
-  const AdmZip=require('adm-zip'),bad=new AdmZip(original);bad.addFile('extra.txt',Buffer.from('wrong'));
+  const AdmZip=require('adm-zip'),packed=JSON.parse(new AdmZip(original).readAsText('theme.json')).decorations.D01;
+  assert.deepEqual(packed.coreLayers,[2]);assert.equal(packed.noOccupation,true);
+  for(const [key,value] of Object.entries(source.decorations[0].artwork))assert.deepEqual(packed.artwork[key],value);
+  const bad=new AdmZip(original);bad.addFile('extra.txt',Buffer.from('wrong'));
   await writeFile(join(work,'bad.zip'),bad.toBuffer());await app(['validate',join(work,'bad.zip')],{ok:false});
   await app(['unknown'],{ok:false});
 

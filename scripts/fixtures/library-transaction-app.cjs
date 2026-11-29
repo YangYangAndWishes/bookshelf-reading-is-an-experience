@@ -3,6 +3,8 @@ const fs=require('node:fs/promises'),path=require('node:path');
 const {syncBuiltinESMExports}=require('node:module');
 const {pathToFileURL}=require('node:url');
 const [project,profile]=process.argv.slice(2);
+// Window fixtures use painted frames for readiness, including while another window covers them.
+for(const flag of ['disable-background-timer-throttling','disable-backgrounding-occluded-windows','disable-renderer-backgrounding'])app.commandLine.appendSwitch(flag);
 app.setAppPath(project);app.setPath('userData',profile);
 const report=value=>process.connected&&process.send(value);
 const main=()=>BrowserWindow.getAllWindows().find(win=>win.webContents.getURL()===pathToFileURL(path.join(project,'renderer/index.html')).href);
@@ -20,7 +22,7 @@ if(process.env.BOOKSHELF_PERF_TEST==='1'){
 }
 const choose=dialog.showOpenDialog.bind(dialog);
 dialog.showOpenDialog=async(...args)=>selected===undefined?choose(...args):{canceled:selected===null,filePaths:selected?[selected]:[]};
-const business=file=>{const relative=path.relative(profile,String(file)).replaceAll('\\','/');return /^(bookshelf-(shelf|folders|settings)\.json|bookshelf-layers\/[^/]+\.json|spine\/[^/]+\.(png|jpg|jpeg|gif|webp)|themes\/(?:theme-[a-f0-9-]{36}\/theme\.json|\.recovery\/(?:theme|damaged)-[a-f0-9-]{36}\.json))$/.test(relative);};
+const business=file=>{const relative=path.relative(profile,String(file)).replaceAll('\\','/');if(armed?.themeSnapshot&&/^themes\/\.applied\/theme-[a-f0-9-]{36}\.json$/.test(relative))return true;return /^(bookshelf-(shelf|folders|settings)\.json|bookshelf-layers\/[^/]+\.json|spine\/[^/]+\.(png|jpg|jpeg|gif|webp)|themes\/(?:theme-[a-f0-9-]{36}\/theme\.json|\.recovery\/(?:theme|damaged)-[a-f0-9-]{36}\.json))$/.test(relative);};
 async function before(file) {
   if(!armed||!business(file))return;
   count++;report({event:'step',file:path.relative(profile,String(file)),count});
@@ -47,7 +49,7 @@ app.on('browser-window-created',(_event,win)=>win.webContents.on('did-finish-loa
 process.on('message',async message=>{
   try {
     let value;
-    if(message.kind==='arm'){armed={mode:message.mode,at:message.at};count=0;value=true;}
+    if(message.kind==='arm'){armed={mode:message.mode,at:message.at,themeSnapshot:message.themeSnapshot===true};count=0;value=true;}
     else if(message.kind==='inbox-cleanup-crash'){inboxCleanupCrash=true;value=true;}
     else if(message.kind==='editor-js'){const editor=BrowserWindow.getAllWindows().find(win=>win.webContents.getURL().replaceAll('\\','/').includes('/bookspine-maker/out/renderer/index.html'));if(!editor)throw Error('Editor not mounted');value=await editor.webContents.executeJavaScript(message.source);}
     else if(message.kind==='editor-close'){const editor=BrowserWindow.getAllWindows().find(win=>win.webContents.getURL().replaceAll('\\','/').includes('/bookspine-maker/out/renderer/index.html'));editor?.close();value=true;}
@@ -62,6 +64,14 @@ process.on('message',async message=>{
     }
     else if(message.kind==='choose'){selected=message.file;value=true;}
     else if(message.kind==='input'){main().webContents.sendInputEvent(message.input);value=true;}
+    else if(message.kind==='keyboard-focus'){
+      // Exercise Chromium's :focus-visible in a nonactivating test window.
+      const debuggerApi=main().webContents.debugger;
+      if(message.enabled)debuggerApi.attach();
+      await debuggerApi.sendCommand('Emulation.setFocusEmulationEnabled',{enabled:message.enabled});
+      if(!message.enabled)debuggerApi.detach();
+      value=true;
+    }
     else if(message.kind==='reader-js'){const guest=main().contentView.children.find(view=>view.webContents?.getURL().replaceAll('\\','/').includes('/modules/bookshelf/renderer/index.html'));if(!guest)throw Error('Reader not mounted');value=await guest.webContents.executeJavaScript(message.source);}
     else if(message.kind==='reader-mounted')value=main().contentView.children.some(view=>view.webContents?.getURL().replaceAll('\\','/').includes('/modules/bookshelf/renderer/index.html'));
     else if(message.kind==='quit'){app.quit();value=true;}

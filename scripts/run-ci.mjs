@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 const suites=['check:runtime','check:security','check:licenses','check:generated','check:editor-source','check:smoke','check:theme-maker',
-  'test:services','test:regressions','test:smoke','test:ui','test:scene-reduced-ui','test:ipc-ui','test:reader-ui','test:reader-missing',
+  'test:services','test:regressions','test:smoke','test:ui','test:scene-reduced-ui','test:decoration-artwork-ui','test:ipc-ui','test:reader-ui','test:reader-missing',
   'test:parse-ui','test:instance-ui','test:transaction-ui','test:theme-recovery-ui','test:theme-cleanup-ui','test:theme-applied-ui','test:markdown-cover-ui',
   'test:pdf-resource-native','test:spine-project-ui','test:spine-inbox-ui','test:theme-maker',
   'test:startup-ui','test:theme-resource-ui','test:production-ui'];

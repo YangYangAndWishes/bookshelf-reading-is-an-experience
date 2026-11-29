@@ -100,10 +100,9 @@
               <input type="radio" name="spine-mode" value="color" />
               <span>主题书脊</span>
             </label>
-            <label class="settings-option btn btn-secondary">
-              <input type="radio" name="spine-mode" value="image" />
-              <span>自定义样式</span>
-            </label>
+            <input type="radio" name="spine-mode" value="image" hidden />
+            <button id="btn-upload-spine" class="btn btn-secondary">导入书脊</button>
+            <button id="btn-make-spine" class="btn btn-secondary">制作书脊</button>
             <button id="btn-auto-spine-style" class="btn btn-secondary">恢复默认</button>
           </div>
           <div class="settings-row" id="spine-color-row">
@@ -112,8 +111,6 @@
             <input type="color" id="spine-color-picker" hidden disabled />
           </div>
           <div class="settings-row" id="spine-upload-row">
-            <button id="btn-upload-spine" class="btn btn-secondary">自定义书脊</button>
-            <button id="btn-make-spine" class="btn btn-secondary">制作书脊</button>
             <span id="spine-image-name" class="muted">未选择图片</span>
             <input type="file" id="spine-image-input" accept="image/*" hidden />
           </div>

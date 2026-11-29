@@ -595,11 +595,12 @@ test('theme artwork, hidden foreground, shelf width and imported font survive ZI
   const store=new ThemeStore(dir);
   const font=await readFile(new URL('../node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf',import.meta.url));
   const fontData='data:font/ttf;base64,'+font.toString('base64');
-  const theme=await store.save({name:'编辑主题',shelf:{widthScale:.8},decorations:{D01:{image:sceneTestImages().decoration,span:3,defaultSize:.7,defaultX:20,artwork:{left:10,right:15,x:3,scale:1.2},backgroundTitles:['自定义一','自定义二']}},foreground:[{image:sceneTestImages().foreground,hidden:true}],typography:{family:'serif',fontData,fontName:'测试字体'}},true);
+  const theme=await store.save({name:'编辑主题',shelf:{widthScale:.8},decorations:{D01:{image:sceneTestImages().decoration,span:3,defaultSize:.7,defaultX:20,artwork:{left:10,right:15,x:3,scale:1.2,scaleY:.8,padding:{right:20}},backgroundTitles:['自定义一','自定义二']}},foreground:[{image:sceneTestImages().foreground,hidden:true}],typography:{family:'serif',fontData,fontName:'测试字体'}},true);
   const imported=await store.import(await store.export(theme.id));
   assert.deepEqual(imported.decorations,theme.decorations);assert.deepEqual(imported.typography,theme.typography);
   assert.equal(imported.shelf.widthScale,.8);assert.equal(imported.foreground[0].hidden,true);
   assert.equal(imported.decorations.D01.artwork.left,10);
+  assert.equal(imported.decorations.D01.artwork.scaleY,.8);assert.deepEqual(imported.decorations.D01.artwork.padding,{right:20});
   const config=JSON.parse(await readFile(join(dir,theme.id,'theme.json'),'utf8'));
   assert.equal(config.typography.fontData,undefined);assert.match(config.typography.fontAsset,/\.ttf$/);
   await assert.rejects(store.save({...theme,typography:{fontData:'data:font/ttf;base64,YmFk'}}),/无效/);

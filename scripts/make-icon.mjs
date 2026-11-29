@@ -32,29 +32,34 @@ function drawIcon(ctx, s) {
   roundRect(ctx, ctx.lineWidth / 2, ctx.lineWidth / 2, s - ctx.lineWidth, s - ctx.lineWidth, s * 0.2);
   ctx.stroke();
 
-  // Shelf plank.
-  const plankY = s * 0.9;
+  // Horizontal and vertical empty-to-shelf ratios in the approved design.
+  const left = 1 / (1 + 2.414);
+  const top = 1 / (1 + 1.618);
+  const plankX = Math.round(s * left);
+  const bookX = Math.round(s * (left + 0.16 * (1 - left)));
+  const bookY = Math.round(s * top);
+  const plankY = Math.round(s * (1 - 0.21 * (1 - top)));
+  const inset = ctx.lineWidth;
+  ctx.save();
+  roundRect(ctx, inset, inset, s - 2 * inset, s - 2 * inset, s * 0.2 - inset / 2);
+  ctx.clip();
   ctx.fillStyle = '#656565';
-  roundRect(ctx, s * 0.08, plankY, s * 0.84, s * 0.08, s * 0.025);
-  ctx.fill();
+  ctx.fillRect(plankX, plankY, s - plankX, s - plankY);
 
   // Five book spines of varied palette colors standing on the shelf.
   const colors = ['#965454', '#8696a7', '#7b8b6f', '#c9a24b', '#6b5152'];
-  const widths = [s * 0.105, s * 0.12, s * 0.095, s * 0.11, s * 0.105];
-  const bookH = s * 0.5;
-  const baseY = plankY - s * 0.008;
-  let x = s * 0.15;
+  const widths = [21, 24, 19, 22, 21];
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  let x = bookX;
+  let cumulativeWidth = 0;
   for (let i = 0; i < colors.length; i++) {
-    const w = widths[i];
+    cumulativeWidth += widths[i];
+    const nextX = Math.round(bookX + (s - bookX) * cumulativeWidth / total);
     ctx.fillStyle = colors[i];
-    roundRect(ctx, x, baseY - bookH, w, bookH, w * 0.2);
-    ctx.fill();
-    // Left highlight to mimic a rounded book edge.
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-    roundRect(ctx, x + w * 0.07, baseY - bookH * 0.9, w * 0.12, bookH * 0.82, w * 0.05);
-    ctx.fill();
-    x += w + s * 0.06;
+    ctx.fillRect(x, bookY, nextX - x, plankY - bookY);
+    x = nextX;
   }
+  ctx.restore();
 }
 
 function makePng(size) {

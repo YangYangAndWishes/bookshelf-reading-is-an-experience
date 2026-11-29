@@ -6,7 +6,7 @@ const fits=['stretch','contain','cover','tile'];
 const bools=['useBuiltinInteraction','crossLayerEnabled','backgroundBooks','hidden'];
 const common=['color','file','fit','textColor'];
 const interactive=['visual','interaction','useBuiltinInteraction','defaultSize','defaultX','artwork','animation'];
-const decoration=['span','crossLayerEnabled','backgroundLayers','backgroundLayer','backgroundBooks','backgroundTitles','renderTitles','backgroundSpines','backgroundCount','width'];
+const decoration=['span','crossLayerEnabled','coreLayers','noOccupation','backgroundLayers','backgroundLayer','backgroundBooks','backgroundTitles','renderTitles','backgroundSpines','backgroundCount','width'];
 function keys(value,allowed,label){ensure(plain(value),label+' 必须是对象');for(const key of Object.keys(value))ensure(allowed.includes(key),label+' 不支持字段 '+key+'；制作备注请放 metadata 或包外清单。')}
 function number(v,min,max,label,integer=false){ensure(typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max&&(!integer||Number.isInteger(v)),label+' 需要'+(integer?'整数':'数值')+' '+min+'–'+max)}
 function color(v,label,auto=false){ensure(typeof v==='string'&&(/^#[\da-f]{6}$/i.test(v)||v==='transparent'||auto&&v==='auto'),label+' 需要 #RRGGBB'+(auto?'、auto':'')+' 或 transparent')}
@@ -18,6 +18,7 @@ export async function prepareSource(file){
   ensure([1,2].includes(source.authoringVersion),'authoringVersion 必须为1或2');ensure(typeof source.name==='string'&&source.name.trim().length>0&&source.name.trim().length<=60,'主题名称需为1–60字符');
   if(source.metadata!==undefined)ensure(plain(source.metadata),'metadata 必须是对象，且不会写入主题 ZIP');
   for(const [category,count] of [['spines',36],['decorations',36],['crossLayer',12]])ensure(Array.isArray(source[category])&&source[category].length===count,category+' 必须显式提供 '+count+' 个槽位；待同类别补齐的 D/X 填写 {"enabled":false}。');
+  const warnings=[],suspensionReview=[];
   if(source.authoringVersion===2){
     const titles=source.spines.map(r=>r.placeholderTitle);
     ensure(titles.every(t=>typeof t==='string'&&t.trim().length>0&&t.trim().length<=80),'B01–B36 必须全部绑定1–80字符的 placeholderTitle');
@@ -26,18 +27,28 @@ export async function prepareSource(file){
     ensure(Array.isArray(inventory),'metadata.decorationInventory 必须记录装饰物语义判断');
     const seen=new Set();
     for(const entry of inventory){
-      keys(entry,['slot','name','kind','reason'],'decorationInventory');
+      keys(entry,['slot','name','kind','reason','mountPoint'],'decorationInventory');
       ensure(typeof entry.slot==='string'&&/^(D(?:0[1-9]|[12][0-9]|3[0-6])|X(?:0[1-9]|1[0-2]))$/.test(entry.slot)&&!seen.has(entry.slot),'语义清单槽位无效或重复');seen.add(entry.slot);
-      ensure(entry.kind===(entry.slot[0]==='D'?'standing':'hanging'),'D 必须为层板摆放物 standing，X 必须为悬挂或垂落物 hanging');
+      const isD=entry.slot.startsWith('D');
+      ensure(entry.kind==='suspended'||(isD?entry.kind==='standing':['draping','hanging'].includes(entry.kind)),entry.slot+' 悬挂物使用 suspended；层板摆放的 D 使用 standing，自然垂落的 X 使用 draping');
       ensure(typeof entry.name==='string'&&entry.name.trim()&&typeof entry.reason==='string'&&entry.reason.trim(),'每个装饰物需填写名称和语义判断依据');
-      ensure(source[entry.slot[0]==='D'?'decorations':'crossLayer'][Number(entry.slot.slice(1))-1]?.enabled!==false,'未使用槽位不得列入语义清单');
+      const resource=source[isD?'decorations':'crossLayer'][Number(entry.slot.slice(1))-1];
+      ensure(resource?.enabled!==false,'未使用槽位不得列入语义清单');
+      if(entry.kind==='suspended'){
+        ensure(typeof entry.mountPoint==='string'&&entry.mountPoint.trim(),entry.slot+' 缺少 mountPoint，请描述与主体一起画出的可见悬挂点');
+        ensure(typeof resource?.file==='string'&&resource.file.trim(),entry.slot+' 需要包含悬挂点和主体的图片 file');
+        suspensionReview.push({slot:entry.slot,name:entry.name,mountPoint:entry.mountPoint.trim()});
+      }else{
+        ensure(entry.mountPoint===undefined,entry.slot+' 的 mountPoint 仅用于 suspended 悬挂物');
+        if(entry.kind==='hanging')warnings.push({label:entry.slot,message:'旧 hanging 清单兼容构建。修订时请区分 suspended 与 draping，并为悬挂物绘制悬挂点。'});
+      }
     }
     for(const [category,prefix]of [['decorations','D'],['crossLayer','X']])source[category].forEach((r,i)=>{if(r.enabled!==false)ensure(seen.has(prefix+String(i+1).padStart(2,'0')),'启用装饰物缺少语义判断：'+prefix+String(i+1).padStart(2,'0'));});
   }
   ensure(Array.isArray(source.foreground),'foreground 必须是数组，无前景时填写 []');
   for(const category of ['shelf','background','plaque','typography'])ensure(plain(source[category]),'缺少 '+category+' 对象');
   const imagePlan=source.metadata?.imagePlan??{};ensure(plain(imagePlan),'metadata.imagePlan 必须是对象');
-  const planUsed=new Set(),files=new Map(),assets=[],warnings=[],dimensionAudit=[];
+  const planUsed=new Set(),files=new Map(),assets=[],dimensionAudit=[];
   async function local(ref,font,label,category,owner=label,animated=false){
     ensure(typeof ref==='string'&&ref.length>0&&!isAbsolute(ref)&&!ref.includes('\\')&&!/^[A-Za-z]:/.test(ref),label+' 的 file 必须使用制作目录内的相对路径和 / 分隔符');
     const candidate=resolve(root,ref);ensure(inside(root,candidate)&&candidate!==root,label+' 的素材路径越出制作目录');
@@ -76,11 +87,29 @@ export async function prepareSource(file){
       ensure(r.visual===undefined,label+' 内置示例已移除，请使用 file 导入图片');
       if(r.interaction!==undefined)ensure(['none','natural','sway','bounce',...(category==='foreground'?['fade-out']:[])].includes(r.interaction),label+'.interaction 无效');
       if(r.defaultSize!==undefined)number(r.defaultSize,.1,2,label+'.defaultSize');if(r.defaultX!==undefined)number(r.defaultX,0,100,label+'.defaultX');
-      if(r.artwork!==undefined){keys(r.artwork,['x','y','scale','left','top','right','bottom'],label+'.artwork');for(const[k,v]of Object.entries(r.artwork))number(v,k==='scale'?.1:['x','y'].includes(k)?-100:0,k==='scale'?4:['x','y'].includes(k)?100:95,label+'.artwork.'+k);ensure((r.artwork.left||0)+(r.artwork.right||0)<=95&&(r.artwork.top||0)+(r.artwork.bottom||0)<=95,label+' 裁剪至少保留原尺寸5%')}
+      if(r.artwork!==undefined){
+        const sides=['left','top','right','bottom'];
+        const extensions=category==='foreground'?[]:['scaleY','padding','frameWidth','frameLeft','syncRange'];
+        keys(r.artwork,['x','y','scale',...sides,'mirror',...extensions],label+'.artwork');
+        for(const[k,v]of Object.entries(r.artwork)){
+          if(k==='frameWidth')number(v,1,1408,label+'.artwork.frameWidth');
+          else if(k==='frameLeft')number(v,-100000,100000,label+'.artwork.frameLeft');
+          else if(k==='mirror'||k==='syncRange')ensure(typeof v==='boolean',label+'.artwork.mirror 必须是布尔值');
+          else if(k==='padding'){
+            keys(v,sides,label+'.artwork.padding');
+            for(const [side,n] of Object.entries(v))number(n,0,Number.MAX_VALUE,label+'.artwork.padding.'+side);
+          }else if(k==='scale'||k==='scaleY')number(v,r.artwork.frameWidth ? .000001 : .1,r.artwork.frameWidth?100000:4,label+'.artwork.'+k);
+          else if(sides.includes(k))number(v,0,95,label+'.artwork.'+k);
+          else number(v,r.artwork.frameWidth?-1e8:-100,r.artwork.frameWidth?1e8:100,label+'.artwork.'+k);
+        }
+        ensure((r.artwork.left||0)+(r.artwork.right||0)<=95&&(r.artwork.top||0)+(r.artwork.bottom||0)<=95,label+' 裁剪至少保留原尺寸5%');
+      }
     }
     if(['decorations','crossLayer'].includes(category)){
       const span=r.span??(category==='crossLayer'?2:1);number(span,1,4,label+'.span',true);ensure(!(span>1&&r.crossLayerEnabled===false),label+' 关闭跨层模式时 span 应为1');
       if(r.width!==undefined)number(r.width,40,1408,label+'.width');if(r.backgroundLayer!==undefined)number(r.backgroundLayer,0,span,label+'.backgroundLayer',true);
+      if(r.noOccupation!==undefined)ensure(typeof r.noOccupation==='boolean',label+'.noOccupation 必须是布尔值');
+      if(r.coreLayers!==undefined){ensure(Array.isArray(r.coreLayers)&&r.coreLayers.length<=span,label+'.coreLayers 无效');for(const n of r.coreLayers)number(n,1,span,label+'.coreLayers',true);}
       if(r.backgroundLayers!==undefined){ensure(Array.isArray(r.backgroundLayers)&&r.backgroundLayers.length<=span&&new Set(r.backgroundLayers).size===r.backgroundLayers.length,label+'.backgroundLayers 需要不重复的相对层号');for(const v of r.backgroundLayers)number(v,1,span,label+'.backgroundLayers',true)}
       if(r.backgroundTitles!==undefined)ensure(Array.isArray(r.backgroundTitles)&&r.backgroundTitles.length<=60&&r.backgroundTitles.every(v=>typeof v==='string'&&v.trim().length<=80),label+'.backgroundTitles 最多60项，每项最多80字符');
       if(r.backgroundCount!==undefined)number(r.backgroundCount,1,67,label+'.backgroundCount',true);
@@ -131,5 +160,5 @@ export async function prepareSource(file){
   if(source.authoringVersion===2){
     const seen=new Map();for(const asset of assets.filter(a=>/^[DX]\d\d$/.test(a.label))){ensure(!seen.has(asset.sha256),'装饰物重复：'+asset.label+' 与 '+seen.get(asset.sha256)+' 使用同一图像，请将重复槽位设为 enabled:false，由保存器在同类别内补齐');seen.set(asset.sha256,asset.label);}
   }else warnings.push({message:'旧 authoringVersion 1 按兼容方式构建；新制作请升级为2并补齐默认书名和装饰语义清单。'});
-  return{native,source,assets,warnings,dimensionAudit};
+  return{native,source,assets,warnings,dimensionAudit,suspensionReview};
 }

@@ -8,10 +8,9 @@ import RectifyModule from './modules/RectifyModule'
 import ComposeModule from './modules/ComposeModule'
 import type { ComposeSeed, RectifyJob } from './types'
 
-const MODULES: Array<{ id: ModuleId; glyph: string; label: string; sub: string }> = [
-  { id: 'library', glyph: '▤', label: '图库', sub: '读取 / 存储' },
-  { id: 'rectify', glyph: '⬚', label: '透视矫正', sub: '四点还原' },
-  { id: 'compose', glyph: '✎', label: '书脊绘制', sub: '形状 / 文字' }
+const MODULES: Array<{ id: ModuleId; glyph: string; label: string }> = [
+  { id: 'rectify', glyph: '⬚', label: '透视矫正' },
+  { id: 'compose', glyph: '✎', label: '书脊绘制' }
 ]
 
 /** 每个模块可以注册自己的“保存”和“重置”回调，供菜单调用 */
@@ -21,7 +20,7 @@ type ActionRegistry = {
 }
 
 export default function App(): JSX.Element {
-  const [active, setActive] = useState<ModuleId>('library')
+  const [active, setActive] = useState<ModuleId>('rectify')
   const [library, setLibrary] = useState<LibraryEntry[]>([])
   const [restoring, setRestoring] = useState(true)
   const [rectifyJob, setRectifyJob] = useState<RectifyJob | null>(null)
@@ -92,37 +91,6 @@ export default function App(): JSX.Element {
     return added
   }, [])
 
-  const importFiles = useCallback(async () => {
-    const res = await window.bsm.importFiles()
-    if (res.canceled) return
-    const added = mergeEntries(res.entries)
-    if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`)
-    else toast.warn('没有可读取的图片')
-    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
-  }, [mergeEntries])
-
-  const importFolder = useCallback(async () => {
-    const res = await window.bsm.importFolder(true)
-    if (res.canceled) return
-    const added = mergeEntries(res.entries)
-    if (res.entries.length > 0) toast.ok(`从文件夹导入 ${res.entries.length} 张图片（新增 ${added}）`)
-    else toast.warn('该文件夹中没有找到图片')
-    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
-  }, [mergeEntries])
-
-  const importPaths = useCallback(
-    async (paths: string[]) => {
-      if (paths.length === 0) return
-      const res = await window.bsm.importPaths(paths)
-      const added = mergeEntries(res.entries)
-      if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`)
-      else toast.warn('拖入的内容里没有可识别的图片')
-      if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
-    },
-    [mergeEntries]
-  )
-
-  /* ---------------- 跨模块流转 ---------------- */
   const sendToRectify = useCallback(async (entry: LibraryEntry) => {
     const res = await window.bsm.readImage(entry.path)
     if (!res.ok || !res.dataUrl) {
@@ -131,8 +99,42 @@ export default function App(): JSX.Element {
     }
     setRectifyJob({ entry, dataUrl: res.dataUrl, token: Date.now() })
     setActive('rectify')
-    toast.ok(`已载入「${entry.name}」，请拖动四个角点圈出书脊`)
+    toast.ok(`已载入「${entry.name}」`)
   }, [])
+
+  const importFolder = useCallback(async () => {
+    const res = await window.bsm.importFolder(true)
+    if (res.canceled) return
+    const added = mergeEntries(res.entries)
+    if (res.entries[0]) await sendToRectify(res.entries[0])
+    if (res.entries.length > 0) toast.ok(`从文件夹导入 ${res.entries.length} 张图片（新增 ${added}）`)
+    else toast.warn('该文件夹中没有找到图片')
+    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
+  }, [mergeEntries, sendToRectify])
+
+  const importPaths = useCallback(
+    async (paths: string[]) => {
+      if (paths.length === 0) return
+      const res = await window.bsm.importPaths(paths)
+      const added = mergeEntries(res.entries)
+      if (res.entries[0]) await sendToRectify(res.entries[0])
+      if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`)
+      else toast.warn('拖入的内容里没有可识别的图片')
+      if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
+    },
+    [mergeEntries, sendToRectify]
+  )
+
+  /* ---------------- 跨模块流转 ---------------- */
+  const importFiles = useCallback(async () => {
+    const res = await window.bsm.importFiles()
+    if (res.canceled) return
+    const added = mergeEntries(res.entries)
+    if (res.entries[0]) await sendToRectify(res.entries[0])
+    if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`)
+    else toast.warn('没有可读取的图片')
+    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`)
+  }, [mergeEntries, sendToRectify])
 
   const sendToCompose = useCallback((seed: ComposeSeed) => {
     setComposeSeed(seed)
@@ -207,7 +209,7 @@ export default function App(): JSX.Element {
     }
   }, [importPaths])
 
-  const current = MODULES.find((m) => m.id === active)!
+  const current = MODULES.find((m) => m.id === active) ?? { label: '图库' }
 
   return (
     <div className="app">
@@ -223,9 +225,7 @@ export default function App(): JSX.Element {
         </div>
         <span className="spacer" />
         <div className="crumb">
-          <span>模块 {MODULES.findIndex((m) => m.id === active) + 1}</span>
-          <span>/</span>
-          <span className="current">{current.label}</span>
+                    <span className="current">{current.label}</span>
         </div>
         <span className="spacer" />
         <span className={`badge ${library.length > 0 ? 'accent' : ''}`}>图库 {library.length}</span>
@@ -238,11 +238,11 @@ export default function App(): JSX.Element {
               key={m.id}
               className={`rail-item ${active === m.id ? 'active' : ''}`}
               onClick={() => setActive(m.id)}
-              title={`${m.label} — ${m.sub}`}
+              title={m.label}
             >
               <span className="glyph">{m.glyph}</span>
               <span className="label">{m.label}</span>
-              <span className="sub">{m.sub}</span>
+              
             </button>
           ))}
           <div className="rail-foot">v0.1.0</div>
@@ -264,6 +264,7 @@ export default function App(): JSX.Element {
             job={rectifyJob}
             onSendToCompose={sendToCompose}
             onGoLibrary={() => setActive('library')}
+            onImportFiles={() => void importFiles()}
             registerActions={registerActions}
           />
           <ComposeModule
@@ -293,7 +294,7 @@ export default function App(): JSX.Element {
             pointerEvents: 'none'
           }}
         >
-          松开鼠标即可导入图片
+          📥
         </div>
       )}
 

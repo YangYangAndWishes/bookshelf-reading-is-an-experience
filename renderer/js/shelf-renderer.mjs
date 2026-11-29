@@ -1,31 +1,19 @@
 // Layer rendering and DOM reuse. Mutable interaction state is supplied live.
 export function createShelfRenderer(env){
 const renderedLayers=new Map();
-function fillShelfRow(row, layer, scale, extraScale = 1, passive = false, snapshot) {
-    const list = env.booksByLayer(snapshot?.books||env.books).get(layer.id)||[];
-    const reserved = env.sceneReservations(snapshot?.layers||env.layers,snapshot?.scene.items||env.shelfScene.items).has(layer.id);
-    if (!reserved) { for (const book of list) row.append(env.makeSpine(book, extraScale, passive)); return; }
-    row.classList.add('scene-reserved-row');
-    const lanes = new Map();
-    for (const book of list) {
-      const region = book.flowRegion;
-      if (!region) continue; // The main process supplies the authoritative reservation layout.
-      const key = `${region.start}:${region.end}`;
-      let lane = lanes.get(key);
-      if (!lane) {
-        lane = document.createElement('div'); lane.className = 'scene-book-lane';
-        lane.style.left = `calc(50% + ${(region.start - env.SCENE_WIDTH / 2) * scale}px)`;
-        lane.style.width = `${(region.end - region.start) * scale}px`;
-        lane.style.gap = `${env.SPINE_GAP_BASE * scale}px`;
-        // Pack toward the occupied edge instead of leaving a centered moat around the object.
-        lane.style.justifyContent = region.end < env.SCENE_WIDTH ? 'flex-end' : region.start > 0 ? 'flex-start' : env.ALIGN_CSS[env.effectiveLayerStyle(layer).align] || 'center';
-        lanes.set(key, lane); row.append(lane);
-      }
-      const spine = env.makeSpine(book, extraScale, passive);
-      spine.style.width = `${env.spineBaseWidth(book) * scale}px`;
-      lane.append(spine);
-    }
+function fillShelfRow(row,layer,scale,extraScale=1,passive=false,snapshot){
+  const list=env.booksByLayer(snapshot?.books||env.books).get(layer.id)||[];
+  const positions=env.shelfPositions(snapshot).visual.books;
+  for(const book of list){
+    const position=positions.get(book.path||book.id);
+    if(!position)continue;
+    const spine=env.makeSpine(book,extraScale,passive,scale);
+    spine.classList.add('shelf-positioned-spine');
+    spine.style.left=`calc(50% + ${(position.start-env.SCENE_WIDTH/2)*scale}px)`;
+    spine.style.width=`${(position.end-position.start)*scale}px`;
+    row.append(spine);
   }
+}
 function renderShelf() {
     env.updateDisplayLayout();
     // 重渲染不能把书架的滚动位置清掉（问题3）：先记住，末尾再放回去。
@@ -40,7 +28,8 @@ function renderShelf() {
     const place=node=>{const expected=previousNode?previousNode.nextSibling:env.els.shelves.firstChild;if(node!==expected)env.els.shelves.insertBefore(node,expected);previousNode=node;};
     env.els.shelves.style.setProperty('--spine-gap', env.spineGapPx() + 'px');
     for (const layer of env.layers) {
-      const key=JSON.stringify([layer,index.get(layer.id)||[]]);
+      const list=index.get(layer.id)||[];
+      const key=JSON.stringify([layer,list,list.map(b=>env.shelfPositions().visual.books.get(b.path||b.id)?.start)]);
       const existing=renderedLayers.get(layer.id);
       if(existing?.key===key&&existing.context===context&&existing.node.parentElement===env.els.shelves){place(existing.node);continue;}
       existing?.node.remove();
@@ -68,17 +57,16 @@ function renderShelf() {
       env.paintResource(board, env.activeTheme.shelf);
       const booksRow = document.createElement('div');
       booksRow.className = 'shelf-books';
-      booksRow.style.justifyContent = env.ALIGN_CSS[ls.align] || 'center';
       fillShelfRow(booksRow, layer, 1);
       shelf.appendChild(booksRow);
       shelf.appendChild(board);
 
-      // 右键：书架样式 / 删除书架
       shelf.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         e.stopPropagation();
         env.showCursorMenu(e.clientX, e.clientY, [
           { label: '书架样式', onClick: () => env.openShelfStyleSettings(layer.id) },
+          { label: '添加装饰物', onClick: () => env.openDecorationPage(layer.id) },
           { label: '删除书架', onClick: () => env.deleteLayerConfirmed(layer) },
         ]);
       });
@@ -88,28 +76,6 @@ function renderShelf() {
         if (e.target.closest('.spine') || e.target.closest('.shelf-plate')) return;
         env.startLayerGesture(e, layer);
       });
-      // 拖拽落点：拖到本层（含空层）的空白处 → 整组放到本层末尾（交互1/2）
-      shelf.addEventListener('dragover', (e) => {
-        if (!env.dragBookIds.length) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        shelf.classList.add('drop-target');
-      });
-      shelf.addEventListener('dragleave', (e) => {
-        if (e.target === shelf) shelf.classList.remove('drop-target');
-      });
-      shelf.addEventListener('drop', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        shelf.classList.remove('drop-target');
-        if (!env.dragBookIds.length) return;
-        const ids = env.dragBookIds.slice();
-        env.dragBookIds = [];
-        env.dropHandled = true;
-        env.clearDropHints();
-        env.moveBooksToLayerEnd(ids, layer.id);
-      });
-
       place(shelf);renderedLayers.set(layer.id,{key,context,node:shelf});newPlates.push(plate);
     }
 

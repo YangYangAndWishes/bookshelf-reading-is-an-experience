@@ -1,8 +1,9 @@
+import {randomUUID} from 'node:crypto';
 import {createSpineMakerController} from './spine-maker-controller.mjs';
 import {initializeAppIdentity} from './app-identity.mjs';
 import {spineLabelPatch} from '../renderer/js/spine-label.mjs';
 import {normalizePlaceholderSpines,validPlaceholderKey} from '../renderer/js/placeholder-spines.mjs';
-import {backgroundSpineWidths,decorationBackgroundLayers} from '../renderer/js/decoration-background.mjs';
+import {backgroundSpineWidths,decorationBackgroundLayers,clearInactiveBackgrounds} from '../renderer/js/decoration-background.mjs';
 import {createSpineInbox,uploadReceipt} from './spine-inbox.mjs';
 import { normalizeArtwork } from '../renderer/js/artwork-model.mjs';
 import { app, BrowserWindow, ipcMain, dialog, Menu, protocol, net, screen, shell, Tray, nativeImage } from 'electron';
@@ -31,7 +32,12 @@ import {createEdgeVisual} from './edge-visual.mjs';
 import { createOptionalReader, READER_FILES } from './optional-reader.mjs';
 import { styleIdOf, validSlot, slotIds } from '../renderer/js/theme-model.mjs';
 import { maxVolumeCount, validateVolumeCount, volumePageRanges } from '../renderer/js/volume-layout.mjs';
-import { emptyScene, normalizeScene, sceneReservations } from '../renderer/js/scene-model.mjs';
+import {shelfSpineWidth} from '../renderer/js/spine-metrics.mjs';
+import {defaultDecorationRows,spineSceneGeometry} from '../renderer/js/decoration-footprint.mjs';
+import { decorationGeometry, emptyScene, sceneForStorage, sceneReservations, validateSceneCount, validateSceneReservations, recoverSceneOverlaps, nearestSceneOrigin } from '../renderer/js/scene-model.mjs';
+import {ordinaryDropItem,prepareShelfDrop,planShelfDrop,planShelfRows,shelfDropSignature} from '../renderer/js/shelf-drop.mjs';
+import {decorationStack,adjacentDecoration} from '../renderer/js/decoration-stack.mjs';
+import {createSceneMeasurement} from './scene-footprint.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { parseProcesses, parseAbort } from './parse-process.mjs';
 import {renderPdfCover} from './pdf-cover.mjs';
@@ -68,8 +74,11 @@ const isThemeMakerCli=themeMakerArg>=0;
 const isSmokeRun = !app.isPackaged&&!isThemeMakerCli&&(process.argv.includes('--smoke') || process.argv.includes('--smoke-ui'));
 const smokeRoot = isSmokeRun ? mkdtempSync(join(__dirname, '..', '.smoke-run-')) : null;
 let themeStore;
+let measureScene;
+let measureSpineDecorations;
 let optionalReader;
 let rendererFailureNotice='';
+let recoveryNotice='';
 if (smokeRoot) {
   app.setPath('userData', smokeRoot);
   console.log('SMOKE_ROOT', smokeRoot);
@@ -141,8 +150,8 @@ scanFolder=libraryAction(scanFolder);addFiles=libraryAction(addFiles);removeItem
 addPickedNewFiles=libraryAction(addPickedNewFiles);syncAllFolders=libraryAction(syncAllFolders);
 restoreShelf=libraryAction(restoreShelf);backfillPageCounts=libraryAction(backfillPageCounts);
 resolveBookSpines=libraryAction(resolveBookSpines);
-const libraryMutations=new Set(['organizer:begin','organizer:stage','organizer:finish','decoration:placeEdited','scene:set','scene:examples','books:reorder','layers:create','layers:update','layers:delete','books:setSpineHeight','spine:setStyle','spine:setPlaceholderStyle','decorations:create','spines:remove','spines:move','shelf:removeItems','library:applyLists','settings:set','book:cover']);
-const libraryReads=new Set(['books:restore','books:pendingNew','library:lists','spine:list','settings:get','reader:open','pdf:getFile','pdf:renderCover']);
+const libraryMutations=new Set(['organizer:begin','organizer:stage','organizer:finish','decoration:placeEdited','decoration:reorder','scene:set','scene:examples','books:reorder','layers:create','layers:update','layers:delete','books:setSpineHeight','spine:setStyle','spine:setPlaceholderStyle','decorations:create','spines:remove','spines:move','shelf:removeItems','library:applyLists','settings:set','book:cover']);
+const libraryReads=new Set(['books:restore','books:pendingNew','library:lists','spine:list','settings:get','pdf:getFile','pdf:renderCover','decoration:measurePreview']);
 libraryMutations.add('themes:save');
 libraryMutations.add('themes:apply');
 libraryMutations.add('themes:foreground');
@@ -320,7 +329,10 @@ async function removeLayer(id) {
   const at = layerIndexOf(id);
   if (at < 0) return shelfResult();
   const doomed = spinesOfLayer(id);
-  const affected = new Set((sceneReservations(layers, shelfScene.items).get(id) || []).map(r => r.id));
+  const affected = new Set(shelfScene.items.filter(item=>{
+    const first=layerIndexOf(item.layerId);
+    return first<=at&&at<first+item.span;
+  }).map(item=>item.id));
   shelfScene.items = shelfScene.items.filter(item => !affected.has(item.id));
   for (const d of doomed) books.delete(d.path);
   spines = spines.filter((d) => d.layer !== id);
@@ -363,6 +375,9 @@ async function reflowGroup(groupId,groupLayers = layersOfGroup(groupId),list = s
     const target = groupLayers[idx];
     if (target) d.layer = target.id;
     d.flowRegion = plan.regions?.get(d.path) || null;
+    d.flowX = plan.positions?.get(d.path);
+    if(d.decoration)d.placement={kind:'decoration',layerId:target.id,x:d.flowX};
+    else if(d.placement&&!plan.anchored.has(d.path))delete d.placement;
   }
 }
 
@@ -385,8 +400,9 @@ async function installSceneExamples() {
   const {sceneTestImages}=await import('../scripts/fixtures/scene-images.mjs');
   const images=sceneTestImages();
   const example = await themeStore.save({ ...state.theme, name: '互动测试主题',decorations:{D01:{color:'#718579'}},crossLayer:{X01:{image:images.decoration,span:2,backgroundLayers:[2],interaction:'natural',useBuiltinInteraction:true}}, foreground: [{ image:images.foreground, interaction: 'natural', x: 98, y: 100, width: 26, opacity: 1 }] }, true);
-  await themeStore.setPreferences({ activeId: example.id });
-  shelfScene = normalizeScene({ items: [{ id: 'example-cross', styleId: 'X01', width: 260, span: 2, layerId: layers[1].id, x: 1040 }] }, layers);
+  const applied=await themeStore.setPreferences({ activeId: example.id });
+  shelfScene = await measureScene({ items: [{ id: 'example-cross', styleId: 'X01', width: 260, span: 2, layerId: layers[1].id, x: 1040 }] }, layers,applied.theme);
+  await measureSpineDecorations(spines,applied.theme);
   await reflowAll();
   await persistShelf();
   return shelfResult();
@@ -396,15 +412,31 @@ async function installSceneExamples() {
 async function createDecoration(layerId, style) {
   const target = layerId && findLayer(layerId) ? layerId : (await ensureDefaultLayer()).id;
   const deco = makeDecoration(style);
+  let resource;
   if(themeStore) {
-    const state=await themeStore.run(()=>themeStore.state());
-    if(state.theme.decorations[styleIdOf(deco)]?.enabled===false)throw new Error('此装饰槽位未启用');
-    deco.artwork=normalizeArtwork(state.theme.decorations[styleIdOf(deco)]?.artwork);
+    const state=await themeStore.run(()=>themeStore.currentState());
+    resource=state.theme.decorations[styleIdOf(deco)];
+    if(resource?.enabled===false)throw new Error('此装饰槽位未启用');
+    deco.stackOrder=Date.now();
+    deco.artwork=normalizeArtwork(resource?.artwork);
+    deco.backgroundLayers=decorationBackgroundLayers(resource||{},1);
+    await measureSpineDecorations([deco],state.theme);
   }
   const layer = findLayer(target);
   deco.group = layer ? groupKeyOf(layer) : null;
   spines.push(deco);
   await reflowAll();
+  if(resource&&(resource.span>1||resource.noOccupation||resource.coreLayers?.length===0||resource.artwork?.frameWidth||resource.artwork?.syncRange===false)){
+    const width=realSpineWidth(deco),height=deco.spineHeight,span=resource.span||1;
+    const single=span===1,rows=defaultDecorationRows(span);
+    const geometry=single?spineSceneGeometry(width,height):decorationGeometry(resource,rows.at(-1).boardTop-rows[0].boardTop,(resource.imageWidth||260)/(resource.imageHeight||620));
+    const originX=deco.decorationBounds?.start??0;
+    return saveDecorationEdit({id:randomUUID(),styleId:styleIdOf(deco),span,...geometry,x:deco.flowX,layerId:deco.layer,
+      ...(single&&styleIdOf(deco)!=='D00'?{sourceSpine:{height,originX,background:true}}:{}),
+      coreLayers:resource.coreLayers,noOccupation:resource.noOccupation,artwork:deco.artwork,stackOrder:deco.stackOrder,
+      backgroundLayers:decorationBackgroundLayers(resource,span),placeholderSeed:deco.id,
+      ...(deco.spineImageData?{image:deco.spineImageData}:{})},deco);
+  }
   await persistShelf();
   return shelfResult();
 }
@@ -488,13 +520,83 @@ async function persistShelf() {
       if (!validSlot(item.styleId, !!book.decoration)) item.styleId = book.styleId;
     }
   }
-  // 书脊只落盘「属于哪个架组」（group）；具体落到哪一层是架组流动算出来的派生结果，
-  // 不写进总文件，下次启动重算一次即可（见 reflowAll）。
+  // Keep the explicit drop anchor; the resolved layer, lane and painted
+  // footprint are derived again from the active theme on startup.
   await saveShelf(
     layers.map((l) => l.id),
-    spines.map(({ layer, flowRegion, ...rest }) => rest),
-    shelfScene,
+    spines.map(({ layer, flowRegion, flowX, decorationBounds, ...rest }) => rest),
+    sceneForStorage(shelfScene),
   );
+}
+
+async function measuredScene(value,theme,options,layout=layers) {
+  return measureScene(value,layout,theme??(await themeStore.run(()=>themeStore.currentState())).theme,options);
+}
+
+async function measureDecorationEdit(item) {
+  const rows=planShelfRows(layers);
+  const span=item.kind==='pothos'&&!item.styleId?2:Number(item.span);
+  rows.coveredRows({layerId:item.layerId,span});
+  const scene=await measuredScene({items:[item]},undefined,{validate:false,expand:true},rows.plannedLayers);
+  return scene.items[0];
+}
+
+async function saveDecorationEdit(item,deco) {
+  const items=shelfScene.items.slice();
+  const index=items.findIndex(entry=>entry.id===item.id);
+  const previous=deco?ordinaryDropItem(deco):items[index];
+  if(deco&&index>=0)throw Error('装饰物编号已存在');
+  if(index>=0)items[index]=item;else items.push(item);
+  validateSceneCount(items);
+  const scene={...shelfScene,items};
+  const measured=await measureDecorationEdit(item);
+  const original=deco||previous;
+  if(original?.paintOrder!==undefined)measured.paintOrder=original.paintOrder;
+  clearInactiveBackgrounds(measured,{instance:true});
+  items[index>=0?index:items.length-1]=measured;
+  const state=prepareShelfDrop({layers,books:spines.filter(book=>book!==deco),scene});
+  const request={itemId:item.id,layerId:item.layerId,x:item.x};
+  const plan=planShelfDrop(state,request,previous);
+  if(!plan?.valid||Math.abs(plan.item.x-item.x)>1e-7)throw Error(plan?.error||'装饰物位置超出书架范围');
+  return installShelfPlan(plan,request);
+}
+
+async function commitShelfDrop(request,signature) {
+  const current=prepareShelfDrop({layers,books:spines,scene:shelfScene});
+  const plan=planShelfDrop(current,request);
+  if(!plan?.valid||shelfDropSignature(plan)!==signature)throw Error('书架布局已变化，请重新拖动');
+  return installShelfPlan(plan,request);
+}
+
+async function installShelfPlan(plan,request) {
+  validateSceneReservations(plan.layers,plan.items);
+  const realIds=new Map();
+  for(const row of plan.extra){
+    const last=layersOfGroup(row.group).at(-1);
+    const created=await createLayer(last.name,last.id,row.group);
+    realIds.set(row.id,created.id);
+  }
+  const layerId=id=>realIds.get(id)||id;
+  const items=plan.items.map(item=>({...item,layerId:layerId(item.layerId)}));
+  shelfScene={...shelfScene,items};
+  const moved=new Set(request.ids);
+  spines=plan.ordered;
+  for(const book of spines){
+    if(!plan.positions.has(book.path))continue;
+    if(moved.has(book.path)){book.group=plan.group;delete book.organizerOrder;}
+    const place=plan.placements.get(book.path);
+    if(place)book.placement={...place,layerId:layerId(place.layerId)};
+    else delete book.placement;
+  }
+  await reflowAll();
+  for(const book of spines) {
+    const position=plan.positions.get(book.path);
+    if(position&&(book.layer!==layerId(position.layerId)||Math.abs((book.flowX??Infinity)-position.start)>1e-6)) {
+      throw Error('落点已变化，请重新拖动');
+    }
+  }
+  await persistShelf();
+  return shelfResult();
 }
 
 // ---------------------------------------------------------------------------
@@ -1152,12 +1254,34 @@ async function restoreShelf() {
     const remove=item.decoration&&removed.has(styleIdOf(item))&&!item.spineImageFile&&!item.spineDataUrl&&!item.volumes?.items?.some(v=>v.imageFile);
     if(remove)books.delete(item.path);return !remove;
   });
-  shelfScene = normalizeScene({ items: shelfScene.items || [] }, layers);
+  const {theme}=await themeStore.run(()=>themeStore.state({shelf:true}));
+  const measured=await measuredScene({items:shelfScene.items||[]},theme,{validate:false,restore:true});
+  await measureSpineDecorations(spines,theme);
+  // Older ordinary spines were painted below scene objects. Give them stable
+  // order before their first promotion to a scene instance.
+  spines.forEach((book,i)=>{if(book.decoration&&book.stackOrder===undefined)book.stackOrder=i-spines.length;});
+  const ordinary=spines.filter(book=>book.decoration&&!isOrganizing(book)&&
+    findLayer(book.placement?.layerId)&&Number.isFinite(book.placement.x)).map(book=>({
+      id:book.id,styleId:styleIdOf(book),layerId:book.placement.layerId,x:book.placement.x,
+      span:1,width:shelfSpineWidth(book),stackOrder:book.stackOrder,coreLayers:book.coreLayers,noOccupation:book.noOccupation,
+    }));
+  const recovered=recoverSceneOverlaps(layers,[...measured.items,...ordinary]);
+  const removedIds=new Set(recovered.conflicts.map(({removed})=>removed.id));
+  shelfScene={...measured,items:measured.items.filter(item=>!removedIds.has(item.id))};
+  spines=spines.filter(book=>{
+    if(!book.decoration||!removedIds.has(book.id))return true;
+    books.delete(book.path);return false;
+  });
+  validateSceneReservations(layers,shelfScene.items);
   await organizerStore.finish(); // Recover durable tray contents after an interrupted session.
   await reflowAll(); // 派生 layer：不落盘，每次启动重算
 
   for (const l of layers) await saveLayer(l); // 层文件缺失/需要写入架组时补齐
   await persistShelf();
+  if(recovered.conflicts.length)afterLibraryCommit(()=>{
+    recoveryNotice='装饰物占位重叠：'+recovered.conflicts.map(({kept,removed,layer})=>
+      `已保留 ${kept.styleId}，已从第 ${layer} 层取下 ${removed.styleId}`).join('；');
+  });
   return shelfResult();
 }
 
@@ -1681,11 +1805,13 @@ function registerIpc() {
     // stayHidden:true and hidden-window rAF waits can stall or tick once a second.
     await capturePresentedFrame(event.sender);
     mainWindowStartup.prepared();
+    if(recoveryNotice){event.sender.send('ui:toast',recoveryNotice);recoveryNotice='';}
     if(rendererFailureNotice){event.sender.send('ui:toast',rendererFailureNotice);rendererFailureNotice='';}
     return mainWindowStartup.ready;
   });
   const themes = new ThemeStore(join(app.getPath('userData'), 'themes'), { assetURLs: true });
   themeStore = themes;
+  ({measureScene,measureSpineDecorations}=createSceneMeasurement(themes));
   hostIpc.handle('theme-maker:export',async event=>{
     if(event.sender!==mainWindow?.webContents)throw new Error('无效的书架窗口');
     const result=await dialog.showOpenDialog(mainWindow,{title:'导出主题制作工具包到…',properties:['openDirectory','createDirectory']});
@@ -1699,9 +1825,19 @@ function registerIpc() {
   const readerResult=async action=>{try{return {value:await action()};}catch(error){return {error:error.message};}};
   hostIpc.handle('reader:state',event=>{requireHost(event);return optionalReader.state();});
   hostIpc.handle('reader:enable',(event,value)=>{requireHost(event);return readerResult(()=>optionalReader.setEnabled(value===true));});
-  hostIpc.handle('reader:open',(event,id,fraction)=>{requireHost(event);return readerResult(()=>optionalReader.open(id,fraction));});
+  let readerOpening;
+  hostIpc.handle('reader:open',(event,id,fraction)=>{
+    requireHost(event);
+    readerOpening?.abort();
+    const request=readerOpening=new AbortController();
+    // Register cancellation before this read waits for an older library operation.
+    return readerResult(()=>libraryTransactions.read(()=>optionalReader.open(id,fraction,request.signal)));
+  });
+  hostIpc.handle('reader:cancelOpening',event=>{
+    requireHost(event);readerOpening?.abort();return {value:true};
+  });
   ipcMain.handle('reader:invoke',(event,command,args)=>optionalReader.invoke(event,command,args));
-  registerThemePreview({parent:()=>mainWindow,snapshot:shelfResult,settings:loadSettings,preferences:()=>themes.run(()=>themes.preferences())});
+  registerThemePreview({parent:()=>mainWindow,snapshot:shelfResult,settings:loadSettings,preferences:()=>themes.run(()=>themes.preferences()),measureScene,measureSpineDecorations});
   protocol.handle('themeasset', async request => {
     try {
       if (request.method !== 'GET') return new Response(null, { status: 405 });
@@ -1715,17 +1851,36 @@ function registerIpc() {
       } });
     } catch { return new Response(null, { status: 404 }); }
   });
-  hostIpc.handle('themes:state', () => themes.run(() => themes.state()));
+  hostIpc.handle('themes:state', (_event,mode) => themes.run(async () => {
+    if(mode==='shelf')return themes.currentState();
+    if(mode==='list')return {...await themes.currentState(),...await themes.catalog()};
+    return themes.state();
+  }));
   hostIpc.handle('themes:view', (_event, id) => themes.run(() => themes.view(id)));
   hostIpc.handle('themes:inspect', (_event, id) => themes.run(() => themes.inspect(id)));
   hostIpc.handle('themes:save', async (_event, theme, create, layout) => {
     // Reject impossible spans or collisions before changing any saved resource.
-    const nextScene=layout ? normalizeScene(layout,layers) : null;
+    const nextScene=layout ? await measuredScene(layout) : null;
     const saved=await themes.save(theme,!!create);
     if(nextScene) { shelfScene=nextScene; await reflowAll(); await persistShelf(); }
     return saved;
   });
-  hostIpc.handle('themes:preferences', (_event, patch) => themes.setPreferences(patch));
+  async function updateAppliedFootprint(state) {
+    const ordinary=spines.filter(book=>book.decoration);
+    const widths=ordinary.map(book=>shelfSpineWidth(book));
+    if(shelfScene.items.length)shelfScene=await measuredScene(shelfScene,state.theme);
+    if(ordinary.length){
+      await measureSpineDecorations(ordinary,state.theme);
+      if(ordinary.some((book,i)=>Math.abs(widths[i]-shelfSpineWidth(book))>1e-7)){
+        await reflowAll();await persistShelf();
+      }
+    }
+    return state;
+  }
+  hostIpc.handle('themes:preferences', async (_event, patch) => {
+    const state=await themes.setPreferences(patch);
+    return patch.activeId!==undefined?updateAppliedFootprint(state):state;
+  });
   hostIpc.handle('themes:foreground', async (_event, foreground, id, show) => {
     const current=await themes.state();
     if(current.theme.id!==id)throw new Error('当前主题已变化，请重新编辑前景');
@@ -1735,27 +1890,20 @@ function registerIpc() {
     else await themes.updateAppliedForeground(id);
     return show===true?themes.setPreferences({showForeground:true}):themes.state();
   });
-  hostIpc.handle('themes:apply', async (_event, theme, layout) => {
-    const changed=new Set(theme.id==='simple'?[]:await themes.layoutChanges(theme));
-    const affected=shelfScene.items.filter(item=>changed.has(item.styleId)&&!item.spanOverride);
-    const nextScene=affected.length?normalizeScene({...shelfScene,items:shelfScene.items.map(item=>{
-      if(!affected.includes(item))return item;
-      const candidate=layout?.items?.find(next=>next.id===item.id);
-      const resource=(item.styleId.startsWith('X')?theme.crossLayer:theme.decorations)[item.styleId];
-      if(!candidate||candidate.layerId!==item.layerId||candidate.styleId!==item.styleId||candidate.span!==resource.span)throw new Error('书架布局已变化，请重新应用主题');
-      return {...item,span:candidate.span,width:candidate.width,height:candidate.height,anchorHeight:candidate.anchorHeight,crossLayerEnabled:candidate.crossLayerEnabled,x:candidate.x,
-        ...(item.backgroundLayers?{backgroundLayers:item.backgroundLayers.filter(n=>n<=candidate.span)}:{})};
-    })},layers):null;
+  hostIpc.handle('themes:apply', async (_event, theme) => {
     if(theme.id==='simple')await themes.setShelfView({widthScale:theme.shelf.widthScale,jumpScroll:theme.shelf.jumpScroll===true},'simple');
     else await themes.save(theme,false);
-    if(nextScene){shelfScene=nextScene;await reflowAll();await persistShelf();}
-    return themes.setPreferences({activeId:theme.id});
+    return updateAppliedFootprint(await themes.setPreferences({activeId:theme.id}));
   });
   hostIpc.handle('themes:shelfView',(_event,patch,id)=>themes.setShelfView(patch,id));
-  hostIpc.handle('themes:delete', (_event, id) => themes.remove(id));
+  hostIpc.handle('themes:delete', async (_event, id) => {
+    const prefs=await themes.preferences(),state=await themes.remove(id);
+    return prefs.activeId===id?updateAppliedFootprint(state):state;
+  });
   hostIpc.handle('themes:restore', async (_event, id) => {
     const prefs=await themes.preferences();
-    return themes.restore(id,prefs.activeId===id?()=>normalizeScene(shelfScene,layers):undefined);
+    const state=await themes.restore(id);
+    return prefs.activeId===id?updateAppliedFootprint(state):state;
   });
   hostIpc.handle('themes:export', async (_event, id) => {
     const result = await dialog.showSaveDialog(mainWindow, { title: '导出主题', defaultPath: '书架主题.zip', filters: [{ name: '主题包', extensions: ['zip'] }] });
@@ -1818,15 +1966,53 @@ function registerIpc() {
   hostIpc.handle('organizer:begin',async()=>{await organizerStore.begin();return shelfResult();});
   hostIpc.handle('organizer:stage',async(_event,ids)=>{await organizerStore.stage(ids);return shelfResult();});
   hostIpc.handle('organizer:finish',async()=>{await organizerStore.finish();return shelfResult();});
-  hostIpc.handle('decoration:placeEdited',async(_event,id,patch)=>{
+  function editedDecorationItem(id,patch) {
     const deco=spines.find(d=>d.decoration && d.id===id);if(!deco)throw new Error('装饰物已被取下');
     const item={...patch,span:patch.span??1,styleId:styleIdOf(deco),artwork:normalizeArtwork(patch.artwork),...((patch.backgroundSpines||deco.backgroundSpines)?{backgroundSpines:patch.backgroundSpines||deco.backgroundSpines}:{}),...(deco.spineImageData?{image:deco.spineImageData}: {})};
-    const scene=normalizeScene({...shelfScene,items:[...shelfScene.items,item]},layers);
-    spines=spines.filter(d=>d!==deco);shelfScene=scene;
-    await reflowAll();await persistShelf();return shelfResult();
+    return {deco,item};
+  }
+  hostIpc.handle('decoration:measurePreview',async(_event,draft,sourceId)=>{
+    if(!draft||typeof draft!=='object'||(!sourceId&&!shelfScene.items.some(item=>item.id===draft.id)))throw Error('装饰物已变化，请重新编辑');
+    const item=sourceId?editedDecorationItem(sourceId,draft).item:draft;
+    const {parts,imageSize,display}=await measureDecorationEdit({...item,x:Math.max(0,Math.min(1408,item.x))});
+    return {parts,imageSize,display};
   });
-  hostIpc.handle('scene:set', async (_event, value) => {
-    shelfScene = normalizeScene(value, layers);
+  hostIpc.handle('decoration:placeEdited',async(_event,id,patch)=>{
+    const {deco,item}=editedDecorationItem(id,patch);
+    return saveDecorationEdit(item,deco);
+  });
+  hostIpc.handle('decoration:reorder',async(_event,id,direction,expected)=>{
+    const stack=decorationStack(layers,spines,shelfScene.items);
+    const neighbor=adjacentDecoration(stack,id,direction);
+    if(!neighbor||neighbor!==expected)throw Error('装饰物层级已变化，请重新选择');
+    const from=stack.findIndex(entry=>entry.item.id===id),to=stack.findIndex(entry=>entry.item.id===neighbor);
+    const [moving]=stack.splice(from,1);
+    stack.splice(to,0,moving);
+    stack.forEach(({item},i)=>{item.paintOrder=i;});
+    await persistShelf();
+    return shelfResult();
+  });
+  hostIpc.handle('scene:set', async (_event, value, placement) => {
+    if(placement?.editId){
+      const item=value?.items?.find(entry=>entry.id===placement.editId);
+      if(!item||!shelfScene.items.some(entry=>entry.id===item.id))throw Error('装饰物已被取下');
+      return saveDecorationEdit(item);
+    }
+    if(placement?.signature!==undefined) {
+      const {itemId,layerId,x,offset,signature}=placement;
+      if(typeof itemId!=='string')throw Error('装饰物已变化，请重新拖动');
+      return commitShelfDrop({itemId,layerId,x,offset},signature);
+    }
+    if(placement?.placeId) {
+      const added=value?.items?.find(item=>item.id===placement.placeId);
+      if(!added||shelfScene.items.some(item=>item.id===added.id))throw Error('装饰物已变化，请重新放置');
+      const scene=await measuredScene({...shelfScene,items:[...shelfScene.items,added]},undefined,{validate:false});
+      const item=scene.items.at(-1);
+      item.x=nearestSceneOrigin(layers,scene.items,item);
+      if(item.x===undefined)throw Error('这些层没有足够的空位，请选择其他层或移动现有装饰物');
+      validateSceneReservations(layers,scene.items);
+      shelfScene=scene;
+    } else shelfScene=await measuredScene(value);
     await reflowAll();
     await persistShelf();
     return shelfResult();
@@ -1840,6 +2026,7 @@ function registerIpc() {
       const sorted = newOrder
         .map((p) => spines.find((d) => d.path === p))
         .filter(Boolean);
+      for(const book of sorted)delete book.placement;
       spines = [...sorted, ...rest];
       await reflowAll(); // 顺序 → 重新流动落层
       await persistShelf(); // 总文件：存储拖动后的顺序
@@ -1855,7 +2042,7 @@ function registerIpc() {
   });
 
   hostIpc.handle('layers:update', async (_event, id, patch) => {
-    await updateLayer(id, patch);
+    await updateLayer(id,patch);
     return shelfResult();
   });
 
@@ -1867,6 +2054,11 @@ function registerIpc() {
     const h = Math.round(Number(height));
     if (h > 0 && Number.isFinite(h)) {
       book.descriptor.spineHeight = h;
+      if(book.descriptor.decoration) {
+        const {theme}=await themes.run(()=>themes.state());
+        await measureSpineDecorations([book.descriptor],theme);
+        await reflowAll();
+      }
       await persistShelf(); // 总文件：存储书脊样式（高度）
     }
     return true;
@@ -1908,6 +2100,8 @@ function registerIpc() {
       if (mode === 'image' && st.imageDataUrl) deco.spineImageData = st.imageDataUrl;
       if (mode === 'color') deco.spineImageData = null;
       if (volumes !== undefined) deco.volumes = volumes;
+      const {theme}=await themes.run(()=>themes.state());
+      await measureSpineDecorations([deco],theme);
       await reflowAll(); // 改宽后按真实宽度重新流动
       await persistShelf();
       return shelfResult();
@@ -1982,13 +2176,18 @@ function registerIpc() {
       });
     }
     const normalized=normalizePlaceholderSpines({...owner.backgroundSpines,[target.key]:next});
-    const {theme}=await themeStore.run(()=>themeStore.state());
+    const {theme}=await themeStore.run(()=>themeStore.currentState());
     const resource=(owner.styleId?.startsWith('X')?theme.crossLayer:theme.decorations)[owner.styleId||styleIdOf(owner)]||{};
     const widthOfOwner=target.kind==='scene'?owner.width:realSpineWidth(owner),count=owner.backgroundCount??resource.backgroundCount??Math.max(1,Math.round(widthOfOwner/43));
     const [layer,index]=target.key.split(':').map(Number);
-    if(resource.enabled===false||index>=count||!decorationBackgroundLayers({...resource,...(owner.backgroundLayers?{backgroundLayers:owner.backgroundLayers}:{})},owner.span||1).includes(layer))throw new Error('此假书脊已不在当前装饰物中');
+    if(resource.enabled===false||index>=count||!decorationBackgroundLayers({...resource,coreLayers:owner.coreLayers,noOccupation:owner.noOccupation,...(owner.backgroundLayers?{backgroundLayers:owner.backgroundLayers}:{})},owner.span||1).includes(layer))throw new Error('此假书脊已不在当前装饰物中');
     backgroundSpineWidths(widthOfOwner,count,normalized,layer,{strict:true});
     owner.backgroundSpines=normalized;
+    if(old.spinePages!==next.spinePages||old.spineHeight!==next.spineHeight) {
+      if(target.kind==='scene')shelfScene=await measuredScene(shelfScene,theme);
+      else await measureSpineDecorations([owner],theme);
+      await reflowAll();
+    }
     await persistShelf();return shelfResult();
   });
 
@@ -2013,6 +2212,10 @@ function registerIpc() {
 
   // 把若干书脊移动到「某一层所在的架组」（书脊只属于架组，具体层由流动决定）。
   hostIpc.handle('spines:move', async (_event, ids, layerId, placement) => organizerStore.run(async()=>{
+    if(placement?.x!==undefined) {
+      if(!Array.isArray(ids)||!ids.length)throw Error('书脊已变化，请重新拖动');
+      return commitShelfDrop({ids,layerId,x:placement.x,offset:placement.offset},placement.signature);
+    }
     const layer = findLayer(layerId);
     if (!layer) return shelfResult();
     const group = groupKeyOf(layer);
@@ -2023,7 +2226,7 @@ function registerIpc() {
       spines = [...orderSpinesForMove(layers, spines.filter(book=>!pending.has(book)), [...moved], layerId, placement),...held];
     }
     for (const d of spines) {
-      if (moved.has(d.path)) {d.group = group;delete d.organizerOrder;}
+      if (moved.has(d.path)) {d.group = group;delete d.organizerOrder;delete d.placement;}
     }
     await reflowAll();
     await persistShelf();

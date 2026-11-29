@@ -1,5 +1,5 @@
 {
-  "toolkitVersion": "1.3.4",
+  "toolkitVersion": "1.3.5",
   "themeFormatVersion": 1,
   "authoringVersion": 2,
   "application": {
@@ -11,7 +11,7 @@
     "files": [
       {
         "path": "renderer/js/artwork-model.mjs",
-        "sha256": "410e26f00b03f26909857e1d9e2b9ab847d72c0bfe86e42a99ddd2d7f59fc3d1"
+        "sha256": "9b39285af3cfd274cc8da2e3a664bdf32afe93a2bd6655ced6698d0dbc94a503"
       },
       {
         "path": "renderer/js/book-appearance.mjs",
@@ -19,7 +19,7 @@
       },
       {
         "path": "renderer/js/decoration-background.mjs",
-        "sha256": "d97a7fce7e768bab848498dd56c476ecaf4941a78bf899683fb740abd78a93e6"
+        "sha256": "a82511f0545e53b9042e1bfdc77974266d7889e674eafc2b1f2eee103bde45e9"
       },
       {
         "path": "renderer/js/image-dimensions.mjs",
@@ -27,19 +27,23 @@
       },
       {
         "path": "renderer/js/placeholder-spines.mjs",
-        "sha256": "287e0006ce4246580a79ca9b87aab863a25595a2496774028fdd6c4843036e3a"
+        "sha256": "a532efd5811b8fa6d87128d03c1ee6fa97fff1d2aab8f03ca9986b955612e218"
       },
       {
         "path": "renderer/js/scene-model.mjs",
-        "sha256": "ee925af94a740b153305a6e430acd5a97282adc2b11a9dd72a1c73807f34e498"
+        "sha256": "8cb4ebe4b545778c88c50a8a8bf39918c2e9b84f9a17f333379b2556a699998a"
       },
       {
         "path": "renderer/js/shelf-view.mjs",
         "sha256": "0728fdc312ce8b2bbc341063e4ba2d5a79730eb54f3b6dc111617cf7e8f56244"
       },
       {
+        "path": "renderer/js/spine-metrics.mjs",
+        "sha256": "926dea4d685cfcb49b6dc7059a66df92494a0b74173f67fa04eb1f4eb97edd04"
+      },
+      {
         "path": "renderer/js/theme-model.mjs",
-        "sha256": "baf06fb239ffcbe1ed863552655364e4aee067c9fec03d38a516fce00b8caae5"
+        "sha256": "6a48c1bf3a02e1031492102e5196fcd221e44c7f8f0e2f14d3db5afe7d1a7283"
       },
       {
         "path": "renderer/js/theme-resource-limits.mjs",
@@ -55,7 +59,7 @@
       },
       {
         "path": "src/file-transaction-context.mjs",
-        "sha256": "65ec64803899372f5a949fb52d20ab7d6b7a52661eaa35b43f84521ab41e78b9"
+        "sha256": "1f05a121d94713b434ba0205ea4797bdf00efbc4b7818416ee46593f1e4c9a83"
       },
       {
         "path": "src/image-normalizer.mjs",
@@ -79,7 +83,7 @@
       },
       {
         "path": "src/shelf-layout.mjs",
-        "sha256": "7e79a3754f8f92fdbc7a807608c17c64bc6d097b06e5f11544ddc65902d1f17c"
+        "sha256": "26c84cec4ea6b432dd654eb985ff1f02289addc5e8dca992cfb6cc2bff5b6410"
       },
       {
         "path": "src/theme-archive.mjs",
@@ -87,7 +91,7 @@
       },
       {
         "path": "src/themes.mjs",
-        "sha256": "f9423f7d1a9d2405f127c1d0f9037c59ef26fad526e8ce7f53228ccc3de6526c"
+        "sha256": "ad921ec9286979bae97de464f5b83e1091fa02bef83b89cb52a267d074506143"
       }
     ],
     "dependencies": {

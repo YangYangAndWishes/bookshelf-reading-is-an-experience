@@ -1,8 +1,29 @@
 // Original, layered 2D artwork. Only painted SVG shapes receive pointer input.
 // No uploaded scripts, WebGL context, perpetual timer or external asset required.
 import { decorationBackgroundLayers } from './decoration-background.mjs';
+import { artworkView } from './artwork-model.mjs';
+export {defaultDecorationRows} from './decoration-footprint.mjs';
 let serial = 0;
 const ns = 'http://www.w3.org/2000/svg';
+
+// All positions must be in the same coordinate space. Negative clip insets
+// let the source image extend past its nominal box within the reserved rows.
+export function clipShelfArtwork(object, top, height, rowTop, boardBottom) {
+  object.style.setProperty('--scene-top-clip', `${rowTop-top}px`);
+  object.style.setProperty('--scene-bottom-clip', `${top+height-boardBottom}px`);
+}
+
+// The nominal SVG keeps its anchor. The outer clip and preview outline follow
+// the measured content plus padding without assigning that width to layout.
+export function displayShelfFrame(object,frame,width,artTop,scale,outline=false){
+  object.style.setProperty('--scene-left-clip',`${frame.left*scale}px`);
+  object.style.setProperty('--scene-right-clip',`${(width-frame.left-frame.width)*scale}px`);
+  if(!outline)return;
+  let border=object.querySelector(':scope > .decoration-display-frame');
+  if(!border){border=document.createElement('div');border.className='decoration-display-frame';object.append(border);}
+  Object.assign(border.style,{left:`${frame.left*scale}px`,top:`${(frame.top-artTop)*scale}px`,width:`${frame.width*scale}px`,height:`${frame.height*scale}px`});
+}
+
 function drawing(width, height, label, markup, motion) {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -41,7 +62,7 @@ function drawing(width, height, label, markup, motion) {
 }
 
 // Theme data chooses a whitelisted drawing or normalized raster asset, never code.
-export function themeObjectArt(resource, height = 620, bookHeight = 280, {fixedPlacement=false} = {}) {
+export function themeObjectArt(resource, height = 620, bookHeight = 280, {fixedPlacement=false, shelfViewport=false} = {}) {
   let art;
   if (resource.image) {
     art = drawing(resource.imageWidth || 260, resource.imageHeight || height, '单击播放互动', '<g data-motion="image"></g>', 'image');
@@ -51,7 +72,7 @@ export function themeObjectArt(resource, height = 620, bookHeight = 280, {fixedP
     image.style.pointerEvents = 'visiblePainted'; art.querySelector('g').append(image);
     art.querySelector('g').style.transformOrigin = 'center bottom';
   }
-  else art = drawing(260, height, '跨层占位', '<rect width="260" height="100%" fill="transparent"/>', 'empty');
+  else art = drawing(260, height, '跨层占位', `<rect width="260" height="${height}" fill="transparent"/>`, 'empty');
   if (!resource.image && !resource.visual) {
     const background=decorationBackgroundLayers(resource).length>0;
     art.querySelector('rect')?.setAttribute('fill',background?'transparent':resource.color || 'transparent');
@@ -82,6 +103,7 @@ export function themeObjectArt(resource, height = 620, bookHeight = 280, {fixedP
   if (resource.fit === 'stretch') art.setAttribute('preserveAspectRatio', 'none');
   art.dataset.sourceViewBox=art.getAttribute('viewBox');
   art.dataset.baseAspect = art.getAttribute('preserveAspectRatio') || 'xMidYMid meet';
+  if(shelfViewport) art.dataset.shelfViewport='true';
   if(fixedPlacement) {
     // Animate inside the fixed foreground viewport, never translate its root.
     art.dataset.fixedPlacement='true';
@@ -95,13 +117,10 @@ export function themeObjectArt(resource, height = 620, bookHeight = 280, {fixedP
 }
 
 // Reuse the same image and clip nodes while dragging; only geometry changes.
-export function updateArtwork(art, artwork) {
-  const a = artwork || {}, [vx,vy,vw,vh] = art.dataset.sourceViewBox.split(' ').map(Number);
-  const left=Number(a.left)||0,top=Number(a.top)||0,right=Number(a.right)||0,bottom=Number(a.bottom)||0;
-  const scale=Math.max(.1,Math.min(4,Number(a.scale)||1));
-  const w=vw*Math.max(.05,1-(left+right)/100),h=vh*Math.max(.05,1-(top+bottom)/100);
+export function updateArtwork(art, artwork, {revealCrop=false, fixedViewBox} = {}) {
+  const {crop,view,mirror,cropped,edited,vertical,originY}=artworkView(art.dataset.sourceViewBox.split(' ').map(Number),artwork);
   let group=art.querySelector(':scope > [data-artwork-content]');
-  if(left || top || right || bottom) {
+  if(cropped || vertical!==1) {
     if(!group) {
       const defs=document.createElementNS(ns,'defs'),clip=document.createElementNS(ns,'clipPath'),rect=document.createElementNS(ns,'rect');
       const id=`artwork-crop-${++serial}`;clip.id=id;clip.setAttribute('clipPathUnits','userSpaceOnUse');clip.append(rect);defs.append(clip);
@@ -109,16 +128,23 @@ export function updateArtwork(art, artwork) {
       for(const child of [...art.children]) if(child.tagName.toLowerCase()!=='defs')group.append(child);
       art.append(defs,group);
     }
-    group.setAttribute('clip-path',`url(#${group.dataset.artworkContent})`);
+    if(cropped)group.setAttribute('clip-path',`url(#${group.dataset.artworkContent})`);
+    else group.removeAttribute('clip-path');
     const rect=art.querySelector(`#${group.dataset.artworkContent} rect`);
-    rect.setAttribute('x',vx+vw*left/100);rect.setAttribute('y',vy+vh*top/100);rect.setAttribute('width',w);rect.setAttribute('height',h);
+    for(const [key,value] of Object.entries(crop))rect.setAttribute(key,value);
   } else group?.removeAttribute('clip-path');
-  const edited=Object.entries(a).some(([key,value])=>Number(value)!==(key==='scale'?1:0));
-  const x=vx+vw*left/100+(w-w/scale)/2-(Number(a.x)||0)*w/100;
-  const y=vy+vh*top/100+(h-h/scale)-(Number(a.y)||0)*h/100;
-  art.setAttribute('viewBox',`${x} ${y} ${w/scale} ${h/scale}`);
+  if(vertical!==1)group.setAttribute('transform',`translate(0 ${originY*(1-vertical)}) scale(1 ${vertical})`);
+  else group?.removeAttribute('transform');
+  if(revealCrop)group?.removeAttribute('clip-path');
+  const image=art.querySelector('image');
+  if (image) {
+    if(mirror)image.setAttribute('transform',`translate(${2*crop.x+crop.width} 0) scale(-1 1)`);
+    else image.removeAttribute('transform');
+  }
+  art.setAttribute('viewBox',fixedViewBox || view.join(' '));
   if(edited) art.dataset.edited='true'; else delete art.dataset.edited;
-  art.style.overflow=edited?'hidden':'';
+  // A placed decoration is clipped by the shelf reservation, not its SVG box.
+  art.style.overflow=edited&&art.dataset.shelfViewport!=='true'?'hidden':'';
   art.setAttribute('preserveAspectRatio',edited?'xMidYMid meet':art.dataset.baseAspect || 'xMidYMid meet');
   return art;
 }

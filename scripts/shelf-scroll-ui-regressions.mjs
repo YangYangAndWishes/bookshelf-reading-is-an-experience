@@ -31,7 +31,7 @@ export async function runShelfScrollUiRegressions(win) {
         dev.setZoomIndex(zoom);host.scrollTop=0;const rows=$('shelves').querySelectorAll(':scope > .shelf');
         const pitch=rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().top,max=host.scrollHeight-host.clientHeight;
         wheel(host,20);assert(Math.abs(host.scrollTop-Math.min(pitch,max))<1.1,'zoom broke row alignment');
-        host.scrollTop=max;wheel(host,20);assert(host.scrollTop===max,'bottom overscrolled');
+        host.scrollTop=max;const bottom=host.scrollTop;wheel(host,20);assert(host.scrollTop===bottom,'bottom overscrolled');
       }
       dev.setZoomIndex(2);host.scrollTop=0;wheel(host,-120,{ctrlKey:true});assert(Number($('zoom-slider').value)===105&&host.scrollTop===0,'Ctrl wheel was intercepted');dev.setZoomIndex(2);
       host.scrollTop=0;assert(!wheel(host,0,{deltaX:100}).defaultPrevented,'horizontal wheel intercepted');

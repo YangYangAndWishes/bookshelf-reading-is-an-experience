@@ -12,6 +12,9 @@ export function libraryRelative(root,file) {
 export function inLibraryTransaction(file) {
   const scope=fileTransactionScope.getStore();return !!(scope&&scope.active!==false&&libraryRelative(scope.root,file));
 }
+export function hasStagedFile(file) {
+  const scope=fileTransactionScope.getStore();return !!(scope&&scope.active!==false&&scope.files.has(resolve(file)));
+}
 export function stageFileWrite(file,bytes,options={}) {
   const scope=fileTransactionScope.getStore();
   if(!scope||scope.active===false||!libraryRelative(scope.root,file))return false;

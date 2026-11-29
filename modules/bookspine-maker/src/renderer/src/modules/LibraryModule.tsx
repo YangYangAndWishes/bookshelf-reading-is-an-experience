@@ -302,11 +302,6 @@ export default function LibraryModule(props: Props): JSX.Element {
             <Empty
               icon="🖼"
               title={items.length === 0 ? '图库还是空的' : '没有匹配的图片'}
-              desc={
-                items.length === 0
-                  ? '把书籍图片（倒扣拍摄、含书脊的照片）拖到这里，或点击「导入图片」从资源管理器中选取。导入后双击图片即可进入透视矫正。'
-                  : '换个关键词试试，或清空搜索框。'
-              }
             >
               {items.length === 0 && (
                 <div className="row" style={{ marginTop: 4 }}>
@@ -330,7 +325,7 @@ export default function LibraryModule(props: Props): JSX.Element {
                     data-testid={`card-${it.id}`}
                     onClick={(e) => handleCardClick(e, it.id)}
                     onDoubleClick={() => props.onSendToRectify(it)}
-                    title={`${it.name}\n双击进入透视矫正`}
+                    title={it.name}
                   >
                     <div className="card-thumb">
                       {it.thumb ? (
@@ -478,15 +473,6 @@ export default function LibraryModule(props: Props): JSX.Element {
                 <span className="v">{extKinds}</span>
               </div>
               <div className="divider" />
-              <div style={{ fontSize: 11, color: 'var(--fg-mute)', lineHeight: 1.8 }}>
-                单击选中 · Ctrl 加选 · Shift 连选
-                <br />
-                双击进入透视矫正
-                <br />
-                Delete 移出列表 · Shift+Delete 移入回收站
-                <br />
-                可直接从资源管理器拖入图片
-              </div>
             </div>
           )}
         </aside>

@@ -4,12 +4,13 @@ import {createRequire} from 'node:module';
 import {mkdtemp,mkdir,writeFile,readFile,readdir,rm} from 'node:fs/promises';
 import {join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {verifyLastRowDecoration} from './decoration-last-row-ui-regressions.mjs';
 const project=fileURLToPath(new URL('..',import.meta.url)),electron=createRequire(import.meta.url)('electron');
 const root=await mkdtemp(join(project,'.smoke-business-')),profile=join(root,'profile'),actors=[];
 const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;
 const bounded=(promise,label,ms=30000)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Business test timed out: '+label)),ms);promise.then(resolve,reject).finally(()=>clearTimeout(timer));});
-function launch() {
-  const child=spawn(electron,[fileURLToPath(new URL('./fixtures/library-transaction-app.cjs',import.meta.url)),project,profile],{cwd:project,env,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});
+function launch(profileDir=profile) {
+  const child=spawn(electron,[fileURLToPath(new URL('./fixtures/library-transaction-app.cjs',import.meta.url)),project,profileDir],{cwd:project,env,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});
   const events=[],requests=new Map(),waiters=[];let sequence=0,output='',closed=false;
   child.stdout.on('data',chunk=>{output+=chunk;});child.stderr.on('data',chunk=>{output+=chunk;});
   const exit=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',code=>{closed=true;resolve(code);for(const req of requests.values())req.reject(Error('Fixture exited '+code));requests.clear();});});
@@ -23,7 +24,7 @@ const snapshot=async directory=>{
   const result={};
   async function walk(dir) {
     let entries;try{entries=await readdir(dir,{withFileTypes:true});}catch(error){if(error.code==='ENOENT')return;throw error;}
-    for(const entry of entries){const file=join(dir,entry.name);if(entry.isDirectory())await walk(file);else result[relative(profile,file)]=(await readFile(file)).toString('base64');}
+    for(const entry of entries){const file=join(dir,entry.name);if(entry.isDirectory())await walk(file);else result[relative(directory,file)]=(await readFile(file)).toString('base64');}
   }
   for(const name of ['bookshelf-shelf.json','bookshelf-folders.json'])try{result[name]=(await readFile(join(directory,name))).toString('base64');}catch(error){if(error.code!=='ENOENT')throw error;}
   await walk(join(directory,'bookshelf-layers'));await walk(join(directory,'spine'));return result;
@@ -44,6 +45,7 @@ const view=()=>js(`(async()=>{
 })()`);
 const fail=async(source,at)=>{await actor.call('arm',{mode:'fail',at});await assert.rejects(js(source),/Controlled business save failure/);};
 try {
+  console.log('LAST_ROW_DECORATION_OK',JSON.stringify(await verifyLastRowDecoration({launch,root,snapshot})));
   const books=join(root,'books');await mkdir(books);const file=join(books,'Concurrent.txt');await writeFile(file,'并发导入验证。'.repeat(300));
   actor=launch();await actor.wait('ready');await view();
   const id=JSON.stringify(file);

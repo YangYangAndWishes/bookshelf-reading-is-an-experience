@@ -9,6 +9,7 @@ import {normalizeThemeImage,ThemeStore} from '../src/themes.mjs';
 import {renderPdfCover} from '../src/pdf-cover.mjs';
 import {createReader} from '../modules/bookshelf/integration/reader-module.mjs';
 import {writeAtomic} from '../src/atomic-file.mjs';
+import {capturePresentedFrame} from '../src/window-startup.mjs';
 import {withProcessDeadline,terminateRenderer} from '../src/process-deadline.mjs';
 
 export async function runParseUiRegressions(win,root,{restore}) {
@@ -139,7 +140,7 @@ export async function runParseUiRegressions(win,root,{restore}) {
     await wait(()=>js("document.getElementById('toast').textContent.includes('阅读器解析进程异常退出')"),'reader crash notification');
     await js('window.bookshelf.enableReader(false)');
     const descriptor=(await js('window.bookshelf.restore()')).books.find(book=>book.path===pdf),notices=[];
-    const standaloneReader=await createReader({root:fileURLToPath(new URL('../modules/bookshelf/',import.meta.url)),dataDirectory:join(root,'timeout-reader'),parent:()=>win,getBook:()=>({path:pdf,type:'pdf',descriptor,meta:{pageCount:descriptor.pageCount}}),writeAtomic,onLeave:()=>{},onParseFailure:message=>notices.push(message),timeoutMs:1500,withProcessDeadline,terminateRenderer});
+    const standaloneReader=await createReader({root:fileURLToPath(new URL('../modules/bookshelf/',import.meta.url)),dataDirectory:join(root,'timeout-reader'),parent:()=>win,getBook:()=>({path:pdf,type:'pdf',descriptor,meta:{pageCount:descriptor.pageCount}}),writeAtomic,onParseFailure:message=>notices.push(message),timeoutMs:1500,withProcessDeadline,terminateRenderer,capturePresentedFrame});
     const stallReader=(_event,contents)=>{
       const execute=contents.executeJavaScript.bind(contents);
       contents.executeJavaScript=(source,...args)=>{

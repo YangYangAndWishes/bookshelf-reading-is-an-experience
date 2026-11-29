@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {productName} from '../renderer/js/product-name.mjs';
 import {PROCESS_TIMEOUT_MS,withProcessDeadline,terminateRenderer} from './process-deadline.mjs';
+import {capturePresentedFrame} from './window-startup.mjs';
 
 // Host-side glue only. All reader implementation and original assets live in
 // modules/bookshelf. Default-disabled startup never imports that directory.
@@ -25,9 +26,7 @@ export function createOptionalReader(options) {
       for(const file of READER_FILES)if(!(await stat(join(root,file))).isFile())throw missing();
       if(!module) {
         const implementation=await import(pathToFileURL(join(root,'integration','reader-module.mjs')).href);
-        module=await implementation.createReader({...options,timeoutMs:options.timeoutMs??PROCESS_TIMEOUT_MS,withProcessDeadline,terminateRenderer,onLeave:kind=>{
-          const owner=parent();if(owner&&!owner.isDestroyed())owner.webContents.send('reader:left',kind);
-        }});
+        module=await implementation.createReader({...options,timeoutMs:options.timeoutMs??PROCESS_TIMEOUT_MS,withProcessDeadline,terminateRenderer,capturePresentedFrame});
       }
       return module;
     }catch(error){console.warn('[reader]',error.message);throw missing();}
@@ -59,13 +58,13 @@ export function createOptionalReader(options) {
       });
       queue=task;return task;
     },
-    async open(id,volumeFraction) {
-      await ready;if(!enabled)throw new Error('阅读器尚未启用');
+    async open(id,volumeFraction,signal) {
+      await ready;if(signal?.aborted)return false;
+      if(!enabled)throw new Error('阅读器尚未启用');
       let reader;
       try{reader=await load();}
       catch(error){await module?.unmount();enabled=false;unavailable=error.message;notify();throw error;}
-      try{return await reader.open(id,volumeFraction);}
-      catch(error){await reader.unmount();throw error;}
+      return signal?.aborted ? false : reader.open(id,volumeFraction,signal);
     },
     async invoke(event,command,args){
       await ready;if(!enabled||!module)throw new Error('阅读器尚未启用');

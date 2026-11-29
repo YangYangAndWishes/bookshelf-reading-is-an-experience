@@ -51,7 +51,7 @@ export async function runPlaceholderUiRegressions(win) {
   styleBox.value='B99,B02,B03';styleBox.dispatchEvent(new Event('blur'));await sleep(30);
   assert(styleBox.value===validStyles&&names.value===validNames&&$('toast').textContent.includes('格式错误'),'bad styles did not roll back');
 
-  assert($('theme-save').title==='保存修改'&&$('theme-use').title==='保存并应用于书架'&&$('theme-window-preview').title==='预览修改','tooltips absent');
+  assert($('theme-save').title==='仅保存编辑版'&&$('theme-use').title==='保存当前草稿并应用于书架'&&$('theme-window-preview').title==='预览当前草稿','theme tooltips do not explain draft actions');
   const beforeStyle=fake().dataset.styleId;
   const rows=parse(names.value);names.value=rows.map((r,i)=>'“'+(i?'新书'+i:'局部第一本')+'”').join('，');names.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await sleep(60);
   assert(document.querySelector('#theme-preview').textContent.includes('局部第一本'),'Enter did not preview');
@@ -77,6 +77,8 @@ export async function runPlaceholderUiRegressions(win) {
   assert(editor.querySelector('.decoration-live-preview').textContent.includes('仅这个摆件'),'instance preview stale');
   editor.querySelector('[data-action="save"]').click();for(let i=0;i<150&&$('decoration-edit-overlay');i++)await sleep(20);
   assert(fake().textContent.includes('仅这个摆件'),'instance name not saved');await dev.refreshShelf();assert(fake().textContent.includes('仅这个摆件'),'instance name not persisted');assert(fake().dataset.styleId==='B01','instance style not persisted');
+  const saved=(await api.restore()).scene.items.find(item=>item.id==='placeholder-fixture');
+  assert(saved.height===180&&saved.anchorHeight===180,'legacy single-row geometry changed on save');
   assert((await api.themeView(theme.id)).spines.B02.placeholderTitle==='第二册','bound title changed');
   openObject();editor=$('decoration-edit-overlay');localNames=editor.querySelector('textarea[aria-label="渲染书名"]');localNames.value=local.map(r=>'"取消修改"').join(',');localNames.dispatchEvent(new Event('blur'));editor.querySelector('[data-action="cancel"]').click();await sleep(30);assert(!$('confirm-overlay').classList.contains('hidden'),'instance exit confirmation missing');const okRect=$('btn-confirm-ok').getBoundingClientRect();assert(document.elementFromPoint(okRect.x+okRect.width/2,okRect.y+okRect.height/2)===$('btn-confirm-ok'),'confirmation behind instance editor');$('btn-confirm-ok').focus();document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await sleep(30);assert(!$('decoration-edit-overlay')&&fake().textContent.includes('仅这个摆件'),'cancel saved changes or did not exit');
   // Ordinary, flowing D00 decorations use the same instance editing path.

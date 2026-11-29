@@ -12,7 +12,7 @@ export async function buildTheme(sourceFile,outputFile,reportFile){
   const titleDocument=prepared.source.authoringVersion===2?outputFile.replace(/\.zip$/i,'')+'-默认书名.md':null;
   if(titleDocument){ensure(![sourceFile,outputFile,reportFile&&resolve(reportFile)].includes(titleDocument),'书名文档必须使用独立文件名');await assertNew(titleDocument);}
   const bytes=await withWorkspace(async work=>{const store=new ThemeStore(join(work,'build'));const view=await store.save(prepared.native,true);return store.export(view.id)});
-  const report={...await validatePackage(bytes),sourceAssets:prepared.assets,warnings:prepared.warnings};
+  const report={...await validatePackage(bytes),sourceAssets:prepared.assets,warnings:prepared.warnings,suspensionReview:prepared.suspensionReview};
   const saved=new Map(report.dimensionAudit.map(item=>[item.label,item.sourceSize]));
   report.dimensionAudit=prepared.dimensionAudit.map(item=>{
     const actual=saved.get(item.label),expected=item.expectedSavedSize;

@@ -27,8 +27,10 @@ export async function runUiRegressions(win) {
     dev.openSettings();
     const modeRow=document.querySelector('#settings-overlay .settings-modes');
     const modeLabels=[...modeRow.querySelectorAll('.settings-option')].map(label=>label.textContent.trim());
-    if(JSON.stringify(modeLabels)!==JSON.stringify(['主题书脊','自定义样式']))throw new Error('Spine mode labels are incorrect');
-    const rowControls=[...modeRow.children].map(control=>control.getBoundingClientRect());
+    if(JSON.stringify(modeLabels)!==JSON.stringify(['主题书脊']))throw new Error('Spine mode labels are incorrect');
+    const rowButtons=[...modeRow.querySelectorAll('.btn')];
+    if(JSON.stringify(rowButtons.map(b=>b.textContent.trim()))!==JSON.stringify(['主题书脊','导入书脊','制作书脊','恢复默认']))throw Error('Spine action row differs');
+    const rowControls=rowButtons.map(control=>control.getBoundingClientRect());
     if(!modeRow.contains(document.getElementById('btn-auto-spine-style'))||rowControls.some(rect=>Math.abs(rect.top+rect.height/2-rowControls[0].top-rowControls[0].height/2)>1))throw new Error('Spine mode controls are not on one row');
     if(document.getElementById('spine-style-selection-state'))throw new Error('Spine selection footnote remains');
     const defaultCss=getComputedStyle(document.getElementById('btn-auto-spine-style'));

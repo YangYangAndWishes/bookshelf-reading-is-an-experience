@@ -8,6 +8,30 @@ import {createLibraryTransactions} from '../src/library-transaction.mjs';
 import {placeholderBook,mergePlaceholderSpines,normalizePlaceholderSpines} from '../renderer/js/placeholder-spines.mjs';
 const fixture=async fn=>{const root=await mkdtemp(join(process.cwd(),'.smoke-theme-applied-'));try{await fn(root);}finally{await rm(root,{recursive:true,force:true});}};
 const png=color=>{const c=createCanvas(8,8);c.getContext('2d').fillStyle=color;c.getContext('2d').fillRect(0,0,8,8);return c.toDataURL();};
+test('one image per decoration family fills its own slots and survives a single-slot replacement', () => fixture(async root => {
+  const store = new ThemeStore(join(root, 'themes'), { assetURLs: true });
+  const theme = await store.save({
+    name: 'Single donor',
+    decorations: { D01: { image: png('#123456') } },
+    crossLayer: { X01: { image: png('#abcdef'), span: 2 } },
+  }, true);
+  const initial = await store.read(theme.id);
+  assert.ok(initial.decorations.D36.asset);
+  assert.ok(initial.crossLayer.X12.asset);
+  assert.equal(initial.decorations.D36.asset, initial.decorations.D01.asset);
+  assert.equal(initial.crossLayer.X12.asset, initial.crossLayer.X01.asset);
+  assert.notEqual(initial.decorations.D36.asset, initial.crossLayer.X12.asset);
+  assert.equal(initial.decorations.D00.asset, undefined);
+
+  const edited = await store.view(theme.id);
+  edited.decorations.D02 = { image: png('#654321') };
+  await store.save(edited);
+  const imported = await store.import(await store.export(theme.id));
+  const roundTrip = await store.read(imported.id);
+  assert.notEqual(roundTrip.decorations.D02.asset, initial.decorations.D01.asset);
+  assert.equal(roundTrip.decorations.D36.asset, initial.decorations.D36.asset);
+  assert.equal(roundTrip.crossLayer.X12.asset, initial.crossLayer.X12.asset);
+}));
 test('vacant slots reuse same-family assets, frames and settings across restart and archive round trip',()=>fixture(async root=>{
   let store=new ThemeStore(join(root,'themes'),{assetURLs:true});
   const image=png('#123456'),second=png('#abcdef');
@@ -29,7 +53,7 @@ test('save, preferences, list refresh, restart and scale edits preserve the appl
   await store.setPreferences({activeId:theme.id});const original=await store.read(theme.id);
   theme.background={color:'#abcdef',image:png('#abcdef')};theme.crossLayer.X01.span=3;
   await store.save(theme);await store.save(await store.view(theme.id));
-  assert.deepEqual(await store.layoutChanges(await store.read(theme.id)),['X01']);
+  assert.notEqual((await store.applied(theme.id)).crossLayer.X01.span,(await store.read(theme.id)).crossLayer.X01.span);
   for(const op of [()=>store.setPreferences({showImages:false}),()=>store.save({name:'Another'},true),()=>store.state()]){
     await op();assert.equal((await store.state()).theme.background.color,'#123456');
   }
@@ -37,20 +61,20 @@ test('save, preferences, list refresh, restart and scale edits preserve the appl
   await store.setShelfView({widthScale:1.2});assert.equal((await store.state()).theme.background.color,'#123456');
   assert.equal((await store.view(theme.id)).background.color,'#abcdef');
   assert.ok(await readFile(join(root,'themes',theme.id,original.background.asset)));
-  await store.setPreferences({activeId:'simple'});assert.deepEqual(await store.layoutChanges(await store.read(theme.id)),['X01']);
+  await store.setPreferences({activeId:'simple'});assert.notEqual((await store.applied(theme.id)).crossLayer.X01.span,(await store.read(theme.id)).crossLayer.X01.span);
   await store.setPreferences({activeId:theme.id});assert.equal((await store.state()).theme.background.color,'#abcdef');
-  assert.deepEqual(await store.layoutChanges(await store.read(theme.id)),[]);
+  assert.equal((await store.applied(theme.id)).crossLayer.X01.span,(await store.read(theme.id)).crossLayer.X01.span);
 }));
 test('legacy migration preserves the scene baseline and failed apply rolls back both revisions',()=>fixture(async root=>{
   const store=new ThemeStore(join(root,'themes'));let theme=await store.save({name:'Atomic',crossLayer:{X01:{span:2}}},true);
-  await rm(store.appliedPath(theme.id));await rm(store.appliedBackupPath(theme.id));await store.state();assert.deepEqual(await store.layoutChanges(theme),[]);
+  await rm(store.appliedPath(theme.id));await rm(store.appliedBackupPath(theme.id));await store.state();assert.equal((await store.applied(theme.id)).crossLayer.X01.span,theme.crossLayer.X01.span);
   const tx=createLibraryTransactions({root:()=>root,capture:()=>({}),install:()=>{}});
   await store.setPreferences({activeId:theme.id});theme.crossLayer.X01.span=3;await store.save(theme);
   const saved=await readFile(join(root,'themes',theme.id,'theme.json')),applied=await readFile(store.appliedPath(theme.id));
   await assert.rejects(tx.run(async()=>{await store.save({...theme,name:'Must roll back'});await store.setPreferences({activeId:theme.id});throw Error('interrupted');}),/interrupted/);
   assert.deepEqual(await readFile(join(root,'themes',theme.id,'theme.json')),saved);
   assert.deepEqual(await readFile(store.appliedPath(theme.id)),applied);
-  assert.deepEqual(await store.layoutChanges(theme),['X01']);
+  assert.notEqual((await store.applied(theme.id)).crossLayer.X01.span,theme.crossLayer.X01.span);
 }));
 test('explicit default, local inheritance, manual and empty titles remain independent',()=>{
   const theme={spines:{B01:{placeholderTitle:'Bound'},B02:{placeholderTitle:'Other'}}};

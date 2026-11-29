@@ -7,11 +7,12 @@ export async function runShelfViewUiRegressions(win) {
   const diagnostics=[];let stage='setup';
   await js(`(async()=>{
     const api=window.bookshelf,dev=window.__bookshelfDev;
-    window.__viewTest={prefs:(await api.themeState()).preferences,settings:await api.getSettings(),library:JSON.stringify(await api.restore())};
+    window.__viewTest={prefs:(await api.themeState()).preferences,settings:await api.getSettings()};
     const image=document.createElement('canvas');image.width=40;image.height=80;image.getContext('2d').fillRect(0,0,40,80);
     const theme=await api.themeSave({name:'整体缩放验证',shelf:{widthScale:1,visibleRows:2,safeInsets:{top:6,bottom:8,left:4,right:4}},foreground:Array.from({length:16},(_,i)=>({image:image.toDataURL(),anchor:i%2?'shelf':'viewport',hidden:i>1,width:5,x:i===1?-4:50,y:0,artwork:i===0?{left:20,top:10,scale:1.2}:undefined,useBuiltinInteraction:true,interaction:'fade-out'}))},true);
     window.__viewTest.id=theme.id;
     await api.themePreferences({activeId:theme.id,showForeground:true});await dev.themeEditor.reload();dev.setZoomIndex(2);
+    window.__viewTest.library=JSON.stringify(await api.restore());
     document.getElementById('bookshelf').scrollTop=0;
   })()`);
   win.webContents.sendInputEvent({type:'mouseMove',x:0,y:0});

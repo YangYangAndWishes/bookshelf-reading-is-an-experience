@@ -38,6 +38,8 @@ export async function auditPayload(resources,root=projectRoot,target={platform:p
   const legalInventory=await checkLicenses(root);
   const archive=join(resources,'app.asar');
   const entries=asar.listPackage(archive).filter(file=>!asar.statFile(archive,file.replace(/^[\\/]/,'')).files).map(portable).sort();
+  assert.ok(!entries.some(file=>file.startsWith('node_modules/pdfjs-dist/')&&file.endsWith('.mjs.map')),
+    'Installer contains PDF.js debug source maps');
   const readerExpected=[...READER_FILES,'integration/source-manifest.json','integration/rendering-patch.mjs','renderer/pdf/entry.js'].map(file=>'modules/bookshelf/'+file).sort();
   const sourceExpected=['LICENSE','THIRD_PARTY_NOTICES.md',...(await filesIn(join(root,'src'))).map(file=>'src/'+file),...(await filesIn(join(root,'renderer'))).filter(file=>file!=='js/development-bridge.mjs').map(file=>'renderer/'+file)];
   const toolkit=(await toolkitFiles(join(root,'theme_maker'))).map(portable).sort();

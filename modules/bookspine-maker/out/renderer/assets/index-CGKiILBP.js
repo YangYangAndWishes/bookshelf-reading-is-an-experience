@@ -7793,7 +7793,6 @@ function LibraryModule(props) {
         {
           icon: "🖼",
           title: items.length === 0 ? "图库还是空的" : "没有匹配的图片",
-          desc: items.length === 0 ? "把书籍图片（倒扣拍摄、含书脊的照片）拖到这里，或点击「导入图片」从资源管理器中选取。导入后双击图片即可进入透视矫正。" : "换个关键词试试，或清空搜索框。",
           children: items.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "row", style: { marginTop: 4 }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn primary", onClick: props.onImportFiles, children: "⤓ 导入图片" }),
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn", onClick: props.onImportFolder, children: "📁 导入文件夹" })
@@ -7808,8 +7807,7 @@ function LibraryModule(props) {
             "data-testid": `card-${it.id}`,
             onClick: (e) => handleCardClick(e, it.id),
             onDoubleClick: () => props.onSendToRectify(it),
-            title: `${it.name}
-双击进入透视矫正`,
+            title: it.name,
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "card-thumb", children: [
                 it.thumb ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: it.thumb, alt: it.name, draggable: false }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "broken", children: it.missing ? "⚠" : "▨" }),
@@ -7940,16 +7938,7 @@ function LibraryModule(props) {
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "k", children: "格式种类" }),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "v", children: extKinds })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "divider" }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { fontSize: 11, color: "var(--fg-mute)", lineHeight: 1.8 }, children: [
-          "单击选中 · Ctrl 加选 · Shift 连选",
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("br", {}),
-          "双击进入透视矫正",
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("br", {}),
-          "Delete 移出列表 · Shift+Delete 移入回收站",
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("br", {}),
-          "可直接从资源管理器拖入图片"
-        ] })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "divider" })
       ] }) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "statusbar", children: [
@@ -8806,8 +8795,7 @@ function RectifyCanvas(props) {
           children: "+"
         }
       )
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "canvas-hint", children: "拖动 4 个角点圈出书脊 · 滚轮缩放 · 空格拖动画布" })
+    ] })
   ] });
 }
 function clamp(v, lo, hi) {
@@ -9145,18 +9133,22 @@ function RectifyModule(props) {
   }, [quad]);
   const previewDims = previewRaw ? formatDims(previewRaw.width, previewRaw.height) : "-";
   if (!job && !img) {
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "module-pane", hidden: !active, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "module-pane", hidden: !active, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
       Empty,
       {
         icon: "⬚",
         title: "还没有载入图片",
-        desc: "模块二用来把倒扣拍摄的书籍照片还原成规整的书脊。请先到「图库」导入图片，然后双击一张图片进入这里。",
-        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn primary", onClick: props.onGoLibrary, children: "▤ 去图库选择图片" })
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn primary", onClick: props.onImportFiles, children: "导入图片" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: props.onGoLibrary, children: "图库" })
+        ]
       }
     ) });
   }
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "module-pane", hidden: !active, children: [
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "toolbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: props.onImportFiles, children: "导入图片" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: props.onGoLibrary, children: "图库" }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "badge accent", title: srcPath ?? "", children: srcName || "未命名" }),
       srcRaw && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "badge", children: formatDims(srcRaw.width, srcRaw.height) }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "sep" }),
@@ -9167,7 +9159,7 @@ function RectifyModule(props) {
           className: "btn sm",
           onClick: () => setFitToken((t) => t + 1),
           disabled: !img,
-          title: "让图片适应窗口",
+          title: "适应窗口",
           children: "⤢ 适应窗口"
         }
       ),
@@ -9260,7 +9252,7 @@ function RectifyModule(props) {
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "section-title", children: "还原结果" }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "rectify-preview", children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("canvas", { ref: previewCanvasRef }),
-            !previewRaw && !busy && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "preview-placeholder", children: "拖动四个角点后自动生成" })
+            !previewRaw && !busy && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "preview-placeholder", children: "暂无结果" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "kv", children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "k", children: "输出尺寸" }),
@@ -9288,6 +9280,11 @@ function RectifyModule(props) {
           ] }),
           !quadStats.usable && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "badge danger", style: { marginTop: 6 }, children: "选区无效" })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "side-section rectify-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: () => void saveImage(), disabled: !warped || !!busy, children: "另存为" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: () => void sendToCompose(), disabled: !warped || !!busy, children: "绘制" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn", onClick: () => void uploadToShelf(), disabled: !warped || !!busy, children: "导入书架" })
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "side-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "section-title", children: "角点坐标" }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "corner-grid", children: quad.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "corner-row", children: [
@@ -9296,7 +9293,7 @@ function RectifyModule(props) {
               {
                 className: `corner-tag ${activeCorner === i ? "active" : ""}`,
                 onClick: () => setActiveCorner(i),
-                title: `选中角点 ${i + 1}`,
+                title: `角点 ${i + 1}`,
                 children: i + 1
               }
             ),
@@ -9321,8 +9318,7 @@ function RectifyModule(props) {
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "corner-order", children: CORNER_LABELS[i] })
-          ] }, i)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "adjust-hint", children: "角点按 左上 → 右上 → 右下 → 左下 的顺序首尾相接围成书脊区域，这个顺序决定了还原后书脊的朝向。" })
+          ] }, i)) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "side-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "section-title", children: "图像调整" }),
@@ -9373,8 +9369,7 @@ function RectifyModule(props) {
               disabled: isDefaultAdjust(adjust),
               children: "⟲ 复原调整"
             }
-          ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "adjust-hint", children: "调整实时作用于还原后的图像；降噪使用保边平滑，抹平噪点的同时保留文字边缘。" })
+          ) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "side-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "section-title", children: "导出" }),
@@ -9402,30 +9397,7 @@ function RectifyModule(props) {
                 onChange: setQuality
               }
             )
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { height: 8 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "button",
-            {
-              className: "btn primary block",
-              onClick: () => void sendToCompose(),
-              disabled: !warped || !!busy,
-              children: "✎ 送入书脊绘制"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { height: 6 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn block", onClick: () => void saveImage(), disabled: !warped || !!busy, children: "⤒ 保存为图片" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { height: 6 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "button",
-            {
-              className: "btn block",
-              onClick: () => void uploadToShelf(),
-              disabled: !warped || !!busy,
-              title: "把这个结果直接上传给「书架」app，作为当前那本书的书脊",
-              children: "📚 上传到书架"
-            }
-          )
+          ] })
         ] })
       ] })
     ] }),
@@ -9436,7 +9408,7 @@ function RectifyModule(props) {
         {
           className: `item corner-chip ${activeCorner === i ? "active" : ""}`,
           onClick: () => setActiveCorner(i),
-          title: `角点 ${i + 1}，点击后可方向键微调`,
+          title: `角点 ${i + 1}`,
           children: [
             i + 1,
             ": ",
@@ -9448,8 +9420,7 @@ function RectifyModule(props) {
         i
       )),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "spacer" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "item", children: quadStats.usable ? "选区有效" : "选区退化" }),
-      activeCorner !== null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "item", children: "方向键微调（Shift 加速）" })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "item", children: quadStats.usable ? "选区有效" : "选区退化" })
     ] })
   ] });
 }
@@ -10184,8 +10155,7 @@ function ComposeCanvas(props) {
           children: "+"
         }
       )
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "canvas-hint", children: "拖动移动 · 角点缩放 · 顶部圆点旋转 · Shift 约束 · 滚轮缩放" })
+    ] })
   ] });
 }
 
@@ -10725,12 +10695,7 @@ function ComposeModule(props) {
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "k", children: "图层数" }),
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "v", children: doc.layers.length })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "divider" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "adjust-hint", children: [
-            "在画布上点击即可选中图层；选中后可拖动移动、拖角点缩放、拖顶部圆点旋转。",
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("br", {}),
-            "方向键微调位置（Shift 加速）· Delete 删除 · Ctrl+D 复制 · 空格拖动画布。"
-          ] })
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "divider" })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
           LayerProps,
           {
@@ -10791,7 +10756,6 @@ function ComposeModule(props) {
               className: "btn block",
               onClick: () => void uploadToShelf(),
               disabled: !!busy,
-              title: "把这个书脊直接上传给「书架」app，作为当前那本书的书脊",
               children: "📚 上传到书架"
             }
           )
@@ -11019,7 +10983,6 @@ function TextProps(props) {
       Slider,
       {
         label: "字间距",
-        hint: "竖排时同样生效",
         min: -20,
         max: 60,
         value: layer.letterSpacing,
@@ -11113,12 +11076,11 @@ function ImageProps(props) {
 // src/renderer/src/App.tsx
 var import_jsx_runtime7 = __toESM(require_jsx_runtime());
 var MODULES = [
-  { id: "library", glyph: "▤", label: "图库", sub: "读取 / 存储" },
-  { id: "rectify", glyph: "⬚", label: "透视矫正", sub: "四点还原" },
-  { id: "compose", glyph: "✎", label: "书脊绘制", sub: "形状 / 文字" }
+  { id: "rectify", glyph: "⬚", label: "透视矫正" },
+  { id: "compose", glyph: "✎", label: "书脊绘制" }
 ];
 function App() {
-  const [active, setActive] = (0, import_react8.useState)("library");
+  const [active, setActive] = (0, import_react8.useState)("rectify");
   const [library, setLibrary] = (0, import_react8.useState)([]);
   const [restoring, setRestoring] = (0, import_react8.useState)(true);
   const [rectifyJob, setRectifyJob] = (0, import_react8.useState)(null);
@@ -11178,33 +11140,6 @@ function App() {
     });
     return added;
   }, []);
-  const importFiles = (0, import_react8.useCallback)(async () => {
-    const res = await window.bsm.importFiles();
-    if (res.canceled) return;
-    const added = mergeEntries(res.entries);
-    if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`);
-    else toast.warn("没有可读取的图片");
-    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
-  }, [mergeEntries]);
-  const importFolder = (0, import_react8.useCallback)(async () => {
-    const res = await window.bsm.importFolder(true);
-    if (res.canceled) return;
-    const added = mergeEntries(res.entries);
-    if (res.entries.length > 0) toast.ok(`从文件夹导入 ${res.entries.length} 张图片（新增 ${added}）`);
-    else toast.warn("该文件夹中没有找到图片");
-    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
-  }, [mergeEntries]);
-  const importPaths = (0, import_react8.useCallback)(
-    async (paths) => {
-      if (paths.length === 0) return;
-      const res = await window.bsm.importPaths(paths);
-      const added = mergeEntries(res.entries);
-      if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`);
-      else toast.warn("拖入的内容里没有可识别的图片");
-      if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
-    },
-    [mergeEntries]
-  );
   const sendToRectify = (0, import_react8.useCallback)(async (entry) => {
     const res = await window.bsm.readImage(entry.path);
     if (!res.ok || !res.dataUrl) {
@@ -11213,8 +11148,38 @@ function App() {
     }
     setRectifyJob({ entry, dataUrl: res.dataUrl, token: Date.now() });
     setActive("rectify");
-    toast.ok(`已载入「${entry.name}」，请拖动四个角点圈出书脊`);
+    toast.ok(`已载入「${entry.name}」`);
   }, []);
+  const importFolder = (0, import_react8.useCallback)(async () => {
+    const res = await window.bsm.importFolder(true);
+    if (res.canceled) return;
+    const added = mergeEntries(res.entries);
+    if (res.entries[0]) await sendToRectify(res.entries[0]);
+    if (res.entries.length > 0) toast.ok(`从文件夹导入 ${res.entries.length} 张图片（新增 ${added}）`);
+    else toast.warn("该文件夹中没有找到图片");
+    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
+  }, [mergeEntries, sendToRectify]);
+  const importPaths = (0, import_react8.useCallback)(
+    async (paths) => {
+      if (paths.length === 0) return;
+      const res = await window.bsm.importPaths(paths);
+      const added = mergeEntries(res.entries);
+      if (res.entries[0]) await sendToRectify(res.entries[0]);
+      if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`);
+      else toast.warn("拖入的内容里没有可识别的图片");
+      if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
+    },
+    [mergeEntries, sendToRectify]
+  );
+  const importFiles = (0, import_react8.useCallback)(async () => {
+    const res = await window.bsm.importFiles();
+    if (res.canceled) return;
+    const added = mergeEntries(res.entries);
+    if (res.entries[0]) await sendToRectify(res.entries[0]);
+    if (res.entries.length > 0) toast.ok(`导入 ${res.entries.length} 张图片（新增 ${added}）`);
+    else toast.warn("没有可读取的图片");
+    if (res.failed.length > 0) toast.warn(`${res.failed.length} 个文件无法解析，已跳过`);
+  }, [mergeEntries, sendToRectify]);
   const sendToCompose = (0, import_react8.useCallback)((seed) => {
     setComposeSeed(seed);
     setActive("compose");
@@ -11283,7 +11248,7 @@ function App() {
       window.removeEventListener("drop", onDrop);
     };
   }, [importPaths]);
-  const current = MODULES.find((m) => m.id === active);
+  const current = MODULES.find((m) => m.id === active) ?? { label: "图库" };
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "app", children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "app-header", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "app-brand", children: [
@@ -11294,14 +11259,7 @@ function App() {
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "spacer" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "crumb", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { children: [
-          "模块 ",
-          MODULES.findIndex((m) => m.id === active) + 1
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "/" }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "current", children: current.label })
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "crumb", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "current", children: current.label }) }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "spacer" }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: `badge ${library.length > 0 ? "accent" : ""}`, children: [
         "图库 ",
@@ -11315,11 +11273,10 @@ function App() {
           {
             className: `rail-item ${active === m.id ? "active" : ""}`,
             onClick: () => setActive(m.id),
-            title: `${m.label} — ${m.sub}`,
+            title: m.label,
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "glyph", children: m.glyph }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "label", children: m.label }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sub", children: m.sub })
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "label", children: m.label })
             ]
           },
           m.id
@@ -11347,6 +11304,7 @@ function App() {
             job: rectifyJob,
             onSendToCompose: sendToCompose,
             onGoLibrary: () => setActive("library"),
+            onImportFiles: () => void importFiles(),
             registerActions
           }
         ),
@@ -11379,7 +11337,7 @@ function App() {
           letterSpacing: 1,
           pointerEvents: "none"
         },
-        children: "松开鼠标即可导入图片"
+        children: "📥"
       }
     ),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ToastHost, {})

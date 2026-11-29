@@ -1,7 +1,7 @@
 // Fixed official build tool; clean builds do not depend on a private cache.
 // Missing inputs, integrity errors or resource-editing failures stop the build.
 const path = require('node:path');
-const { access } = require('node:fs/promises');
+const { access, readFile, unlink } = require('node:fs/promises');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 
@@ -26,5 +26,18 @@ module.exports = async function afterPack(context) {
   const { ensureRcedit } = await import('./ensure-rcedit.mjs');
   const rcedit = await ensureRcedit();
   await promisify(execFile)(rcedit, [exe, '--set-icon', icon], {windowsHide:true,timeout:60000});
+  if (context.electronPlatformName === 'win32') {
+    const notices = [
+      ['LICENSE.electron.txt', 'LICENSE'],
+      ['LICENSES.chromium.html', 'LICENSES.chromium.html'],
+    ];
+    for (const [rootName, indexedName] of notices) {
+      const duplicate = path.join(context.appOutDir, rootName);
+      const indexed = path.join(context.appOutDir, 'resources', 'legal', 'electron', indexedName);
+      const [bundled, retained] = await Promise.all([readFile(duplicate), readFile(indexed)]);
+      if (!bundled.length || !bundled.equals(retained)) throw new Error(rootName + ' differs from the indexed copy');
+    }
+    for (const [rootName] of notices) await unlink(path.join(context.appOutDir, rootName));
+  }
   console.log('[afterPack] custom icon applied to', exe);
 };

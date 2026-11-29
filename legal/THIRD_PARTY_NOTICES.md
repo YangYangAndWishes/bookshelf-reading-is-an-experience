@@ -11,7 +11,7 @@
 | 图像与文字引擎 | Canvas 1.0.8 对应的 Skia、FreeType、HarfBuzz、ICU、JPEG、PNG、WebP、JXL、Brotli、Highway、Wuffs、zlib、Expat 等：`notices/skia.txt` |
 | Rust 组件 | Canvas 原生构建中的 Rust crates、AVIF、AOM、mimalloc 等的许可、版权、NOTICE 和专利授权文本：`notices/rust-crates.txt` |
 | 编译后运行库 | Rust 1.98.0、Emscripten 3.1.74 及其系统运行库：`notices/runtime.txt`；官方 HTML 原件见分类索引 |
-| Electron / Chromium | 当前运行时原附带的 `electron/LICENSE`、`electron/LICENSES.chromium.html`；程序目录中的官方原件亦保留 |
+| Electron / Chromium | 随当前运行时提供的官方原件见 `electron/LICENSE` 和 `electron/LICENSES.chromium.html` |
 | FFmpeg | LGPL-2.1-or-later、致谢、对应源码及构建和替换说明：`ffmpeg/` |
 
 具体版本、来源和完整原文的校验映射见 `manifest.json`，原生组件记录集中在 `reference/`。材料保留原有收集范围，包括部分构建期依赖；不表示每一项均链接进入应用。维护脚本自动收录已核实的上游材料，不自行改写许可证。

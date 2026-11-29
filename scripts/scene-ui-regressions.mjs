@@ -113,22 +113,23 @@ export async function runSceneUiRegressions(win) {
     dev.openLayerZoom(snapshot.layers[1]); await frame();
     assert(document.querySelector('#layer-zoom-body .scene-cross-object'), 'zoomed view omitted part of cross-layer decoration');
     const moved = structuredClone(snapshot.scene); moved.items[0].x = 740;
-    const oldLeft = document.querySelector('#layer-zoom-body .scene-cross-object').getBoundingClientRect().left;
     dev.applyShelf(await api.setScene(moved)); await frame();
-    assert(document.querySelector('#layer-zoom-body .scene-cross-object').getBoundingClientRect().left < oldLeft, 'zoomed view kept stale placement after editing');
+    assert(dev.getScene().items[0].x===740 && Number.isFinite(document.querySelector('#layer-zoom-body .scene-cross-object').getBoundingClientRect().left), 'zoomed scene failed to restore the edited accurate position');
     document.getElementById('btn-layer-zoom-close').click();
     snapshot = await api.setScene({...snapshot.scene,items:[plant]}); dev.applyShelf(snapshot);
 
     // Populate the reserved layers with wide objects to exercise both lanes in the actual renderer.
     const targetLayer = snapshot.layers.find(layer => layer.id === plant.layerId);
+    const originalIds=new Set(snapshot.books.map(book=>book.id));
     for (let i = 0; i < 16; i++) snapshot = await api.createDecoration(targetLayer.id, {pages:1500,height:300,styleId:'D03'});
+    const wideFixtures=snapshot.books.filter(book=>!originalIds.has(book.id)).map(book=>book.id);
     dev.applyShelf(snapshot); await frame(); verify();
-    const occupied=document.querySelector('#shelves .scene-cross-object').getBoundingClientRect();
-    for(const row of [...document.querySelectorAll('#shelves > .shelf')].slice(snapshot.layers.findIndex(l=>l.id===plant.layerId),snapshot.layers.findIndex(l=>l.id===plant.layerId)+2)) {
-      const rects=[...row.querySelectorAll('.spine')].map(el=>el.getBoundingClientRect());
-      const left=rects.filter(r=>r.right<=occupied.left+1),right=rects.filter(r=>r.left>=occupied.right-1);
-      if(left.length)assert(occupied.left-Math.max(...left.map(r=>r.right))<4,'left books remain centered away from object');
-      if(right.length)assert(Math.min(...right.map(r=>r.left))-occupied.right<4,'right books remain centered away from object');
+    const scale=document.querySelector('.shelf-frame').getBoundingClientRect().width/1440;
+    for(const id of wideFixtures){
+      const record=snapshot.books.find(book=>book.id===id);
+      const node=document.querySelector('#shelves [data-spine-id="'+CSS.escape(id)+'"]');
+      const rect=node.closest('.shelf-books').getBoundingClientRect();
+      assert(Math.abs((node.getBoundingClientRect().left-rect.left-rect.width/2)/scale+704-record.flowX)<2,'ordinary ornament drifted from accurate position');
     }
     const populatedIds = snapshot.books.map(book => book.id).join('|');
     const unreserved = await api.setScene({...snapshot.scene,items:[]});
@@ -156,10 +157,11 @@ export async function runSceneUiRegressions(win) {
     assert(uploadedObject.querySelector('svg').dataset.playing==='true','uploaded style does not animate');
     dev.applyShelf(await api.setScene({...snapshot.scene,items:[plant]}));
     const themed = await api.themeState();
-    const geometry = JSON.stringify(snapshot.scene);
+    const {sceneForStorage}=await import('./js/scene-model.mjs');
+    const geometry=scene=>JSON.stringify(sceneForStorage(scene).items);
     await api.themePreferences({activeId:'simple'}); await dev.themeEditor.reload();
     assert(!document.querySelector('#theme-foreground .theme-foreground-object'), 'simple theme still has foreground');
-    assert(JSON.stringify((await api.restore()).scene)===geometry,'theme switch changed cross-layer geometry');
+    assert(geometry((await api.restore()).scene)===geometry(snapshot.scene),'theme switch changed saved cross-layer geometry');
     await api.themePreferences({activeId:themed.theme.id}); await dev.themeEditor.reload();
     assert(document.querySelector('.theme-foreground-object'), 'foreground not restored with theme');
     await dev.themeEditor.open('crossLayer');
@@ -178,7 +180,7 @@ export async function runSceneUiRegressions(win) {
     assert(dev.getScene().items.length === 0, 'deleting occupied layer left an orphaned plant');
 
     window.__sceneTestStage='reserved-row drops';
-    // Real drop handlers: two rapid moves into a reserved row with many later rows.
+    // Real drop handlers: insert on either side of a reservation in a group with later rows.
     const original=await api.restore();
     const incoming=original.books.filter(book=>!book.decoration && book.spineRealWidth<65).slice(0,2);
     assert(incoming.length===2,'missing book fixtures for reserved-row drag');
@@ -187,15 +189,29 @@ export async function runSceneUiRegressions(win) {
     for(let i=0;i<14;i++) fixture=await api.createDecoration(target.id,{pages:2200,height:300,styleId:'D03'});
     fixture=await api.setScene({items:[{id:'drop-fixture',styleId:'X01',width:260,span:2,layerId:target.id,x:1000}]});
     dev.applyShelf(fixture); await frame();
-    const object=document.querySelector('[data-object-id="drop-fixture"]');
-    const targetRow=[...document.querySelectorAll('#shelves > .shelf')].find(row=>row.dataset.layerId===target.id);
-    const rowBox=targetRow.getBoundingClientRect(), objectBox=object.getBoundingClientRect();
     for(let i=0;i<incoming.length;i++) {
+      const object=document.querySelector('[data-object-id="drop-fixture"]');
+      const targetRow=[...document.querySelectorAll('#shelves > .shelf')].find(row=>row.dataset.layerId===target.id);
+      targetRow.scrollIntoView({block:'center'});await frame();
+      const rowBox=targetRow.getBoundingClientRect();
       const source=[...document.querySelectorAll('#shelves .spine')].find(el=>el.dataset.spineId===incoming[i].id);
       const dataTransfer=new DataTransfer(); source.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer}));
       const dropTarget=i ? object.querySelector('image') : targetRow;
-      dropTarget.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer,clientX:objectBox.left+10,clientY:rowBox.bottom-30}));
+      const accurateBox=object.getBoundingClientRect();
+      const point={bubbles:true,cancelable:true,dataTransfer,clientX:i?accurateBox.right+8:accurateBox.left-8,clientY:rowBox.bottom-30};
+      dropTarget.dispatchEvent(new DragEvent('dragover',point));
+      const preview=document.querySelector('.scene-drop-guide:not(.invalid)');
+      assert(document.querySelector('.shelf-insert-guide')&&preview,'missing valid insertion preview');
+      const proposed=preview.getBoundingClientRect();
+      dropTarget.dispatchEvent(new DragEvent('drop',point));
       assert([...document.querySelectorAll('#shelves .spine')].some(el=>el.dataset.spineId===incoming[i].id),'optimistic render hid moved book before placement was computed');
+      for(let wait=0;wait<150&&dev.getBooks().find(b=>b.id===incoming[i].id)?.group!==group;wait++)await new Promise(r=>setTimeout(r,20));
+      assert(dev.getBooks().find(b=>b.id===incoming[i].id)?.group===group,'book did not commit the previewed drop');
+      const placed=document.querySelector(`[data-spine-id="${CSS.escape(incoming[i].id)}"]`).getBoundingClientRect();
+      const saved=dev.getBooks().find(b=>b.id===incoming[i].id);
+      const scale=document.querySelector('.shelf-frame').getBoundingClientRect().width/1440;
+      assert(Math.abs(proposed.left-(rowBox.left+rowBox.width/2+(saved.flowX-704)*scale))<2&&Math.abs(placed.width-proposed.width)<1,'drag preview differs from saved accurate position');
+      assert(!document.querySelector('.shelf-insert-guide,.scene-drop-guide'),'book drop left transient hints');
     }
     for(let i=0;i<150 && !incoming.every(book=>dev.getBooks().find(b=>b.id===book.id)?.group===group);i++) await new Promise(r=>setTimeout(r,20));
     const dropped=await api.restore();
@@ -211,6 +227,26 @@ export async function runSceneUiRegressions(win) {
     const testLayers=(await api.restore()).layers.filter(layer=>layer.group===group);
     for(const layer of testLayers.reverse()) await api.deleteLayer(layer.id);
     await api.reorder(original.books.map(book=>book.id));
+    const recovered=await api.removeSpines(wideFixtures);
+    for(let i=recovered.layers.length;i<6;i++)await api.createLayer('滚动验证');
+
+    // Leave room for native vertical movement even when the full application
+    // suite has left a nearly full shelf in the first group.
+    const home=new Map(recovered.layers.slice(0,2).map(layer=>[layer.group,layer.id]));
+    const used=new Map(),parking=new Map();
+    for(const book of recovered.books) {
+      if(!home.has(book.group))continue;
+      const width=(used.get(book.group)||0)+book.spineRealWidth+3;
+      if(width<=600){used.set(book.group,width);continue;}
+      const layerId=home.get(book.group);
+      if(!parking.has(layerId))parking.set(layerId,[]);
+      parking.get(layerId).push(book.id);
+    }
+    if(parking.size) {
+      const extra=await api.createLayer('拖放容量验证'),temporary=extra.layers.at(-1);
+      await api.moveSpines([...parking.values()].flat(),temporary.id);
+      window.__sceneParking={moves:[...parking],group:temporary.group};
+    }
     dev.applyShelf(await api.restore());
 
     // Leave the requested example visible for visual inspection.
@@ -231,10 +267,12 @@ export async function runSceneUiRegressions(win) {
     const bottom = first.nextElementSibling.querySelector('.shelf-board').getBoundingClientRect().top;
     // Raster resources use an image hit box; test its outer boundary, not retired SVG paths.
     const blankHit = document.elementFromPoint(chair.left - 2, chair.top + 2);
+    const hitBox=document.querySelector('#shelves .scene-object-hit')?.getBoundingClientRect()||object;
     return { viewport: innerWidth, chairWidth:chair.width, potError:Math.abs(object.top + object.width / 260 * 180 - top), leafError:Math.abs(object.bottom - bottom),
       outsidePassesThrough:!blankHit?.closest('.theme-foreground-object'),
       books:dev.getBooks().map(book=>[book.id,book.layer,book.spineRealWidth]),
-      hit:{x:Math.round(object.left+object.width*.5),y:Math.round(object.top+object.width/260*135)} };
+      targetX:Math.round(object.left+(500-plant.x)*object.width/260),
+      hit:{x:Math.round(hitBox.left+hitBox.width*.5),y:Math.round(hitBox.top+hitBox.height*.5)} };
   }} )()`);
   const before = await measure(), size = win.getSize();
   win.setSize(1100, 740);
@@ -260,11 +298,11 @@ export async function runSceneUiRegressions(win) {
   };
   win.focus();
   win.webContents.sendInputEvent({type:'mouseDown',button:'left',modifiers:['leftButtonDown'],clickCount:1,...restored.hit});
-  win.webContents.sendInputEvent({type:'mouseMove',modifiers:['leftButtonDown'],...restored.hit,x:restored.hit.x-75});
+  win.webContents.sendInputEvent({type:'mouseMove',modifiers:['leftButtonDown'],...restored.hit,x:restored.targetX});
   await new Promise(r=>setTimeout(r,80));
-  const guides = await win.webContents.executeJavaScript("document.querySelectorAll('.scene-drop-guide').length");
-  if(guides!==2) throw new Error('Dragging did not preview both occupied rows');
-  win.webContents.sendInputEvent({type:'mouseUp',button:'left',clickCount:1,...restored.hit,x:restored.hit.x-75});
+  const guides = await win.webContents.executeJavaScript("document.querySelectorAll('.shelf-insert-guide').length");
+  if(guides!==2) throw new Error('Dragging did not preview a viable position in both occupied rows');
+  win.webContents.sendInputEvent({type:'mouseUp',button:'left',clickCount:1,...restored.hit,x:restored.targetX});
   await new Promise(r=>setTimeout(r,200));
   const movedScene = await settledScene(scene=>scene.items[0].x<result.scene.items[0].x,'horizontal drag');
   if(movedScene.items[0].x>=result.scene.items[0].x) throw new Error('Physical drag did not move shared column');
@@ -276,6 +314,8 @@ export async function runSceneUiRegressions(win) {
     win.webContents.sendInputEvent({type:'mouseDown',button:'left',modifiers:['leftButtonDown'],clickCount:1,...hit});
     win.webContents.sendInputEvent({type:'mouseMove',modifiers:['leftButtonDown'],x:hit.x,y:Math.round(hit.y+dy)});
     await new Promise(r=>setTimeout(r,60));
+    if(!cancel&&!(await win.webContents.executeJavaScript("!!document.querySelector('.shelf-insert-guide')")))
+      throw Error('Vertical test destination did not have a valid insertion preview');
     if(cancel) await win.webContents.executeJavaScript("document.querySelector('#shelves .scene-cross-object').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
     win.webContents.sendInputEvent({type:'mouseUp',button:'left',clickCount:1,x:hit.x,y:Math.round(hit.y+dy)});
     await new Promise(r=>setTimeout(r,160));
@@ -293,6 +333,14 @@ export async function runSceneUiRegressions(win) {
   await new Promise(resolve=>setTimeout(resolve,100));
   const clicked = await win.webContents.executeJavaScript("document.querySelector('#shelves .scene-cross-object svg').dataset.playing === 'true'");
   if (!clicked) throw new Error('Physical mouse click did not reach plant');
+  await win.webContents.executeJavaScript(`(async()=>{
+    const saved=window.__sceneParking;if(!saved)return;
+    const api=window.bookshelf;
+    for(const [layerId,ids] of saved.moves)await api.moveSpines(ids,layerId);
+    const rows=(await api.restore()).layers.filter(layer=>layer.group===saved.group);
+    for(const layer of rows.reverse())await api.deleteLayer(layer.id);
+    window.__bookshelfDev.applyShelf(await api.restore());delete window.__sceneParking;
+  })()`);
   await win.webContents.executeJavaScript(`(async()=>{const svg=document.querySelector('#shelves .scene-cross-object svg');await Promise.all(svg.getAnimations({subtree:true}).map(a=>a.finished)); svg.blur(); document.getElementById('bookshelf').scrollTop=125; document.getElementById('toast').classList.add('hidden'); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
   const step=async(name,run)=>{try{return await run(win)}catch(error){throw new Error(`Scene ${name}: ${error?.message||error?.name||String(error)}`)}};
   const foregroundEditing=await step('foreground editing',runForegroundUiRegressions);

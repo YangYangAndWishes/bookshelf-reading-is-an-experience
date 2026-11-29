@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createReaderData } from './reader-data.mjs';
 
-export async function createReader({root,dataDirectory,parent,getBook,writeAtomic,onLeave,parseText,onParseFailure,backgroundThrottling=true,timeoutMs,withProcessDeadline,terminateRenderer}) {
+export async function createReader({root,dataDirectory,parent,getBook,writeAtomic,parseText,onParseFailure,backgroundThrottling=true,timeoutMs,withProcessDeadline,terminateRenderer,capturePresentedFrame}) {
   if(typeof withProcessDeadline!=='function'||typeof terminateRenderer!=='function')throw Error('阅读器缺少进程监督接口');
   const data=createReaderData(dataDirectory,writeAtomic);
   let session,opening=false;
@@ -14,7 +14,10 @@ export async function createReader({root,dataDirectory,parent,getBook,writeAtomi
   };
   const measure=()=>{
     const owner=parent();if(!session||!owner||owner.isDestroyed())return;
-    const [width,height]=owner.getContentSize();session.view.setBounds({x:0,y:0,width,height});
+    const [width,height]=owner.getContentSize();
+    // Keep a live compositor surface at its final size, clipped by the owner until ready.
+    session.sizeKey=width+"x"+height;
+    session.view.setBounds({x:session.initializing?width:0,y:0,width,height});
   };
   async function snapshot() {
     if(!session)return {folders:[],layers:[],books:[]};
@@ -22,8 +25,9 @@ export async function createReader({root,dataDirectory,parent,getBook,writeAtomi
     const layer={id:raw.layer||'reader-layer',name:'书架',group:raw.group||'reader-group',style:{}};
     return {folders:[],layers:[layer],books:[{...raw,...annotation,layer:layer.id,spineDataUrl:book.spineDataUrl||null,volumeDataUrls:book.volumeDataUrls||null}]};
   }
-  async function unmount(kind) {
-    const previous=session;if(!previous)return;
+  async function unmount() {
+    const previous=session;if(!previous)return data.flush();
+    previous.signal?.removeEventListener('abort',previous.cancel);
     previous.parsing.abort();
     session=null;
     const owner=previous.owner;owner.removeListener('resize',measure);
@@ -31,14 +35,16 @@ export async function createReader({root,dataDirectory,parent,getBook,writeAtomi
     if(!owner.isDestroyed())owner.contentView.removeChildView(previous.view);
     if(!previous.view.webContents.isDestroyed())previous.view.webContents.close();
     await data.flush();
-    if(!owner.isDestroyed()){owner.webContents.focus();if(kind)onLeave(kind);}
+    if(!session&&!owner.isDestroyed()&&!previous.initializing)owner.webContents.focus();
   }
   async function command(event,name,args=[]) {
     if(!session || event.sender!==session.view.webContents || !event.senderFrame || event.senderFrame!==event.sender.mainFrame)throw new Error('无效的阅读器会话');
     const pageURL=new URL(event.senderFrame.url);pageURL.hash='';
     if(pageURL.href!==pathToFileURL(join(root,'renderer','index.html')).href)throw new Error('无效的阅读器页面');
     const [first,second]=args;
-    if(name==='mount')return {book:(await snapshot()).books[0],volumeFraction:session.volumeFraction};
+    if(name==='mount'){
+      const {volumeFraction}=session;return {book:(await snapshot()).books[0],volumeFraction};
+    }
     if(name==='snapshot')return snapshot();
     if(name==='settings')return data.settings();
     if(name==='settings:set')return data.run(async()=>{if(Number.isFinite(first?.epubFontIndex))await data.saveSettings({epubFontIndex:Math.max(0,Math.min(6,Math.round(first.epubFontIndex)))});return true;});
@@ -67,19 +73,22 @@ export async function createReader({root,dataDirectory,parent,getBook,writeAtomi
     if(name==='excerpts:append')return data.run(()=>data.appendExcerpt(String(first||'')));
     if(name==='excerpts:image')return data.run(()=>data.saveExcerptImage(first));
     if(name==='leave') {
-      // Let the original closeBook handler finish its own cleanup first.
-      setImmediate(()=>unmount(first==='shelf'?'shelf':'cover').catch(error=>console.warn('[reader]',error.message)));return true;
+      const current=session;
+      current.leaving=true;
+      setImmediate(()=>{if(session===current)unmount().catch(error=>console.warn('[reader]',error.message));});return true;
     }
     throw new Error('阅读器不支持此操作');
   }
   return {
-    async open(id,volumeFraction) {
+    async open(id,volumeFraction,signal) {
       if(opening)throw new Error('阅读器正在打开书籍，请稍候');
       opening=true;
+      let current;
       try {
         descriptor(id);await unmount();const owner=parent();if(!owner||owner.isDestroyed())throw new Error('书架窗口已关闭');
+        if(signal?.aborted)return false;
         const view=new WebContentsView({webPreferences:{preload:join(root,'integration','preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
-        const current={view,owner,id,parsing:new AbortController(),initializing:true,volumeFraction:Number.isFinite(volumeFraction)?Math.max(0,Math.min(1,volumeFraction)):null};
+        current={view,owner,id,signal,parsing:new AbortController(),initializing:true,volumeFraction:Number.isFinite(volumeFraction)?Math.max(0,Math.min(1,volumeFraction)):null};
         // Chromium can classify an attached, visible WebContentsView as hidden.
         // Throttling that lifecycle also suspends its async reading operations.
         // Use the real owner visibility instead; preserve background pausing
@@ -88,59 +97,76 @@ export async function createReader({root,dataDirectory,parent,getBook,writeAtomi
           if(!owner.isDestroyed()&&!view.webContents.isDestroyed())view.webContents.setBackgroundThrottling(!current.initializing&&backgroundThrottling&&(owner.isMinimized()||!owner.isVisible()));
         };
         session=current;
+        current.cancel=()=>{if(session===current)unmount().catch(error=>console.warn('[reader]',error.message));};
+        signal?.addEventListener('abort',current.cancel,{once:true});
         for(const event of ['show','hide','minimize','restore'])owner.on(event,current.visibility);
-        owner.contentView.addChildView(view);owner.on('resize',measure);
-        measure();
+        measure();owner.contentView.addChildView(view);owner.on('resize',measure);
         view.webContents.on('preload-error',(_event,_path,error)=>console.error('[reader preload]',error));
         view.webContents.on('console-message',(...args)=>{const event=args[0];const level=event?.level??args[1],message=event?.message??args[2];if(level===3||level==='error')console.error('[reader renderer]',message);});
         view.webContents.setWindowOpenHandler(()=>({action:'deny'}));
         view.webContents.on('will-navigate',event=>event.preventDefault());
         view.webContents.on('render-process-gone',(_event,details)=>{
           if(session!==current||current.timedOut)return;
-          unmount('cover').then(()=>{if(details.reason!=='clean-exit')onParseFailure?.('阅读器解析进程异常退出，已返回书架。');}).catch(()=>{});
+          unmount().then(()=>{if(details.reason!=='clean-exit')onParseFailure?.('阅读器解析进程异常退出，请重试。');}).catch(()=>{});
         });
-        await withProcessDeadline(async()=>{
-        await view.webContents.loadFile(join(root,'renderer','index.html'));
-        if(session!==current)throw new Error('阅读器已关闭');
-        const bridge=await readFile(join(root,'integration','bridge.js'),'utf8');
-        if(session!==current)throw new Error('阅读器已关闭');
-        // PDF.js schedules the cover render with requestAnimationFrame. A new
-        // or occluded view can have no frames yet; waiting for that render
-        // before showing/focusing the reader otherwise creates a mount cycle.
-        // Initialization runs unthrottled. Afterwards the owner's real
-        // visibility controls background pausing; the PDF engine/UI stay intact.
-        view.webContents.setBackgroundThrottling(false);
-        let initializing=true,paintTimer;
-        const paint=async()=>{
-          if(!initializing||view.webContents.isDestroyed())return;
-          // A hidden/new view may still lack compositor frames even with
-          // throttling disabled. Drive presentation while the original bridge
-          // waits for PDF.js, without changing PDF quality.
-          try{await view.webContents.capturePage();}catch(error){if(initializing&&!view.webContents.isDestroyed())console.warn('[reader paint]',error.message);}
-          if(initializing)paintTimer=setTimeout(paint,16);
-        };
-        paint();
-        try { await view.webContents.executeJavaScript(bridge); }
-        finally {
-          initializing=false;clearTimeout(paintTimer);
-          current.initializing=false;current.visibility();
+        async function prepare(){
+          const contents=view.webContents;
+          await contents.loadFile(join(root,'renderer','index.html'));
+          const bridge=await readFile(join(root,'integration','bridge.js'),'utf8');
+          if(session!==current)throw new Error('阅读器已关闭');
+          // Reapply after navigation: a newly clipped Chromium surface can otherwise
+          // suspend PDF.js animation frames even with the initial preference disabled.
+          contents.setBackgroundThrottling(false);
+          let paintTimer,preparing=true;
+          const paint=async()=>{
+            if(!preparing||contents.isDestroyed())return;
+            try{await contents.capturePage();}
+            catch(error){if(preparing&&!contents.isDestroyed()&&error.message!=='UnknownVizError')console.warn('[reader paint]',error.message);}
+            if(preparing)paintTimer=setTimeout(paint,16);
+          };
+          paint();
+          try {
+            let layout=current.sizeKey;
+            await contents.executeJavaScript(bridge);
+            while(session===current){
+              if(layout!==current.sizeKey){
+                layout=current.sizeKey;
+                await contents.executeJavaScript('window.__prepareMountedSpread()');
+              }
+              await capturePresentedFrame(contents);
+              if(session!==current)break;
+              measure();
+              if(layout!==current.sizeKey)continue;
+              current.initializing=false;
+              measure();
+              view.setVisible(true);
+              contents.focus();
+              current.visibility();
+              await contents.executeJavaScript("window.__mountedReaderStage='ready';window.__mountedReaderReady=true");
+              return;
+            }
+            throw new Error('阅读器已关闭');
+          }finally{
+            preparing=false;
+            clearTimeout(paintTimer);
+          }
         }
-        },{timeoutMs,label:'阅读器初始化',terminate:error=>{
+        const closed=new Promise((_,reject)=>current.parsing.signal.addEventListener('abort',()=>reject(new Error('阅读器已关闭')),{once:true}));
+        await withProcessDeadline(()=>Promise.race([prepare(),closed]),{timeoutMs,label:'阅读器初始化',terminate:error=>{
           current.timedOut=true;current.parsing.abort();
           terminateRenderer(view.webContents,owner.webContents);
-          onParseFailure?.(error.message+'，已返回书架。');
+          onParseFailure?.(error.message+'，请重试。');
         }});
         if(!session||session.view!==view)throw new Error('阅读器已关闭');
-        measure();view.setVisible(true);view.webContents.focus();
         return true;
-      }catch(error){await unmount();throw error;}
+      }catch(error){if(current&&session===current)await unmount();if(signal?.aborted||current?.leaving)return false;throw error;}
       finally{opening=false;}
     },
     invoke(event,name,args) {
       const task=command(event,name,args);pending.add(task);task.then(()=>pending.delete(task),()=>pending.delete(task));return task;
     },
     notify(text){if(session&&!session.view.webContents.isDestroyed())session.view.webContents.send('ui:toast',text);},
-    focus(){if(session&&!session.view.webContents.isDestroyed())session.view.webContents.focus();},
+    focus(){if(session&&!session.initializing&&!session.view.webContents.isDestroyed())session.view.webContents.focus();},
     async unmount(){session?.parsing.abort();await Promise.allSettled([...pending]);return unmount();},
     dispose(owner){if(!owner||session?.owner===owner)unmount().catch(()=>{});},
   };

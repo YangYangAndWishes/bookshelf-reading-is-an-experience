@@ -1,4 +1,7 @@
 // Development-only integration harness. Excluded from application packages.
+import assert from 'node:assert/strict';
+import {sceneForStorage} from '../renderer/js/scene-model.mjs';
+
 export function createSmokeHarness(env){
 async function runEdgeUiSuite(){
   const edge={hide:env.hideWindowToEdge,reveal:env.revealWindow,cancel:env.cancelEdgeHidden,state:env.edgeState,
@@ -408,29 +411,34 @@ async function runUiSmoke() {
       await new Promise((r) => setTimeout(r, 400));
 
       // --- 问题1：把最后一本书脊拖到另一层 ---
-      await window.bookshelf.createLayer('拖拽目标层', null);
+      const createdDropTarget=await window.bookshelf.createLayer('拖拽目标层', null);
       await dev.refreshShelf();
       await new Promise((r) => setTimeout(r, 400));
       const allSpines = [...document.querySelectorAll('.shelf-books .spine')];
       const lastSpine = allSpines[allSpines.length - 1];
       const dragBook = lastSpine ? dev.getBooks().find((b) => b.id === lastSpine.dataset.spineId) : null;
       const targetShelf = dragBook
-        ? [...document.querySelectorAll('.shelf')].find((el) => el.dataset.layerId !== dragBook.layer)
+        ? [...document.querySelectorAll('#shelves > .shelf')].find(el=>el.dataset.layerId===createdDropTarget.layers.at(-1).id)
         : null;
+      const dropInRow=async(source,row)=>{
+        row.scrollIntoView({block:'center'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const target=row.querySelector('.shelf-books'),box=target.getBoundingClientRect();
+        const dataTransfer=new DataTransfer();
+        const point={bubbles:true,cancelable:true,dataTransfer,clientX:box.left+box.width/2,clientY:box.top+box.height/2};
+        source.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer}));
+        const dragging=document.querySelectorAll('.spine.dragging').length;
+        target.dispatchEvent(new DragEvent('dragover',point));
+        const hints=!!document.querySelector('.shelf-insert-guide')&&!!document.querySelector('.scene-drop-guide:not(.invalid)');
+        target.dispatchEvent(new DragEvent('drop',point));
+        source.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer}));
+        return {dragging,hints};
+      };
       let dropHint = false;
       let dragLayerOk = false;
       let movedLayer = '';
       if (lastSpine && dragBook && targetShelf) {
-        const dt = new DataTransfer();
-        lastSpine.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
-        targetShelf.dispatchEvent(
-          new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }),
-        );
-        dropHint = targetShelf.classList.contains('drop-target');
-        targetShelf.dispatchEvent(
-          new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }),
-        );
-        lastSpine.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+        dropHint=(await dropInRow(lastSpine,targetShelf)).hints;
         await new Promise((r) => setTimeout(r, 800));
         const afterDrag = await window.bookshelf.restore();
         const movedBook = afterDrag.books.find((b) => b.id === dragBook.id) || {};
@@ -613,7 +621,6 @@ async function runUiSmoke() {
       log.push('pickCancel: pickedLeft=' + document.querySelectorAll('.spine.picked').length + ' ok=' + cancelPickOk);
 
       // --- 交互2：框选多根后整组一起拖到另一层 ---
-      const targetShelf2 = [...document.querySelectorAll('.shelf')].find((el) => el !== firstShelf);
       firstShelf.dispatchEvent(new MouseEvent('mousedown', {
         bubbles: true, clientX: bx1, clientY: by1, button: 0,
       }));
@@ -623,18 +630,12 @@ async function runUiSmoke() {
       const groupIds = [...document.querySelectorAll('.spine.picked')].map((el) => el.dataset.spineId);
       let groupDragOk = false;
       let groupMoved = 0;
-      if (groupIds.length >= 2 && targetShelf2) {
+      if (groupIds.length >= 2) {
+        const created=await window.bookshelf.createLayer('多选拖放目标',null);
+        await dev.refreshShelf();
+        const targetShelf2=[...document.querySelectorAll('#shelves > .shelf')].find(el=>el.dataset.layerId===created.layers.at(-1).id);
         const srcEl = [...document.querySelectorAll('.spine')].find((el) => el.dataset.spineId === groupIds[0]);
-        const dtG = new DataTransfer();
-        srcEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dtG }));
-        const draggingCount = document.querySelectorAll('.spine.dragging').length;
-        targetShelf2.querySelector('.shelf-books').dispatchEvent(
-          new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dtG }),
-        );
-        targetShelf2.querySelector('.shelf-books').dispatchEvent(
-          new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dtG }),
-        );
-        srcEl.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dtG }));
+        const moved=await dropInRow(srcEl,targetShelf2);
         await new Promise((r) => setTimeout(r, 800));
         const afterGroup = await window.bookshelf.restore();
         groupMoved = groupIds.filter((id) => {
@@ -642,7 +643,7 @@ async function runUiSmoke() {
           return b && b.layer === targetShelf2.dataset.layerId;
         }).length;
         groupDragOk =
-          draggingCount === groupIds.length &&
+          moved.hints && moved.dragging === groupIds.length &&
           groupMoved === groupIds.length &&
           document.querySelectorAll('.spine.picked').length === 0;
       }
@@ -1116,7 +1117,7 @@ async function runUiSmoke() {
         const order = sameRow && kids.indexOf(makeBtn) === kids.indexOf(uploadBtn) + 1;
         const label = makeBtn ? makeBtn.textContent.trim() : '';
         // 这一行（上传图片 + 制作书脊）只在「使用图片」模式下出现 → 切到图片模式再看可见性
-        const rowHiddenInColorMode = row ? getComputedStyle(row).display === 'none' : false;
+        const rowVisibleInColorMode = row ? getComputedStyle(row).display !== 'none' : false;
         const imgRadio = document.querySelector('input[name="spine-mode"][value="image"]');
         if (imgRadio) {
           imgRadio.checked = true;
@@ -1135,11 +1136,11 @@ async function runUiSmoke() {
         // 按钮的「启动」能力由主进程侧做端到端验证（这里不点，避免测试里真开一个窗口）
         const probe = await window.bookshelf.probeSpineMaker();
         makeSpineOk =
-          sameRow && order && label === '制作书脊' && rowHiddenInColorMode && rowVisible &&
+          sameRow && order && label === '制作书脊' && rowVisibleInColorMode && rowVisible &&
           makeVisible && !!probe && probe.ok === true;
         makeSpineInfo =
           '按钮="' + label + '" 与上传同行=' + sameRow + ' 紧跟上传=' + order +
-          ' 彩色模式隐藏=' + rowHiddenInColorMode + ' 图片模式可见=' + rowVisible + '/' + makeVisible +
+          ' 彩色模式可见=' + rowVisibleInColorMode + ' 图片模式可见=' + rowVisible + '/' + makeVisible +
           ' 生成器就位=' + (probe ? probe.ok : '?') + ' ok=' + makeSpineOk;
         document.getElementById('settings-overlay').classList.add('hidden');
         await new Promise((r) => setTimeout(r, 200));
@@ -1174,7 +1175,7 @@ async function runUiSmoke() {
         }
         const view = document.getElementById('layer-zoom-view');
         const bodyEl = document.getElementById('layer-zoom-body');
-        const row = bodyEl.querySelector('.zoom-shelf');
+        const row = [...bodyEl.querySelectorAll('.zoom-shelf')].find(value=>value.dataset.layerId===shelfEl.dataset.layerId);
         const board = row ? row.querySelector('.shelf-board') : null;
         const rowRect = row ? row.getBoundingClientRect() : null;
         const boardRect = board ? board.getBoundingClientRect() : null;
@@ -1211,10 +1212,7 @@ async function runUiSmoke() {
 
         // 切主界面缩放档（极小 / 特大）→ 放大视图里同一本书的宽度必须一致（"不带缩放档"），
         // 同时确认主界面本身确实受缩放档影响（否则前面的"不变"没有意义）
-        const probeId = (() => {
-          const el = document.querySelector('#layer-zoom-body .zoom-shelf .spine');
-          return el ? el.dataset.spineId : null;
-        })();
+        const probeId = row?.querySelector('.spine')?.dataset.spineId;
         const measureZoomSpine = () => {
           const el = [...document.querySelectorAll('#layer-zoom-body .zoom-shelf .spine')].find(
             (x) => x.dataset.spineId === probeId,
@@ -1283,8 +1281,13 @@ async function runUiSmoke() {
       log.push('layerZoomView: ' + zoomViewInfo);
 
       const frameRatioOk = Math.abs(frameWidth - 1440 * initialScale) < 1;
-      const ok = books.length >= 2 && frameRatioOk && Math.abs(spineHeight - 353*initialScale) < 1 && coverImg && noReadingView && coverInk && bookInfoOk && coverClickOk && genOk && restoreOk && reorderOk && dragOk && emptyTextOk && afterAppend === books.length && fillerCount === 0 && settingsOpen && noTitleInImage && settingsInCover && shelfStyleOpen && shelfStyleGlobal && clearInBookDialog && sliderOk && zoomSliderOk && zoomScaleOk && perBookHeightOk && layerOk && colorOk && dragLayerOk && decoOk && scrollOk && radiusOk && plateOk && addDecoOk && marqueeOk && cancelPickOk && groupDragOk && outsideOk && fileDropOk && openGuardOk && widthOk && visualOk && widthOk2 && groupsOk && volumeOk && makeSpineOk && zoomViewOk;
-      return { ok, log };
+      const checks={booksReady:books.length>=2,frameRatioOk,spineHeightOk:Math.abs(spineHeight-353*initialScale)<1,coverImg,noReadingView,coverInk,bookInfoOk,coverClickOk,genOk,
+        restoreOk,reorderOk,dragOk,emptyTextOk,deduped:afterAppend===books.length,noFillers:fillerCount===0,settingsOpen,noTitleInImage,settingsInCover,shelfStyleOpen,shelfStyleGlobal,
+        clearInBookDialog,sliderOk,zoomSliderOk,zoomScaleOk,perBookHeightOk,layerOk,colorOk,dragLayerOk,decoOk,scrollOk,radiusOk,plateOk,addDecoOk,marqueeOk,cancelPickOk,
+        groupDragOk,outsideOk,fileDropOk,openGuardOk,widthOk,visualOk,widthOk2,groupsOk,volumeOk,makeSpineOk,zoomViewOk};
+      const failed=Object.keys(checks).filter(name=>!checks[name]);
+      if(failed.length)log.push('Failed checks: '+failed.join(', '));
+      return {ok:failed.length===0,log};
       } catch (e) {
         log.push('EXCEPTION: ' + (e && (e.stack || e.message) ? (e.stack || e.message) : String(e)));
         return { ok: false, log };
@@ -1865,16 +1868,16 @@ async function runUiSmoke() {
   const sceneRegression = await runSceneUiRegressions(env.mainWindow);
   console.log('SMOKE scene:', JSON.stringify(sceneRegression));
   const storedScene = JSON.parse(await env.readFile(env.join(env.smokeRoot, '.smoke-store', 'bookshelf-shelf.json'), 'utf8')).scene;
-  if (JSON.stringify(storedScene) !== JSON.stringify(sceneRegression.scene)) throw new Error('Scene was not saved to disk');
+  assert.deepEqual(storedScene,sceneForStorage(sceneRegression.scene));
   await env.writeFile(env.join(env.__dirname, '..', '.smoke-artifacts', 'interactive-shelf.png'), (await env.mainWindow.webContents.capturePage()).toPNG());
   const {runVolumePagesUiRegressions}=await import('../scripts/volume-pages-ui-regressions.mjs');
   console.log('SMOKE volume pages:',JSON.stringify(await runVolumePagesUiRegressions(env.mainWindow)));
-  const allOk =
-    regressions.style && regressions.image && regressions.zoom &&
-    flow.ok && navGuardOk && resizeOk && makerOk && openExtOk && edgeOk &&
-    folderGroups.ok &&
-    newFilesPick.ok && newFilesCancel.ok && newFilesAdd.ok &&
-    takeOffBlacklist.ok;
+  const checks={regressionStyle:regressions.style,regressionImage:regressions.image,regressionZoom:regressions.zoom,
+    flow:flow.ok,navGuardOk,resizeOk,makerOk,openExtOk,edgeOk,folderGroups:folderGroups.ok,
+    newFilesPick:newFilesPick.ok,newFilesCancel:newFilesCancel.ok,newFilesAdd:newFilesAdd.ok,takeOffBlacklist:takeOffBlacklist.ok};
+  const failed=Object.keys(checks).filter(name=>!checks[name]);
+  if(failed.length)console.log('SMOKE_UI failed checks:',failed.join(', '));
+  const allOk=failed.length===0;
   console.log(allOk ? 'SMOKE_UI_OK' : 'SMOKE_UI_FAIL');
   env.app.exit(allOk ? 0 : 1);
 }
@@ -1960,7 +1963,7 @@ function start(smokeUi){if(smokeUi){
         const {runPlaceholderUiRegressions}=await import('./placeholder-ui-regressions.mjs');
         const result=await runPlaceholderUiRegressions(env.mainWindow);
         const persisted=JSON.parse(await env.readFile(env.join(env.smokeRoot,'.smoke-store','bookshelf-shelf.json'),'utf8'));
-        if(JSON.stringify(persisted.scene)!==result.scene)throw new Error('Placeholder scene not persisted');
+        if(JSON.stringify(persisted.scene)!==JSON.stringify(sceneForStorage(JSON.parse(result.scene))))throw new Error('Placeholder scene not persisted');
         await env.restoreShelf();
         if(JSON.stringify(env.shelfScene)!==result.scene)throw new Error('Placeholder scene changed on restore');
         await env.mainWindow.webContents.executeJavaScript('window.__bookshelfDev.refreshShelf()');
@@ -1976,9 +1979,9 @@ function start(smokeUi){if(smokeUi){
         const { runSceneUiRegressions } = await import('../scripts/scene-ui-regressions.mjs');
         const result = await runSceneUiRegressions(env.mainWindow);
         const persisted = JSON.parse(await env.readFile(env.join(env.smokeRoot, '.smoke-store', 'bookshelf-shelf.json'), 'utf8')).scene;
-        if (JSON.stringify(persisted) !== JSON.stringify(result.scene)) throw new Error('Scene was not saved to disk');
+        assert.deepEqual(persisted,sceneForStorage(result.scene));
         await env.restoreShelf();
-        if (JSON.stringify(env.shelfScene) !== JSON.stringify(persisted)) throw new Error('Restoring shelf changed decoration placement');
+        assert.deepEqual(env.shelfScene,result.scene);
         await env.mkdir(env.join(env.__dirname, '..', '.smoke-artifacts'), { recursive: true });
         await env.writeFile(env.join(env.__dirname, '..', '.smoke-artifacts', 'interactive-shelf.png'), (await env.mainWindow.webContents.capturePage()).toPNG());
         console.log('SMOKE_SCENE_OK', JSON.stringify(result));

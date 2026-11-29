@@ -14,6 +14,7 @@ interface Props {
   job: RectifyJob | null
   onSendToCompose: (seed: ComposeSeed) => void
   onGoLibrary: () => void
+  onImportFiles: () => void
   registerActions: RegisterActions
 }
 
@@ -409,11 +410,11 @@ export default function RectifyModule(props: Props): JSX.Element {
         <Empty
           icon="⬚"
           title="还没有载入图片"
-          desc="模块二用来把倒扣拍摄的书籍照片还原成规整的书脊。请先到「图库」导入图片，然后双击一张图片进入这里。"
         >
-          <button className="btn primary" onClick={props.onGoLibrary}>
-            ▤ 去图库选择图片
+          <button className="btn primary" onClick={props.onImportFiles}>
+            导入图片
           </button>
+          <button className="btn" onClick={props.onGoLibrary}>图库</button>
         </Empty>
       </div>
     )
@@ -422,6 +423,8 @@ export default function RectifyModule(props: Props): JSX.Element {
   return (
     <div className="module-pane" hidden={!active}>
       <div className="toolbar">
+        <button className="btn" onClick={props.onImportFiles}>导入图片</button>
+        <button className="btn" onClick={props.onGoLibrary}>图库</button>
         <span className="badge accent" title={srcPath ?? ''}>
           {srcName || '未命名'}
         </span>
@@ -434,7 +437,7 @@ export default function RectifyModule(props: Props): JSX.Element {
           className="btn sm"
           onClick={() => setFitToken((t) => t + 1)}
           disabled={!img}
-          title="让图片适应窗口"
+          title="适应窗口"
         >
           ⤢ 适应窗口
         </button>
@@ -517,7 +520,7 @@ export default function RectifyModule(props: Props): JSX.Element {
             <div className="rectify-preview">
               <canvas ref={previewCanvasRef} />
               {!previewRaw && !busy && (
-                <div className="preview-placeholder">拖动四个角点后自动生成</div>
+                <div className="preview-placeholder">暂无结果</div>
               )}
             </div>
             <div className="kv">
@@ -547,6 +550,12 @@ export default function RectifyModule(props: Props): JSX.Element {
             )}
           </div>
 
+          <div className="side-section rectify-actions">
+            <button className="btn" onClick={() => void saveImage()} disabled={!warped || !!busy}>另存为</button>
+            <button className="btn" onClick={() => void sendToCompose()} disabled={!warped || !!busy}>绘制</button>
+            <button className="btn" onClick={() => void uploadToShelf()} disabled={!warped || !!busy}>导入书架</button>
+          </div>
+
           <div className="side-section">
             <div className="section-title">角点坐标</div>
             <div className="corner-grid">
@@ -554,7 +563,7 @@ export default function RectifyModule(props: Props): JSX.Element {
                 <div className="corner-row" key={i}>
                   <span className={`corner-tag ${activeCorner === i ? 'active' : ''}`}
                     onClick={() => setActiveCorner(i)}
-                    title={`选中角点 ${i + 1}`}
+                    title={`角点 ${i + 1}`}
                   >
                     {i + 1}
                   </span>
@@ -575,9 +584,6 @@ export default function RectifyModule(props: Props): JSX.Element {
                   <span className="corner-order">{CORNER_LABELS[i]}</span>
                 </div>
               ))}
-            </div>
-            <div className="adjust-hint">
-              角点按 左上 → 右上 → 右下 → 左下 的顺序首尾相接围成书脊区域，这个顺序决定了还原后书脊的朝向。
             </div>
           </div>
 
@@ -624,9 +630,6 @@ export default function RectifyModule(props: Props): JSX.Element {
                 ⟲ 复原调整
               </button>
             </div>
-            <div className="adjust-hint">
-              调整实时作用于还原后的图像；降噪使用保边平滑，抹平噪点的同时保留文字边缘。
-            </div>
           </div>
 
           <div className="side-section">
@@ -651,27 +654,7 @@ export default function RectifyModule(props: Props): JSX.Element {
                 />
               )}
             </div>
-            <div style={{ height: 8 }} />
-            <button
-              className="btn primary block"
-              onClick={() => void sendToCompose()}
-              disabled={!warped || !!busy}
-            >
-              ✎ 送入书脊绘制
-            </button>
-            <div style={{ height: 6 }} />
-            <button className="btn block" onClick={() => void saveImage()} disabled={!warped || !!busy}>
-              ⤒ 保存为图片
-            </button>
-            <div style={{ height: 6 }} />
-            <button
-              className="btn block"
-              onClick={() => void uploadToShelf()}
-              disabled={!warped || !!busy}
-              title="把这个结果直接上传给「书架」app，作为当前那本书的书脊"
-            >
-              📚 上传到书架
-            </button>
+
           </div>
         </aside>
       </div>
@@ -683,14 +666,13 @@ export default function RectifyModule(props: Props): JSX.Element {
             key={i}
             className={`item corner-chip ${activeCorner === i ? 'active' : ''}`}
             onClick={() => setActiveCorner(i)}
-            title={`角点 ${i + 1}，点击后可方向键微调`}
+            title={`角点 ${i + 1}`}
           >
             {i + 1}: {Math.round(p.x)},{Math.round(p.y)}
           </span>
         ))}
         <span className="spacer" />
         <span className="item">{quadStats.usable ? '选区有效' : '选区退化'}</span>
-        {activeCorner !== null && <span className="item">方向键微调（Shift 加速）</span>}
       </div>
     </div>
   )

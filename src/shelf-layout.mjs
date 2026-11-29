@@ -13,55 +13,16 @@
 //   与当前窗口大小、当前缩放档无关（窗口变化时书架与书脊同比缩放，视觉上仍是一体的）。
 // ---------------------------------------------------------------------------
 
-// 一层书架在 1080p 全屏时的可用真实宽度（= 渲染层 layoutScale 的基准）
-export const REAL_SHELF_WIDTH = 1408;
+import { shelfSpineWidth, SPINE_METRICS } from '../renderer/js/spine-metrics.mjs';
 
-// 书脊真实宽度 = clamp(30 + 0.21 × 页数, 30, 上限/0.6) × 0.6
-export const SPINE_METRICS = {
-  shelfWidth: REAL_SHELF_WIDTH, // 一层书架的可用真实宽度
-  minBase: 30, // 真实宽度下限（换算前）
-  perPage: 0.21, // 每页增加的宽度（换算前）
-  scale: 0.6, // 宽度 = 换算值的 60%
-  maxWidth: 1000, // 真实宽度上限（书脊宽度上限；一层书架真实宽度是 1408）
-  gap: 3, // 书脊之间的间距（真实宽度单位）
-};
-
-// 取一本书脊/装饰物的页数（用户设定优先，其次文件页数）
-export function spinePagesOf(spine) {
-  const set = Number(spine && spine.spinePages) > 0 ? Number(spine.spinePages) : 0;
-  if (set) return set;
-  return Number(spine && spine.pageCount) || 0;
-}
-
-// 书脊的「真实宽度」：按页数换算、受上限（1000）约束；
-// 唯一允许的压缩是「一根比整层还宽」时压到整层宽度（1000 < 1408，实际上不会触发）。
-export function realSpineWidth(spine, metrics = SPINE_METRICS) {
-  const pages = spinePagesOf(spine);
-  const capBase = metrics.maxWidth / metrics.scale;
-  const base = Math.max(
-    metrics.minBase,
-    Math.min(capBase, metrics.minBase + pages * metrics.perPage),
-  );
-  const w = Math.round(base * metrics.scale);
-  return Math.min(Math.max(w, 1), metrics.shelfWidth);
-}
-
-// 由页数反推真实宽度（样式窗的滑块 ←→ 页数换算用）
-export function widthFromPages(pages, metrics = SPINE_METRICS) {
-  return realSpineWidth({ spinePages: pages }, metrics);
-}
-
-// 由真实宽度反推页数
-export function pagesFromWidth(width, metrics = SPINE_METRICS) {
-  const raw = (Number(width) / metrics.scale - metrics.minBase) / metrics.perPage;
-  return Math.max(0, Math.min(99999, Math.round(raw)));
-}
+export { REAL_SHELF_WIDTH, SPINE_METRICS, spinePagesOf, realSpineWidth, widthFromPages, pagesFromWidth }
+  from '../renderer/js/spine-metrics.mjs';
 
 // 一层书架放了这些书脊占多少真实宽度
 export function usedWidth(list, metrics = SPINE_METRICS) {
   let used = 0;
-  for (const s of list) {
-    used += realSpineWidth(s, metrics) + (used > 0 ? metrics.gap : 0);
+  for (const [index,s] of list.entries()) {
+    used += shelfSpineWidth(s, metrics) + (index ? metrics.gap : 0);
   }
   return used;
 }
@@ -69,6 +30,24 @@ export function usedWidth(list, metrics = SPINE_METRICS) {
 // 架组归属：层上显式存的 group；没有则退化为「自己就是一组」
 export function groupKeyOf(layer) {
   return (layer && layer.group) || (layer && layer.id) || null;
+}
+
+// Untagged intervals from layout callers are physical obstacles for every group.
+export function decorationReservationsOverlap(a,b,gap=SPINE_METRICS.gap) {
+  if(a.group!==undefined&&b.group!==undefined&&a.group!==b.group)return false;
+  return a.start < b.end+gap-1e-7 && b.start < a.end+gap-1e-7;
+}
+
+export function freeShelfIntervals(regions = [], width = SPINE_METRICS.shelfWidth, gap = SPINE_METRICS.gap) {
+  let start = 0;
+  const result = [];
+  for (const region of regions) {
+    const end = Math.max(0, region.start - gap);
+    if (end > start) result.push({ start, end });
+    start = Math.max(start, Math.min(width, region.end + gap));
+  }
+  if (start < width) result.push({ start, end: width });
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -102,52 +81,49 @@ export function migrateGroups(layers, spines) {
 //   layerUse    = 每层用掉的真实宽度（便于自检与展示）
 // ---------------------------------------------------------------------------
 export function planGroupFlow(layers, spines, metrics = SPINE_METRICS, reservations = new Map()) {
-  if (reservations.size) return planReservedFlow(layers, spines, metrics, reservations);
-  const layerIndex = new Map();
-  const layerUse = [];
-  if (!layers.length) {
-    spines.forEach((s) => layerIndex.set(s.path || s.id, 0));
-    return { layerIndex, extraLayers: spines.length ? 1 : 0, layerUse };
+  const layerIndex=new Map(), positions=new Map(), regions=new Map(), layerUse=[];
+  const indices=new Map(layers.map((layer,index)=>[layer.id,index]));
+  const occupied=new Map(reservations);
+  const anchored=new Set();
+  for(const book of spines) {
+    const place=book.placement, index=indices.get(place?.layerId);
+    if(!book.decoration||index===undefined||!Number.isFinite(place.x))continue;
+    const width=shelfSpineWidth(book,metrics), id=book.path||book.id;
+    const start=Math.max(0,Math.min(metrics.shelfWidth-width,place.x));
+    const obstacles=occupied.get(place.layerId)||[];
+    const anchor={id,start,end:start+width,group:groupKeyOf(layers[index])};
+    if(obstacles.some(other=>decorationReservationsOverlap(anchor,other,metrics.gap)))continue;
+    occupied.set(place.layerId,[...obstacles,anchor].sort((a,b)=>a.start-b.start));
+    positions.set(id,start);layerIndex.set(id,index);anchored.add(id);
+    layerUse[index]=(layerUse[index]||0)+width;
   }
-  let index = 0;
-  let used = 0;
-  let extraLayers = 0;
-  for (const s of spines) {
-    const w = realSpineWidth(s, metrics);
-    const add = used > 0 ? metrics.gap + w : w;
-    if (used > 0 && used + add > metrics.shelfWidth) {
-      index += 1;
-      used = 0;
-      if (index >= layers.length + extraLayers) extraLayers += 1;
+  let row=0,lane=0,cursor=0;
+  const intervals=index=>freeShelfIntervals(occupied.get(layers[index]?.id),metrics.shelfWidth,metrics.gap);
+  let available=intervals(0);
+  for(const book of spines) {
+    const id=book.path||book.id;
+    if(anchored.has(id))continue;
+    const width=shelfSpineWidth(book,metrics),place=book.placement;
+    if(width>metrics.shelfWidth+1e-7)throw Error('书脊超过书层净宽');
+    if(place?.kind==='slot'&&indices.has(place.layerId)) {
+      const target=indices.get(place.layerId);
+      if(target>row){row=target;available=intervals(row);lane=0;cursor=0;}
+      if(target===row){
+        const next=available.findIndex(slot=>slot.end>=place.x-1e-7);
+        if(next>lane){lane=next;cursor=0;}
+      }
+      anchored.add(id);
     }
-    layerIndex.set(s.path || s.id, index);
-    layerUse[index] = (layerUse[index] || 0) + (used > 0 ? metrics.gap + w : w);
-    used = layerUse[index];
-  }
-  return { layerIndex, extraLayers, layerUse };
-}
-
-import { freeShelfIntervals } from '../renderer/js/scene-model.mjs';
-
-function planReservedFlow(layers, spines, metrics, reservations) {
-  const layerIndex = new Map(), regions = new Map(), layerUse = [];
-  let index = 0, lane = 0, used = 0;
-  const intervals = () => freeShelfIntervals(reservations.get(layers[index]?.id), metrics.shelfWidth, metrics.gap);
-  let available = intervals();
-  for (const spine of spines) {
-    const width = realSpineWidth(spine, metrics);
-    while (!available[lane] || used + (used ? metrics.gap : 0) + width > available[lane].end - available[lane].start) {
-      lane++; used = 0;
-      if (lane >= available.length) { index++; lane = 0; available = intervals(); }
+    while(!available[lane]||Math.max(cursor,available[lane].start)+width>available[lane].end+1e-7){
+      lane++;cursor=0;
+      if(lane>=available.length){row++;lane=0;available=intervals(row);}
     }
-    const key = spine.path || spine.id;
-    layerIndex.set(key, index);
-    regions.set(key, available[lane]);
-    const added = (used ? metrics.gap : 0) + width;
-    used += added;
-    layerUse[index] = (layerUse[index] || 0) + added;
+    const start=Math.max(cursor,available[lane].start);
+    layerUse[row]=(layerUse[row]||0)+width+(cursor?metrics.gap:0);
+    cursor=start+width+metrics.gap;
+    positions.set(id,start);layerIndex.set(id,row);regions.set(id,available[lane]);
   }
-  return { layerIndex, regions, layerUse, extraLayers: spines.length ? Math.max(0, index + 1 - layers.length) : 0 };
+  return {layerIndex,positions,regions,anchored,layerUse,extraLayers:Math.max(0,layerUse.length-layers.length)};
 }
 
 // Insert at the requested row, not at the end of the entire shelf group.

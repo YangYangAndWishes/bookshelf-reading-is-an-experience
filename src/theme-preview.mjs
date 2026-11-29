@@ -4,7 +4,7 @@ import { previewShelf } from './preview-layout.mjs';
 import {holdWindowForStartup,capturePresentedFrame} from './window-startup.mjs';
 import {isWindowFrame} from './ipc-permissions.mjs';
 
-export function registerThemePreview({parent,snapshot,settings,preferences}) {
+export function registerThemePreview({parent,snapshot,settings,preferences,measureScene,measureSpineDecorations}) {
   const previews=new Map();
   const pageURL = new URL('../renderer/index.html', import.meta.url).href;
   const stateFor=event=>{
@@ -26,7 +26,10 @@ export function registerThemePreview({parent,snapshot,settings,preferences}) {
     const existing=[...previews.values()][0];
     if(existing){existing.window.focus();return true;}
     if(!theme || typeof theme.name!=='string')throw new Error('主题无效');
-    const shelf=previewShelf(snapshot(),layout);
+    const current=snapshot();
+    const scene=await measureScene(layout||current.scene,current.layers,theme);
+    await measureSpineDecorations(current.books,theme);
+    const shelf=previewShelf(current,scene,{measured:true});
     const prefs={...await preferences(),activeId:theme.id};
     const savedSettings=await settings();
     savedSettings.scaleUnified=true;
