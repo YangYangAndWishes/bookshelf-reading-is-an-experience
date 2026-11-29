@@ -42,6 +42,21 @@ try {
   assert.deepEqual(result.packageHelp,{visible:true,sharedLimits:true,slotReuse:true});
   await actor.call('capture',{width:1280,file:join(evidence,'pm1118-theme-package-help.png')});
   await click('theme-package-help-close');
+  await js("window.__bookshelfDev.themeEditor.open('background')");
+  const hd = await js("Array.from(document.getElementById('theme-list').options).find(option => option.text === '简洁HD')?.value");
+  assert.ok(hd, 'the preinstalled HD theme must be selectable without importing a ZIP');
+  await select(hd);
+  await click('theme-use');
+  result.bundledTheme = await js(`(async () => {
+    const {theme} = await window.bookshelf.themeState('shelf');
+    const image = new Image();
+    image.src = theme.crossLayer.X03.image;
+    await image.decode();
+    return {name: theme.name, imageWidth: image.naturalWidth};
+  })()`);
+  assert.equal(result.bundledTheme.name, '简洁HD');
+  assert.ok(result.bundledTheme.imageWidth > 0);
+  await click('theme-close');
   const theme=await js(`(async()=>{
     const api=window.bookshelf,dev=window.__bookshelfDev;
     let shelf=await api.restore();while(shelf.layers.length<4)shelf=await api.createLayer('测试层');

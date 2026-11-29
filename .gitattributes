@@ -68,6 +68,7 @@ renderer/pdf/pdf-lib.js -text
 third_party/pdfjs-dist/*.tgz binary
 scripts/fixtures/pdf-codecs/*.jp2 binary
 *.tar.xz binary
+src/assets/simple-hd/** -text
 
 renderer/js/placeholder-spines.mjs -text
 

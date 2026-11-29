@@ -22,6 +22,7 @@ import {createShelfPublisher} from './shelf-publisher.mjs';
 import { saveBookImage, validateBookImage, spineImageStem, migrateSpineImages } from './spine-images.mjs';
 import { flushFileWrites, writeAtomic } from './atomic-file.mjs';
 import { ThemeStore } from './themes.mjs';
+import {installBundledTheme} from './bundled-theme.mjs';
 import {libraryLists,listChanges} from './library-lists.mjs';
 import {createOrganizerStore,isOrganizing,UNFINISHED_SHELF_NAME} from './organizer-state.mjs';
 import { registerThemePreview } from './theme-preview.mjs';
@@ -1245,7 +1246,9 @@ async function restoreShelf() {
   // Retire bundled examples and their occupied shelf space in this same startup
   // transaction. Personal images and ordinary books keep their original data.
   const retired=await themeStore.run(()=>themeStore.removeExampleResources());
-  const active=(await themeStore.preferences()).activeId;
+  const themePreferences=await themeStore.preferences();
+  await installBundledTheme(themeStore,themePreferences);
+  const active=themePreferences.activeId;
   // Slot IDs alone cannot identify retired art: a placement may belong to a
   // user image theme that is temporarily inactive while simple is selected.
   const removed=new Set(retired[active]||[]);
