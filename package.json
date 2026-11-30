@@ -4,7 +4,7 @@
   "description": "Desktop bookshelf app with themes and an optional original Bookshelf reader, disabled by default.",
   "type": "module",
   "main": "src/main.mjs",
-  "author": "Bookshelf",
+  "author": "YangYangAndWishes",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"

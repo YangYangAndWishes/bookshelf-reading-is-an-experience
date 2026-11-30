@@ -1,4 +1,13 @@
 ; electron-builder automatically includes build/installer.nsh.
+!ifndef BUILD_UNINSTALLER
+!macro customHeader
+  LangString bookshelfPublisher 1033 "Publisher: ${COMPANY_NAME}"
+  LangString bookshelfPublisher 2052 "发布者：${COMPANY_NAME}"
+  LangString bookshelfPublisher 1028 "發行者：${COMPANY_NAME}"
+  BrandingText "$(bookshelfPublisher)"
+!macroend
+!endif
+
 !ifdef BUILD_UNINSTALLER
 !include nsDialogs.nsh
 Var bookshelfCleanupControl
