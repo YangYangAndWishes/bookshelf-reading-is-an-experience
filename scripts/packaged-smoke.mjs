@@ -2,7 +2,7 @@ import {pdfWithJpx} from './fixtures/pdf-codecs/fixture.mjs';
 // External CDP driver for the real packaged executable. No test code/bridge is
 // added to the product; the normal public UI API runs against a fresh profile.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 import {mkdir,mkdtemp,writeFile,readFile,copyFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -150,7 +150,15 @@ export async function runPackagedSmoke(executable){
     const editorShot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(work,'editor.png'),Buffer.from(editorShot.data,'base64'));
     await js('window.close();true').catch(()=>{});socket.close();socket=mainSocket;
     assert.equal(await js('document.title'),'书架','Closing the editor must preserve the host');
-    await js('window.close();true').catch(()=>{});
+    if(process.platform==='darwin'){
+      // Closing the last window leaves a Mac app running. Request a normal Quit
+      // from this test process only, so its pending library writes can finish.
+      execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',
+        `ObjC.import('AppKit'); if (!$.NSRunningApplication.runningApplicationWithProcessIdentifier(${child.pid}).terminate) throw Error('Quit request refused')`
+      ],{timeout:10000});
+    }else{
+      await js('window.close();true').catch(()=>{});
+    }
     for(let i=0;i<100&&!ended;i++)await pause(100);
     if(!ended){await send('Browser.close').catch(()=>{});for(let i=0;i<30&&!ended;i++)await pause(100);}
     assert.ok(ended,'Packaged application did not exit cleanly');assert.equal(await exited,0);

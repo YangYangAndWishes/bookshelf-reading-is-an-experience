@@ -1,0 +1,50 @@
+name: Experimental Mac self-build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check native runner
+        run: node -e "require('node:assert/strict').equal(process.arch, '${{ matrix.arch }}')"
+      - run: npm ci
+      - run: npm ci --prefix modules/bookspine-maker
+      - run: npm run install:runtime
+      - run: python3 scripts/check-mac-source.py
+      - run: npm run check:editor-source -- --rebuild
+      - run: npm run dist:mac -- --${{ matrix.arch }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - run: npm run make-samples
+      - name: Verify licenses, DMG, ZIP and packaged application
+        run: node scripts/audit-release-mac.mjs release --arch ${{ matrix.arch }}
+      - name: Save verified disk image and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookshelf-experimental-${{ matrix.arch }}
+          path: |
+            release/*.dmg
+            release/SHA256SUMS-dmg.txt
+            release/packaging-audit.json
+          if-no-files-found: error
+          retention-days: 7

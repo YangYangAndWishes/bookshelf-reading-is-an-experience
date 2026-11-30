@@ -1,0 +1,23 @@
+{
+  "electronVersion": "45.3.1",
+  "ffmpegSourceSHA256": "1c16a00a12e33b5707c57287450e02fef090557ab345a34f3e8b25261d61b756",
+  "ffmpegRevision": "9db86ce5b5b454dfc96c435f9f0723012980c37f",
+  "libraryPath": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+  "architectures": {
+    "arm64": {
+      "archive": "electron-v45.3.1-darwin-arm64.zip",
+      "archiveSHA256": "ed40f8473a3c62a7c0463bd42f6724ccb8d5919cfdc64e0d9f65f61bdb3fe4d2",
+      "ffmpegSHA256": "c899943f96782a5a5791e40b3ca39819f8bf8ae2565bdeb370dffc84f19e51a8",
+      "configPath": "ffmpeg/chromium/config/Chrome/mac/arm64/config.h",
+      "configSHA256": "0478bc9f5957a50b4d179da4b6c1172fbf9b01da63e2059f3888f0bad53f2c08"
+    },
+    "x64": {
+      "archive": "electron-v45.3.1-darwin-x64.zip",
+      "archiveSHA256": "68f7ff8aa374630f27403ce792d1956ae401690a95beff655a4e399ccc5d859b",
+      "ffmpegSHA256": "4bd96e2d16bb6db26f55d0c72397e1a2629fdc2a9e85c7d7e83ebe132b8ee8de",
+      "configPath": "ffmpeg/chromium/config/Chrome/mac/x64/config.h",
+      "configSHA256": "e966de1770988aa68327b11b42225a1afd885336a67ca988f1a54ecbf0ee0185"
+    }
+  },
+  "chromiumNoticesSHA256": "214152f78cc0b611f63ff8faefcc6670c4605ffbff05f092bb671e6df80ce741"
+}

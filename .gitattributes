@@ -58,6 +58,7 @@ theme_maker/tools/runtime/src/themes.mjs -text
 LICENSE -text
 THIRD_PARTY_NOTICES.md -text
 legal/** -text
+build/mac-legal/** -text
 scripts/license-inputs/** -text
 modules/bookspine-maker/out/renderer/assets/index-CGKiILBP.js -text
 # Reader source fingerprints and generated PDF bundles are byte-specific.

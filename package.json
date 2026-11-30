@@ -147,6 +147,13 @@
       "signAndEditExecutable": false
     },
     "mac": {
+      "identity": null,
+      "extraResources": [
+        {
+          "from": "build/mac-legal",
+          "to": "legal-macos"
+        }
+      ],
       "minimumSystemVersion": "13.0",
       "category": "public.app-category.books",
       "icon": "build/icon.icns",
