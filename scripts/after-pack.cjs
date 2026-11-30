@@ -1,11 +1,22 @@
 // Fixed official build tool; clean builds do not depend on a private cache.
 // Missing inputs, integrity errors or resource-editing failures stop the build.
 const path = require('node:path');
-const { access, readFile, unlink } = require('node:fs/promises');
+const { access, copyFile, mkdir, readFile, unlink } = require('node:fs/promises');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 
 module.exports = async function afterPack(context) {
+  if (context.electronPlatformName === 'darwin') {
+    const { toolkitFiles } = await import('../src/theme-maker-kit.mjs');
+    const source = path.join(context.packager.projectDir, 'theme_maker');
+    const target = path.join(context.packager.getResourcesDir(context.appOutDir), 'theme_maker');
+    for (const file of await toolkitFiles(source)) {
+      const output = path.join(target, file);
+      await mkdir(path.dirname(output), { recursive: true });
+      await copyFile(path.join(source, file), output);
+    }
+    return;
+  }
   // The custom-icon step only applies to Windows executables (rcedit). On
   // macOS the icon is embedded by electron-builder from build/icon.icns.
   if (process.platform !== 'win32') {

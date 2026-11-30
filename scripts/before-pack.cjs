@@ -14,4 +14,10 @@ module.exports = async function beforePack(context) {
   await checkEditorSource();
   await checkRuntime({online:true,targetVersion:context?.packager?.info?.framework?.version});
   await checkThemeMaker();
+  if (context.electronPlatformName === 'darwin') {
+    // On POSIX, extraResources excludes matching source paths from app.asar.
+    // Keep the command engine in the app; afterPack copies the external kit.
+    const config = context.packager.config;
+    config.extraResources = config.extraResources.filter(entry => entry.to !== 'theme_maker');
+  }
 };
