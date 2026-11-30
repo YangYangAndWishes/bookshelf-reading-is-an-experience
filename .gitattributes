@@ -28,6 +28,8 @@ renderer/js/scene-model.mjs -text
 theme_maker/tools/runtime/renderer/js/scene-model.mjs -text
 renderer/js/shelf-view.mjs -text
 theme_maker/tools/runtime/renderer/js/shelf-view.mjs -text
+renderer/js/spine-metrics.mjs -text
+theme_maker/tools/runtime/renderer/js/spine-metrics.mjs -text
 renderer/js/theme-model.mjs -text
 theme_maker/tools/runtime/renderer/js/theme-model.mjs -text
 renderer/js/theme-resource-limits.mjs -text
