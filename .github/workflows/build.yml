@@ -26,6 +26,15 @@ jobs:
       - run: npm run check:runtime -- --online
       - name: Check sources and native application boundaries
         run: npm run test:ci
+      - name: Save failed decoration preview frames
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: decoration-preview-failure-${{ github.run_attempt }}
+          path: .smoke-artifacts/decoration-artwork-*/slot-failure/*
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Save test evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4

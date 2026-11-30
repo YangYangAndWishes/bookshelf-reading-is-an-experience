@@ -6,7 +6,7 @@ import {verifyDecorationFrames,verifyReopenedDecorationFrames} from './decoratio
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -144,7 +144,65 @@ const bounds = (record, sides) => {
     assert(record[side].colors.blue.count>4, side+' lost bottom marker');
   }
 };
+async function decodeArtwork(selector) {
+  const node = `document.querySelector(${JSON.stringify(selector)})`;
+  await waitFor(`!!${node}`);
+  await js(`${node}.decode()`);
+}
+async function captureSlot(name) {
+  // Insertion precedes themeasset decoding. A failed decode must fail the test.
+  await decodeArtwork('#theme-preview .theme-preview-object svg image');
+  await js(`(() => {
+    const image = document.querySelector('#theme-preview .theme-preview-object svg image');
+    image.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+    // A tall sticky preview can stay pinned while the editor column scrolls.
+    // At the end of that column it moves again; center the image from there.
+    const workspace = image.closest('.theme-workspace');
+    const view = workspace.getBoundingClientRect();
+    const rect = image.getBoundingClientRect();
+    if (getComputedStyle(workspace).overflowY === 'auto' &&
+        (rect.top < view.top || rect.bottom > view.bottom)) {
+      workspace.scrollTop = workspace.scrollHeight;
+      const end = image.getBoundingClientRect();
+      workspace.scrollTop += (end.top + end.bottom - view.top - view.bottom) / 2;
+    }
+  })()`);
+  const first = await capture(name, 'slot');
+  try {
+    bounds(first, ['slot']);
+  } catch (error) {
+    const dir = join(work, 'slot-failure');
+    await mkdir(dir, {recursive:true});
+    await copyFile(join(work, name+'.png'), join(dir, 'first.png'));
+    await writeFile(join(dir, 'first.json'), JSON.stringify({name, ...first}, null, 2));
+    // A later frame is diagnostic evidence only. Always fail the original assertion.
+    try {
+      await pause(500);
+      const later = await capture(name+'-later', 'slot');
+      await copyFile(join(work, name+'-later.png'), join(dir, 'later.png'));
+      const layout = await js(`(() => {
+        const art = document.querySelector('#theme-preview .theme-preview-object svg image');
+        const viewport = {width:innerWidth, height:innerHeight, dpr:devicePixelRatio};
+        const ancestors = [];
+        for(let node=art; node; node=node.parentElement){
+          const css=getComputedStyle(node);
+          ancestors.push({tag:node.tagName,id:node.id,rect:node.getBoundingClientRect().toJSON(),
+            overflow:css.overflow,clip:css.clipPath,opacity:css.opacity,scrollTop:node.scrollTop});
+        }
+        return {viewport, ancestors};
+      })()`);
+      await writeFile(join(dir, 'later.json'), JSON.stringify({name, ...later, layout}, null, 2));
+    } catch (diagnosisError) {
+      console.error('Additional slot evidence unavailable:', diagnosisError.message);
+    }
+    throw error;
+  }
+  return first;
+}
 async function verifyThemeSlots() {
+  // Keep both ends of the 150% two-row sample in one native frame. The
+  // original Windows CI viewport (681 CSS px high) already meets this size.
+  await actor.send('minimum-content-height', {height:680});
   await js(`(async()=>{
     const api=window.bookshelf,dev=window.__bookshelfDev;
     dev.applyShelf(await api.setScene({items:[]}));
@@ -167,7 +225,7 @@ async function verifyThemeSlots() {
     assert.equal(await js(`document.querySelector('${object}').closest('[data-style-id]').dataset.styleId`),styleId);
     // Cross-layer import already trims transparent horizontal margins.
     const expected=(await js(`document.querySelector('${object}').viewBox.baseVal.width`))/1.5;
-    bounds(await capture(styleId+'-preview100','slot'),['slot']);
+    await captureSlot(styleId+'-preview100');
     await js(`(()=>{
       const editor=document.querySelector('#theme-fields details');
       editor.open=true;
@@ -175,8 +233,7 @@ async function verifyThemeSlots() {
       input.value='150';input.dispatchEvent(new Event('input'));
     })()`);
     await waitFor(`Math.abs(document.querySelector('${object}').viewBox.baseVal.width-${expected})<.1`);
-    const preview=await capture(styleId+'-preview150','slot');
-    bounds(preview,['slot']);
+    const preview=await captureSlot(styleId+'-preview150');
     await js(`document.querySelector('#theme-placement button').click()`);
     // Use the persisted descriptor to identify the same instance on the shelf.
     await waitFor(`document.getElementById('theme-overlay').classList.contains('hidden')`);
@@ -190,6 +247,7 @@ async function verifyThemeSlots() {
     const slot=(styleId.startsWith('D')?defaults.decorations:defaults.crossLayer)[styleId];
     assert.equal(placed.x,Math.round((1408-(slot.artwork?.frameWidth??placed.width))*slot.defaultX/100));
     assert(Math.abs(placed.width-preview.slot.logicalWidth)<1.5,JSON.stringify({placed:placed.width,preview:preview.slot.logicalWidth}));
+    await decodeArtwork(`#shelves [data-object-id="${placed.id}"] > svg image`);
     const shelf=await capture(styleId+'-placed150',false,placed.id);
     bounds(shelf,['shelf']);
     const distances=[preview.slot,shelf.shelf].map(r=>({

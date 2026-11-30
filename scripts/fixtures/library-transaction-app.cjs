@@ -57,6 +57,11 @@ process.on('message',async message=>{
     else if(message.kind==='metrics'){value={...metrics,memory:process.memoryUsage(),nativeMemory:await process.getProcessMemoryInfo(),processes:app.getAppMetrics().map(({type,memory})=>({type,memory}))};}
     else if(message.kind==='release'){release?.();release=null;value=true;}
     else if(message.kind==='js')value=await main().webContents.executeJavaScript(message.source);
+    else if(message.kind==='minimum-content-height'){
+      const win=main(),[width,height]=win.getContentSize();
+      if(height<message.height)win.setContentSize(width,message.height);
+      value=win.getContentSize();
+    }
     else if(message.kind==='capture'){
       if(message.width){main().setMinimumSize(0,0);main().setContentSize(message.width,900);}
       await main().webContents.executeJavaScript('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
